@@ -134,6 +134,9 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
  const [showManagement,setShowManagement]=useState(false);
  const [saved,setSaved]=useState(false);
  const [help,setHelp]=useState(true);
+ const [lookYaw,setLookYaw]=useState(0);
+ const [cameraDistance,setCameraDistance]=useState(8.5);
+ const [mouseCaptured,setMouseCaptured]=useState(false);
  const nearDoor=!insideShop&&position.z<0.2&&position.z>-4.8&&Math.abs(position.x)<2.3;
  const totalUnits=products.reduce((n,p)=>n+p.stock,0);
  const inventoryValue=products.reduce((n,p)=>n+p.stock*p.cost,0);
@@ -144,25 +147,35 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
    const key=event.key.toLowerCase();
    const directions:Record<string,Vec2>={w:{x:0,z:-1},arrowup:{x:0,z:-1},s:{x:0,z:1},arrowdown:{x:0,z:1},a:{x:-1,z:0},arrowleft:{x:-1,z:0},d:{x:1,z:0},arrowright:{x:1,z:0}};
    const vector=directions[key];if(!vector)return;event.preventDefault();
-   const step=(insideShop?0.13:0.18)/(vector.x&&vector.z?Math.SQRT2:1);
+   const fx=Math.sin(lookYaw),fz=-Math.cos(lookYaw),rx=Math.cos(lookYaw),rz=Math.sin(lookYaw);
+   const dx=rx*vector.x+fx*(-vector.z),dz=rz*vector.x+fz*(-vector.z),step=insideShop?0.17:0.2;
    setPosition(previous=>{
-    const next={x:THREE.MathUtils.clamp(previous.x+vector.x*step,insideShop?-4.2:-19,insideShop?4.2:19),z:THREE.MathUtils.clamp(previous.z+vector.z*step,insideShop?-10.5:-25,insideShop?4.2:19)};
+    const next={x:THREE.MathUtils.clamp(previous.x+dx*step,insideShop?-5:-19,insideShop?5:19),z:THREE.MathUtils.clamp(previous.z+dz*step,insideShop?-24:-25,insideShop?-5.2:19)};
     if(!insideShop&&next.z< -3.7&&Math.abs(next.x)<5.15)next.z=-3.7;
     return next;
    });
   };
-  window.addEventListener('keydown',move);return()=>window.removeEventListener('keydown',move);
- },[insideShop,showManagement,showSummary]);
+  const look=(event:MouseEvent)=>{if(document.pointerLockElement)setLookYaw(y=>y-event.movementX*0.0024);};
+  const lockChange=()=>setMouseCaptured(Boolean(document.pointerLockElement));
+  const canvas=document.querySelector('.se-world canvas') as HTMLCanvasElement|null;
+  const capture=()=>{if(canvas&&!showManagement&&!showSummary)void canvas.requestPointerLock();};
+  const wheel=(event:WheelEvent)=>{if(cameraMode==='third'){event.preventDefault();setCameraDistance(v=>THREE.MathUtils.clamp(v+event.deltaY*.008,4.5,15));}};
+  const world=document.querySelector('.se-world');
+  canvas?.addEventListener('click',capture);window.addEventListener('keydown',move);
+  document.addEventListener('mousemove',look);document.addEventListener('pointerlockchange',lockChange);
+  world?.addEventListener('wheel',wheel,{passive:false});
+  return()=>{canvas?.removeEventListener('click',capture);window.removeEventListener('keydown',move);document.removeEventListener('mousemove',look);document.removeEventListener('pointerlockchange',lockChange);world?.removeEventListener('wheel',wheel);if(document.pointerLockElement)document.exitPointerLock();};
+ },[insideShop,showManagement,showSummary,lookYaw,cameraMode]);
 
- const enterShop=()=>{setInsideShop(true);setPosition({x:0,z:-5.2});};
- const leaveShop=()=>{setInsideShop(false);setPosition({x:0,z:-2.2});};
+ const enterShop=()=>{setInsideShop(true);setPosition({x:0,z:-6.2});setLookYaw(0);};
+ const leaveShop=()=>{setInsideShop(false);setPosition({x:0,z:-2.2});setLookYaw(0);};
  useEffect(()=>{
   const interact=(event:KeyboardEvent)=>{
    if(event.key.toLowerCase()!=='e'||showManagement||showSummary)return;
-   if(nearDoor)enterShop();else if(insideShop)leaveShop();
+   if(nearDoor)enterShop();else if(insideShop&&position.z>-7)leaveShop();
   };
   window.addEventListener('keydown',interact);return()=>window.removeEventListener('keydown',interact);
- },[nearDoor,insideShop,showManagement,showSummary]);
+ },[nearDoor,insideShop,showManagement,showSummary,position.z]);
 
  useEffect(()=>{
   try{
@@ -199,17 +212,17 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
   </div>
   <div className="se-world">
    <Canvas shadows dpr={[1,1.6]} camera={{position:[0,4.2,15],fov:54}} gl={{antialias:true,powerPreference:'high-performance'}}>
-    <CityScene position={position} cameraMode={cameraMode} insideShop={insideShop}/>
+    <CityScene position={position} cameraMode={cameraMode} insideShop={insideShop} lookYaw={lookYaw} cameraDistance={cameraDistance}/>
    </Canvas>
    <aside className="se-map">
     <div className="se-panel-label">METROVALE <span>LIVE MAP</span></div>
     <div className="se-map-art"><div className="se-map-road se-road-a"/><div className="se-map-road se-road-b"/><div className="se-map-block b1"/><div className="se-map-block b2"/><div className="se-map-block b3"/><div className="se-map-block b4"/><span className="se-map-pin se-pin-shop">⌂</span><span className="se-map-pin se-pin-supplier">▦</span><span className="se-map-player" style={{left:(50+position.x*1.5)+'%',top:(54+position.z*1.5)+'%'}}>●</span></div>
     <div className="se-map-legend"><span><i className="shop-dot"/> Your shop</span><span><i className="supplier-dot"/> Supplier</span><span><i className="player-dot"/> You</span></div>
-    <div className="se-map-location"><b>{insideShop?'FIRST STORE':'CENTRAL DISTRICT'}</b><small>{insideShop?'Inside your convenience shop':'Commercial neighbourhood'}</small></div>
+    <div className="se-map-location"><b>{insideShop?'SUPERMARKET':'CENTRAL DISTRICT'}</b><small>{insideShop?'Main store · shopping aisles':'Commercial neighbourhood'}</small></div>
    </aside>
    <div className="se-world-status"><span className="se-status-dot"/> WORLD ACTIVE <span>·</span> {saved?'SAVED':'AUTO-SAVE ON'}</div>
-   <div className="se-right-tools"><button onClick={()=>setCameraMode(m=>m==='third'?'first':'third')}><span>◉</span>{cameraMode==='third'?'Third person':'First person'}</button><button onClick={()=>setHelp(v=>!v)}>⌨ Controls</button></div>
-   {help&&<div className="se-controls"><b>MOVE</b><span>W A S D</span><b>INTERACT</b><span>E</span><small>Explore the street and visit your first shop.</small></div>}
+   <div className="se-right-tools"><div className="se-camera-switch"><button className={cameraMode==='third'?'active':''} onClick={()=>setCameraMode('third')}>Third person</button><button className={cameraMode==='first'?'active':''} onClick={()=>setCameraMode('first')}>First person</button></div><button onClick={()=>setHelp(v=>!v)}>⌨ Controls</button><button onClick={()=>{const c=document.querySelector('.se-world canvas') as HTMLCanvasElement|null;if(c)void c.requestPointerLock();}}>🖱 Mouse look {mouseCaptured?'· ACTIVE':''}</button></div>
+   {help&&<div className="se-controls"><b>MOVE</b><span>W A S D</span><b>LOOK</b><span>Mouse</span><b>ZOOM</b><span>Wheel</span><b>INTERACT</b><span>E</span><small>Click the 3D world to capture your mouse. Press Esc to release it.</small></div>}
    {nearDoor&&<button className="se-interact" onClick={enterShop}>E&nbsp; Enter your shop</button>}
    {insideShop&&<button className="se-interact" onClick={leaveShop}>E&nbsp; Return to the street</button>}
    <div className="se-bottom-bar"><div><small>OWNER</small><b>New Entrepreneur</b></div><div><small>AVAILABLE CASH</small><b>{money(cash)}</b></div><div><small>IN STOCK</small><b>{totalUnits} units</b></div><button onClick={()=>setShowManagement(true)}>Manage shop <span>↗</span></button><button onClick={endDay}>End business day <span>→</span></button></div>
