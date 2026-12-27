@@ -85,8 +85,6 @@ export default function App(){
  const todayKey=new Date().toLocaleDateString('en-CA');
  const dailyGame=games[Math.floor(Date.now()/86400000)%games.length];
  const selected=games.find(g=>g.id===active);
- const todayIndex=Math.floor(Date.now()/86400000)%games.length;
- const featured=games[todayIndex];
  useEffect(() => { try { localStorage.setItem('playora-theme', theme); } catch {} document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#211D2B' : '#F7F4EF'); }, [theme]);
  useEffect(() => { try { localStorage.setItem('playora-recent',JSON.stringify(recent)); } catch {} },[recent]);
  useEffect(() => { try { localStorage.setItem('playora-favorites',JSON.stringify(favorites)); } catch {} },[favorites]);
