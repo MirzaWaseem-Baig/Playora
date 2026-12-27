@@ -59,10 +59,18 @@ function check(name, condition, detail = '') {
     check('Camera switches to first person', true);
     await page.screenshot({ path: path.join(outputDir, '02-city-first-person.png'), fullPage: true });
 
+    // Focus the game surface before sending movement keys so the browser does not
+    // leave keyboard focus on the camera toggle control.
+    await canvas.click({ position: { x: 720, y: 395 } });
+    const marker = page.locator('.se-map-player');
+    const beforeMove = await marker.getAttribute('style');
     await page.keyboard.down('w');
-    await page.waitForTimeout(2600);
+    await page.waitForTimeout(2200);
     await page.keyboard.up('w');
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(500);
+    const afterMove = await marker.getAttribute('style');
+    check('W key changes the player position', beforeMove !== afterMove, `before: ${beforeMove}; after: ${afterMove}`);
+
     const enterButton = page.getByRole('button', { name: /enter your shop/i });
     await enterButton.waitFor({ state: 'visible', timeout: 10000 });
     check('Player movement reaches the shop entrance', await enterButton.isVisible());
