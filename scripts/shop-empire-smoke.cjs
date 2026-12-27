@@ -1,0 +1,114 @@
+const { chromium } = require('playwright');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const baseURL = (process.env.PLAYORA_URL || 'https://playora-9k1s.onrender.com').replace(/\/$/, '');
+const outputDir = process.env.PLAYWRIGHT_OUTPUT_DIR || 'artifacts/shop-empire';
+fs.mkdirSync(outputDir, { recursive: true });
+
+const failures = [];
+const pageErrors = [];
+const consoleErrors = [];
+const failedRequests = [];
+const checks = [];
+
+function check(name, condition, detail = '') {
+  checks.push({ name, passed: Boolean(condition), detail });
+  console.log(`${condition ? 'PASS' : 'FAIL'}  ${name}${detail ? ` — ${detail}` : ''}`);
+  if (!condition) failures.push(name);
+}
+
+(async () => {
+  const browser = await chromium.launch({
+    headless: true,
+    args: ['--enable-webgl', '--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=swiftshader']
+  });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 960 }, deviceScaleFactor: 1 });
+  page.on('pageerror', error => pageErrors.push(error.message));
+  page.on('console', message => {
+    if (message.type() === 'error') consoleErrors.push(message.text());
+  });
+  page.on('requestfailed', request => failedRequests.push({ url: request.url(), error: request.failure()?.errorText }));
+
+  try {
+    console.log(`Testing Playora at ${baseURL}`);
+    const response = await page.goto(baseURL, { waitUntil: 'networkidle', timeout: 60000 });
+    check('Production homepage responds successfully', Boolean(response && response.ok()), response ? `HTTP ${response.status()}` : 'No response');
+    await page.getByRole('link', { name: /games/i }).first().click();
+    await page.getByRole('heading', { name: 'Shop Empire' }).waitFor({ state: 'visible', timeout: 15000 });
+    await page.getByRole('button', { name: /play game/i }).last().click();
+    await page.locator('.shop-empire').waitFor({ state: 'visible', timeout: 20000 });
+    check('Shop Empire launches from the Playora catalogue', await page.locator('.shop-empire').isVisible());
+
+    const canvas = page.locator('.shop-empire canvas').first();
+    await canvas.waitFor({ state: 'visible', timeout: 20000 });
+    await page.waitForTimeout(2500);
+    const canvasInfo = await canvas.evaluate(el => ({
+      width: el.width,
+      height: el.height,
+      webgl: Boolean(el.getContext('webgl2') || el.getContext('webgl'))
+    }));
+    check('3D canvas has a drawing surface', canvasInfo.width > 0 && canvasInfo.height > 0, `${canvasInfo.width}×${canvasInfo.height}`);
+    check('Browser created a WebGL context', canvasInfo.webgl);
+    await page.screenshot({ path: path.join(outputDir, '01-city-third-person.png'), fullPage: true });
+
+    const cameraButton = page.getByRole('button', { name: /third person|first person/i }).first();
+    await cameraButton.click();
+    await page.getByRole('button', { name: /first person/i }).waitFor({ state: 'visible' });
+    await page.waitForTimeout(900);
+    check('Camera switches to first person', true);
+    await page.screenshot({ path: path.join(outputDir, '02-city-first-person.png'), fullPage: true });
+
+    await page.keyboard.down('w');
+    await page.waitForTimeout(2600);
+    await page.keyboard.up('w');
+    await page.waitForTimeout(400);
+    const enterButton = page.getByRole('button', { name: /enter your shop/i });
+    await enterButton.waitFor({ state: 'visible', timeout: 10000 });
+    check('Player movement reaches the shop entrance', await enterButton.isVisible());
+    await page.keyboard.press('e');
+    await page.locator('.se-map-location b').getByText('FIRST STORE').waitFor({ state: 'visible', timeout: 10000 });
+    check('E interaction enters the shop interior', true);
+    await page.waitForTimeout(900);
+    await page.screenshot({ path: path.join(outputDir, '03-shop-interior.png'), fullPage: true });
+
+    await page.getByRole('button', { name: /return to the street/i }).click();
+    await page.locator('.se-map-location b').getByText('CENTRAL DISTRICT').waitFor({ state: 'visible', timeout: 10000 });
+    check('Shop exit returns the player to the street', true);
+
+    await page.getByRole('button', { name: /end business day/i }).click();
+    await page.getByRole('heading', { name: /day 1 complete/i }).waitFor({ state: 'visible', timeout: 10000 });
+    check('End-day flow opens the daily summary', true);
+    await page.getByRole('button', { name: /continue to day 2/i }).click();
+    await page.getByText('02', { exact: true }).waitFor({ state: 'visible' });
+    check('Daily summary advances to business day 2', true);
+
+    await page.screenshot({ path: path.join(outputDir, '04-day-two.png'), fullPage: true });
+    check('No uncaught JavaScript page errors', pageErrors.length === 0, pageErrors.join(' | '));
+    check('No browser console errors', consoleErrors.length === 0, consoleErrors.join(' | '));
+    const meaningfulFailedRequests = failedRequests.filter(item => !item.url.includes('favicon'));
+    check('No failed network requests', meaningfulFailedRequests.length === 0, JSON.stringify(meaningfulFailedRequests));
+  } catch (error) {
+    failures.push(`Unexpected test exception: ${error.message}`);
+    console.error(error);
+    try { await page.screenshot({ path: path.join(outputDir, 'failure.png'), fullPage: true }); } catch {}
+  } finally {
+    fs.writeFileSync(path.join(outputDir, 'test-results.json'), JSON.stringify({
+      baseURL,
+      timestamp: new Date().toISOString(),
+      checks,
+      failures,
+      pageErrors,
+      consoleErrors,
+      failedRequests
+    }, null, 2));
+    await browser.close();
+  }
+
+  if (failures.length) {
+    console.error(`\\n${failures.length} check(s) failed.`);
+    process.exitCode = 1;
+  } else {
+    console.log(`\\nAll ${checks.length} Shop Empire browser checks passed.`);
+  }
+})();
