@@ -1,0 +1,10 @@
+{
+  "name": "Playora — Play more. Play anywhere.",
+  "short_name": "Playora",
+  "description": "A growing collection of free browser games.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#211D2B",
+  "theme_color": "#211D2B",
+  "icons": [{ "src": "/playora-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
