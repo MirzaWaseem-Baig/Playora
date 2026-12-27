@@ -269,3 +269,55 @@ body,button,input{font-family:'DM Sans',sans-serif}
 .app-shell[data-theme="light"] .game-visual{background:#EAE2F5}
 @media(max-width:800px){.hero-art-image{max-height:320px}}
 @media(max-width:540px){.hero-art-image{max-height:280px}}
+
+
+/* Refined artwork sizing: preserve each generated image's intended composition */
+.hero-art-photo{
+  height:auto;
+  min-height:0;
+  aspect-ratio:16 / 9;
+  overflow:hidden;
+  align-self:center;
+}
+.hero-art-photo .hero-art-image{
+  width:100%;
+  height:100%;
+  max-height:none;
+  object-fit:contain;
+}
+.game-visual{
+  width:100%;
+  height:auto;
+  aspect-ratio:4 / 3;
+  max-height:176px;
+  margin:8px 0 12px;
+  background:transparent;
+}
+.game-visual img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  border-radius:12px;
+  filter:drop-shadow(0 8px 10px #00000020);
+}
+.category-tile .category-art{
+  display:block;
+  flex:0 0 58px;
+  width:58px;
+  height:58px;
+  object-fit:cover;
+}
+.featured-art .featured-art-image{
+  display:block;
+  width:min(84%,340px);
+  height:auto;
+  max-height:245px;
+  aspect-ratio:4 / 3;
+  object-fit:contain;
+}
+@media(max-width:650px){
+  .hero-art-photo{width:100%;max-width:520px;margin:8px auto 0}
+  .game-visual{max-height:160px}
+  .featured-art .featured-art-image{max-height:190px}
+}
