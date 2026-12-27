@@ -1,6 +1,6 @@
 # Shop Empire — Technical Architecture & Milestone Plan
 
-Status: Design approved; implementation not started.
+Status: Milestone 1 prototype implemented; Milestone 2 starter economy added and awaiting local build/gameplay validation.
 Game title: Shop Empire
 Target repository: MirzaWaseem-Baig/Playora (master)
 Deployment: Manual only; no deployment is authorised by this plan.
@@ -247,3 +247,22 @@ Current implementation is a functional visual foundation, not yet a production-r
 Current physics are lightweight movement bounds and simple collision constraints. Rapier integration is deferred until the movement/scene foundation is validated.
 
 Build validation has not yet been run in the remote editing environment. package.json now includes Three.js, React Three Fiber and Three.js type definitions. The existing package-lock.json still needs to be regenerated with `npm install` on a machine with npm registry access; do not use `npm ci` or deploy until the updated lockfile is committed to the repository.
+
+
+## 17. Milestone 2 implementation slice (27 December 2026)
+
+Added to the existing Shop Empire prototype:
+- Eight starter grocery products across bakery, dairy, drinks, snacks, household and pantry categories.
+- Shop management panel with available cash, inventory valuation and stock counts.
+- Wholesale restocking in batches of five, limited by shelf capacity and available cash.
+- Retail price adjustments in 25-cent increments, with a minimum price above wholesale cost.
+- Day-close demand simulation. Product demand responds to the configured retail price; sales are capped by available stock.
+- Daily close report separating sales revenue, cost of goods sold, daily rent and net operating profit.
+- Cash and product inventory are included in the existing localStorage save record. Existing Milestone 1 saves migrate with the default starting cash and starter inventory.
+
+Current simulation boundaries:
+- Customer demand is calculated at day close; visible customer agents, queues and a live checkout are not implemented yet.
+- Supplier ordering is an abstract management action; no supplier visit, delivery vehicle or delivery lead time yet.
+- One starter store only. Payroll, utilities, taxes, upgrades and branches remain future work.
+- Economy values are prototype tuning values and need balancing after playtesting.
+- Build and browser validation for this milestone are pending local verification. No Render deployment is authorised.
