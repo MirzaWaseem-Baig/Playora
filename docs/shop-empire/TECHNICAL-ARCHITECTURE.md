@@ -1,0 +1,229 @@
+# Shop Empire — Technical Architecture & Milestone Plan
+
+Status: Design approved; implementation not started.
+Game title: Shop Empire
+Target repository: MirzaWaseem-Baig/Playora (master)
+Deployment: Manual only; no deployment is authorised by this plan.
+
+## 1. Product definition
+
+Shop Empire is a highly realistic 3D, single-player business simulation set in a modern international city. The player begins with one small rented convenience shop and grows into a multi-branch business owner by buying stock, setting prices, serving customers, hiring staff, acquiring properties, managing logistics and reinvesting profits.
+
+Core design choices:
+- Camera: switchable first-person and third-person.
+- Primary play style: business management; exploration is purposeful and limited.
+- Time: day-based business simulation. A day has opening, operating and closing phases. Players can pause and advance simulation speed where appropriate; ending a day finalises accounting and advances the calendar.
+- City map: persistent left-side map panel with player position, owned stores, available properties, suppliers, objectives and navigation markers.
+- Initial persistence: local IndexedDB save with a versioned schema. No account or backend dependency in the first release.
+- Game is a standalone experience within Playora; existing games and homepage remain intact.
+
+## 2. Existing repository constraints
+
+The current application is React 19 + TypeScript + Vite. Phaser is already listed in package.json, but Shop Empire requires a dedicated 3D stack. Do not replace or remove Phaser because existing code may depend on it.
+
+Recommended additions, after verifying compatible current versions at implementation time:
+- three
+- @types/three
+- @react-three/fiber
+- @react-three/drei
+- @react-three/rapier
+- zustand
+- idb (or an equivalent small IndexedDB wrapper)
+
+Use React Three Fiber for the scene, Three.js for rendering primitives/materials, Drei for common scene helpers, Rapier for collision/physics, Zustand for serialisable game state, and IndexedDB for saves.
+
+Keep all Shop Empire code under src/games/shop-empire/. Integrate it into the existing game selection/view mechanism with the smallest possible change to src/App.tsx. Do not refactor the homepage as part of this work.
+
+## 3. Proposed source layout
+
+src/games/shop-empire/
+- ShopEmpire.tsx — game entry point and lifecycle boundary
+- components/ — HUD, left map, interaction prompt, day summary, management panels
+- world/ — city scene, district chunks, player, camera controller, lighting
+- systems/ — business day, economy, inventory, customers, properties, save manager
+- data/ — product catalogue, suppliers, starter property, missions, tuning values
+- store/ — Zustand store and actions
+- types/ — domain types and save schema
+- styles/ — isolated Shop Empire styles
+
+public/assets/games/shop-empire/
+- environment/
+- buildings/
+- interiors/
+- vehicles/
+- characters/
+- products/
+- ui/
+
+Avoid global CSS changes where possible. Prefix styles with .shop-empire.
+
+## 4. Runtime architecture
+
+The game has five cooperating layers:
+
+1. Presentation
+   - React UI, HUD, minimap, management panels and interaction prompts.
+2. 3D world
+   - R3F canvas, loaded district, player controller, camera, collision world and interactable objects.
+3. Simulation domain
+   - Business day, customer demand, sales, inventory, payroll, rent, utilities and mission evaluation.
+4. State
+   - Zustand for current session state; domain actions are the only supported way to mutate simulation state.
+5. Persistence
+   - IndexedDB stores versioned save snapshots. Save/load is isolated behind SaveManager so a future cloud-save service can replace or supplement it.
+
+Keep simulation logic independent of React components and Three.js. This makes economy calculations deterministic and testable without rendering the 3D scene.
+
+## 5. Main domain models
+
+Use explicit TypeScript types and stable IDs.
+
+- Player: position, facing, current camera mode, wallet balance, bank balance.
+- Business: id, type, name, propertyId, status, opening hours, reputation, cash balance.
+- Property: id, districtId, location, floorArea, condition, rent, purchasePrice, ownership/lease status, footTraffic and demand modifiers.
+- Product: id, name, category, wholesaleCost, retailPrice, stock, capacity, demand, supplierId.
+- Supplier: id, catalogue, price modifiers, delivery lead time and reliability.
+- Employee: id, role, wage, skill, experience, satisfaction, assignedBusinessId.
+- Vehicle: id, type, condition, fuel, ownership and assignment.
+- Customer: runtime agent with budget, shopping list/preferences and patience. Do not persist every transient customer.
+- Mission: id, objective, progress, reward and completion state.
+- BusinessDay: date/day number, opening state, sales ledger, expenses ledger and closing summary.
+- SaveGame: schemaVersion, saveId, timestamp, player, businesses, properties, employees, vehicles, missions, calendar and economy state.
+
+Use integer minor currency units (for example cents) for all money calculations to avoid floating-point rounding errors.
+
+## 6. Business-day simulation
+
+A business day is the main progression unit.
+
+Suggested sequence:
+1. Morning preparation: review stock, prices, staffing and deliveries.
+2. Open: customers arrive according to district traffic, product demand, store reputation and prices.
+3. Operating period: customers browse, select products, queue, pay and leave; inventory and revenue update.
+4. Closing: store closes, unsold stock remains, expenses are accrued and the daily report is produced.
+5. Advance day: apply supplier deliveries, recurring rent/payroll/utilities, demand changes and mission checks.
+
+Simulation must be deterministic from a saved seed and explicit inputs where possible. Use a central simulation tick or scheduled business events, not one independent timer per customer. Pausing or changing speed must not corrupt accounting.
+
+Revenue is not profit. Daily profit is calculated from sales minus cost of goods sold and operating expenses. Track cash flow separately from profit.
+
+## 7. Camera, movement and interaction
+
+- Provide first-person and third-person modes with a clear toggle.
+- Keep the player controller independent of camera mode.
+- Use Rapier for ground collision, walls, shop fixtures and basic vehicle collisions.
+- Use contextual interaction prompts for shop doors, shelves, checkout, supplier desk, property signs and management terminals.
+- In the first milestone, walking and interaction are in scope; vehicle driving is deliberately deferred.
+- Support keyboard/mouse first, with a touch-control layer planned after desktop controls are stable.
+
+## 8. City map and world streaming
+
+The first map is a compact, handcrafted commercial neighbourhood, not a full city.
+
+Map panel remains on the left and can be collapsed. It shows:
+- player location and facing direction
+- starter shop
+- wholesale supplier
+- property opportunities
+- mission/objective markers
+- visited/known locations
+
+Represent map locations with stable world coordinates and a shared transform so map markers match the 3D scene. Start with one loaded district. Later districts can be streamed or loaded by proximity; do not build an enormous world before the core loop works.
+
+## 9. Economy and business rules
+
+Initial product catalogue: approximately 20–30 everyday grocery products.
+Initial suppliers: two wholesalers with different prices, catalogues and delivery times.
+Initial store: one rented convenience shop.
+
+Core loop:
+wholesale order -> delivery -> stockroom/shelf -> customer demand -> checkout sale -> ledger -> daily close -> reinvestment.
+
+Every product should have a wholesale cost, retail price, stock count, capacity, demand and supplier. Store systems should support reorder quantities, price changes, promotions and stockouts.
+
+Property selection should consider rent/purchase cost, floor area, condition, district foot traffic, local demand and nearby competition. Property purchase/lease should unlock a business location; it should not simply grant a free branch.
+
+Employees are assigned roles and wages. The first playable version only needs a cashier and stocker; richer skills, morale and manager delegation can follow.
+
+## 10. Performance, visual quality and accessibility
+
+Target a convincing realistic look without assuming desktop gaming hardware:
+- Use optimised GLB/GLTF assets, compressed textures and sensible polygon budgets.
+- Use baked lighting where practical; limit real-time shadow casters and reflection cost.
+- Use instancing for repeated shelves, products, street furniture and buildings.
+- Use LODs and distance culling for city objects.
+- Keep the initial district compact and avoid rendering hidden interiors.
+- Provide quality presets and a reduced-effects mode.
+- Handle WebGL context loss and unsupported devices gracefully.
+- Avoid loading the 3D engine until the player opens Shop Empire.
+- Keep all game styles scoped so Playora theme changes and other games remain unaffected.
+
+Highly realistic visuals depend on quality source assets. Use original or properly licensed assets; do not assume generated placeholders are production-ready.
+
+## 11. Save strategy
+
+Use IndexedDB through a small wrapper. Save at explicit checkpoints:
+- after daily close
+- after purchases/property transactions
+- after mission completion
+- on deliberate pause/exit where safe
+
+Use a schemaVersion and migration functions. Validate loaded data and provide a safe new-game fallback if a save is corrupt. Provide at least two save slots only if the UI and testing budget allow; one reliable slot is enough for the first prototype.
+
+## 12. Milestone 1 — Playable 3D foundation
+
+Goal: prove that Shop Empire can run as a self-contained 3D game inside Playora before building the economy.
+
+Scope:
+1. Add the Shop Empire entry to the existing game catalogue and launch it as an isolated full-screen game view.
+2. Create a loading/start screen and an in-game exit/back-to-Playora action.
+3. Add the 3D canvas with one small, detailed commercial street block: road, pavement, a few buildings and a recognisable starter shop exterior.
+4. Add a controllable player with basic collision and first-/third-person camera switching.
+5. Add the persistent left-side minimap showing player position and a few static points of interest.
+6. Add contextual interaction for the starter shop entrance; entering/exiting a simple shop interior is the vertical-slice interaction.
+7. Add a simple day number and a manual "End Day" action that advances the business calendar and shows a day summary placeholder.
+8. Add a basic save/load of player position, camera mode and current day to IndexedDB.
+
+Out of scope for Milestone 1:
+- Full customer AI and checkout simulation
+- Working supplier purchasing and full product economy
+- Employee scheduling
+- Property transactions
+- Vehicle driving
+- Multiple districts/branches
+- Online accounts, multiplayer or cloud saves
+- Mobile optimisation beyond a responsive HUD shell
+
+Acceptance criteria:
+- Existing Playora homepage and three existing games still work.
+- Shop Empire opens and exits without stale game state or breaking the app.
+- The 3D scene renders on a supported desktop browser with no fatal console errors.
+- Player can move, collide with the environment and enter/exit the starter shop.
+- First-person and third-person cameras both work and can be switched repeatedly.
+- Left minimap tracks player position and its markers align with the scene.
+- End Day advances exactly one business day and produces one summary.
+- Reloading the game restores the saved day, player position and camera mode.
+- Game can be built with the repository's existing npm run build command.
+- No Render deployment is triggered as part of this milestone.
+
+## 13. Later milestones
+
+- Milestone 2: working starter shop, products, suppliers, inventory, checkout and daily profit/loss.
+- Milestone 3: customers, cashier/stockers, wages, demand and store upgrades.
+- Milestone 4: property listings, inspections, rent/purchase and second branch.
+- Milestone 5: delivery van, wholesale logistics, warehouse and branch stock transfers.
+- Milestone 6: additional business categories, managers, competitors and city districts.
+- Milestone 7: polish, performance, balancing, mobile controls and release readiness.
+
+## 14. Working and release process
+
+- Implement in small, reviewable commits on master unless a separate feature branch is explicitly chosen.
+- Do not remove or replace existing Playora systems without a demonstrated need.
+- Run npm run build and relevant tests when an environment is available; report honestly what was and was not tested.
+- Inspect actual browser rendering before visual sign-off when possible.
+- User pulls and tests locally.
+- Render remains manual-deploy only. Do not deploy until the user explicitly approves.
+
+## 15. Immediate next implementation task
+
+Begin Milestone 1 by checking the full existing game-launch flow and current CSS conventions, then add the Shop Empire module skeleton and compatible 3D dependencies. Implement the smallest playable vertical slice first: one street block, one shop entrance, player movement, camera switching and left minimap. Do not begin the full economy until this foundation is stable.
