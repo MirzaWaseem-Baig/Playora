@@ -83,7 +83,7 @@ function Player({ position, cameraMode, insideShop }: { position: Vec2; cameraMo
   const direction = useRef(0);
   const cameraTarget = useRef(new THREE.Vector3());
   useEffect(() => { current.current = position; }, [position.x, position.z]);
-  useFrame(() => {
+  useFrame((_, delta) => {
     if (group.current) {
       group.current.position.set(current.current.x, 0, current.current.z);
       group.current.rotation.y = direction.current;
