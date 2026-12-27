@@ -155,18 +155,19 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
     return next;
    });
   };
-  const look=(event:MouseEvent)=>{if(document.pointerLockElement)setLookYaw(y=>y-event.movementX*0.0024);};
-  const lockChange=()=>setMouseCaptured(Boolean(document.pointerLockElement));
-  const canvas=document.querySelector('.se-world canvas') as HTMLCanvasElement|null;
-  const capture=()=>{if(canvas&&!showManagement&&!showSummary)void canvas.requestPointerLock();};
-  const wheel=(event:WheelEvent)=>{if(cameraMode==='third'){event.preventDefault();setCameraDistance(v=>THREE.MathUtils.clamp(v+event.deltaY*.008,4.5,15));}};
-  const world=document.querySelector('.se-world');
-  canvas?.addEventListener('click',capture);window.addEventListener('keydown',move);
-  document.addEventListener('mousemove',look);document.addEventListener('pointerlockchange',lockChange);
-  world?.addEventListener('wheel',wheel,{passive:false});
-  return()=>{canvas?.removeEventListener('click',capture);window.removeEventListener('keydown',move);document.removeEventListener('mousemove',look);document.removeEventListener('pointerlockchange',lockChange);world?.removeEventListener('wheel',wheel);if(document.pointerLockElement)document.exitPointerLock();};
- },[insideShop,showManagement,showSummary,lookYaw,cameraMode]);
+  window.addEventListener('keydown',move);return()=>window.removeEventListener('keydown',move);
+ },[insideShop,showManagement,showSummary,lookYaw]);
 
+ useEffect(()=>{
+  const canvas=document.querySelector('.se-world canvas') as HTMLCanvasElement|null;
+  const world=document.querySelector('.se-world');
+  const capture=()=>{if(canvas&&!document.querySelector('.se-modal-backdrop'))void canvas.requestPointerLock();};
+  const look=(event:MouseEvent)=>{if(document.pointerLockElement===canvas)setLookYaw(y=>y-event.movementX*0.0024);};
+  const lockChange=()=>setMouseCaptured(Boolean(document.pointerLockElement===canvas));
+  const wheel=(event:WheelEvent)=>{event.preventDefault();setCameraDistance(v=>THREE.MathUtils.clamp(v+event.deltaY*.008,4.5,15));};
+  canvas?.addEventListener('click',capture);document.addEventListener('mousemove',look);document.addEventListener('pointerlockchange',lockChange);world?.addEventListener('wheel',wheel,{passive:false});
+  return()=>{canvas?.removeEventListener('click',capture);document.removeEventListener('mousemove',look);document.removeEventListener('pointerlockchange',lockChange);world?.removeEventListener('wheel',wheel);if(document.pointerLockElement===canvas)document.exitPointerLock();};
+ },[]);
  const enterShop=()=>{setInsideShop(true);setPosition({x:0,z:-6.2});setLookYaw(0);};
  const leaveShop=()=>{setInsideShop(false);setPosition({x:0,z:-2.2});setLookYaw(0);};
  useEffect(()=>{
