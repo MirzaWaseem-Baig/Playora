@@ -140,3 +140,53 @@ body,button,input{font-family:'DM Sans',sans-serif}
 .app-shell[data-theme="light"] .memory-card{background:#E8DDF7;border-color:#D6C6EA;color:#7542D8}
 .app-shell[data-theme="light"] .memory-card.revealed{background:#D5EBDD;color:#286B48}
 @media(max-width:540px){.header-actions{gap:6px}.theme-toggle{min-height:36px;padding:0 9px;gap:5px;font-size:10px}.header-cta{padding:9px 10px}}
+
+
+/* Homepage discovery sections */
+.home-shelf,.featured-section,.category-section{padding:64px 11%;background:#211D2B;color:var(--ink)}
+.featured-section{padding-top:18px;padding-bottom:55px;background:#2B2638}
+.featured-card{min-height:285px;display:grid;grid-template-columns:1.1fr .9fr;overflow:hidden;border:1px solid #514765;border-radius:24px;background:linear-gradient(115deg,#373047,#30283F 58%,#3D3155);box-shadow:0 16px 35px #100D171F}
+.featured-copy{padding:34px 38px;display:flex;align-items:flex-start;flex-direction:column;justify-content:center}
+.featured-kicker{margin-top:24px;color:#D6BFFF;font-size:9px;font-weight:900;letter-spacing:1.5px}
+.featured-copy h2{font:900 clamp(32px,4vw,48px)/1.05 'Nunito';letter-spacing:-1.5px;margin:8px 0;color:#FFF8F0}
+.featured-copy p{max-width:380px;color:#C2B8CC;font-size:13px;line-height:1.7;margin:0 0 20px}
+.featured-copy .primary-btn{border:0;cursor:pointer}
+.featured-rotation{margin-top:17px;color:#A79DB2;font-size:10px;font-weight:700}
+.featured-art{position:relative;display:grid;place-items:center;overflow:hidden;min-height:285px}
+.featured-art.peach{background:radial-gradient(circle at 50% 50%,#80534F,#49343E 68%)}
+.featured-art.mint{background:radial-gradient(circle at 50% 50%,#4E7665,#29443D 68%)}
+.featured-art.lavender{background:radial-gradient(circle at 50% 50%,#766296,#413751 68%)}
+.featured-glow{position:absolute;width:220px;height:220px;border:1px dashed #FFFFFF66;border-radius:50%;box-shadow:0 0 0 28px #FFFFFF08,0 0 0 56px #FFFFFF06}
+.featured-emoji{position:relative;font-size:112px;filter:drop-shadow(0 15px 12px #00000035);transform:rotate(-8deg)}
+.featured-orbit{position:absolute;top:19%;right:22%;font-size:30px;color:#F9D77E}
+.shelf-heading{display:flex;justify-content:space-between;align-items:end;margin-bottom:24px}
+.shelf-heading h2{font:900 clamp(30px,4vw,40px)/1.05 'Nunito';letter-spacing:-1px;margin:10px 0 6px;color:var(--ink)}
+.shelf-heading p{margin:0;color:#B5AABD;font-size:13px}
+.home-shelf .game-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.home-shelf .game-card{min-height:280px}
+.home-shelf.continue-shelf{padding-top:52px;padding-bottom:12px;background:#211D2B}
+.new-shelf{background:#2B2638}
+.recommended-shelf{background:#211D2B;padding-top:54px}
+.category-section{background:#2B2638;padding-top:65px;padding-bottom:76px}
+.category-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.category-tile{position:relative;display:flex;min-height:142px;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;padding:16px 13px;border:1px solid #494154;border-radius:16px;background:#373047;color:#FFF8F0;text-align:left;transition:transform .18s,border-color .18s,background .18s}
+.category-tile:hover{transform:translateY(-3px);border-color:#B98AFF;background:#413751}
+.category-tile.active{border-color:#B98AFF;background:#513477;box-shadow:inset 0 0 0 1px #B98AFF}
+.category-icon{font-size:27px}
+.category-name{font:900 14px 'Nunito'}
+.category-note{font-size:9px;color:#B5AABD}
+.category-arrow{position:absolute;right:12px;top:12px;color:#B98AFF;font-size:13px}
+.compact-card{min-height:260px}
+@media(max-width:900px){.category-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.home-shelf,.featured-section,.category-section{padding-left:7%;padding-right:7%}}
+@media(max-width:650px){.featured-card{grid-template-columns:1fr}.featured-copy{padding:27px 24px}.featured-art{min-height:190px}.featured-emoji{font-size:86px}.home-shelf .game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-shelf .game-card{min-height:265px}.home-shelf,.featured-section,.category-section{padding-left:6%;padding-right:6%}.category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.category-tile{min-height:118px}.shelf-heading h2{font-size:31px}}
+@media(max-width:400px){.home-shelf .game-grid{grid-template-columns:1fr}.home-shelf .game-card{min-height:275px}}
+.app-shell[data-theme="light"] .featured-section,.app-shell[data-theme="light"] .new-shelf,.app-shell[data-theme="light"] .category-section{background:#F0ECF5}
+.app-shell[data-theme="light"] .featured-card{background:linear-gradient(115deg,#FFFEFC,#F0E8FA);border-color:#DED3EE;box-shadow:0 16px 35px #35264A0D}
+.app-shell[data-theme="light"] .featured-copy h2,.app-shell[data-theme="light"] .shelf-heading h2{color:#282337}
+.app-shell[data-theme="light"] .featured-copy p,.app-shell[data-theme="light"] .shelf-heading p{color:#6F6879}
+.app-shell[data-theme="light"] .featured-kicker{color:#7542D8}
+.app-shell[data-theme="light"] .featured-rotation{color:#81798B}
+.app-shell[data-theme="light"] .home-shelf,.app-shell[data-theme="light"] .home-shelf.continue-shelf,.app-shell[data-theme="light"] .recommended-shelf{background:#F7F4EF}
+.app-shell[data-theme="light"] .category-tile{background:#FFFEFC;border-color:#DED7E5;color:#282337}
+.app-shell[data-theme="light"] .category-tile:hover,.app-shell[data-theme="light"] .category-tile.active{background:#E8DDF7;border-color:#A98AD8}
+.app-shell[data-theme="light"] .category-note{color:#6F6879}
