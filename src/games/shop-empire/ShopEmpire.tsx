@@ -42,112 +42,72 @@ function Building({ position, size, color, windows = true }: { position: [number
 }
 
 function ShopBuilding() {
-  return <group>
-    <mesh position={[0, 2.1, -7.1]} castShadow receiveShadow>
-      <boxGeometry args={[10, 4.2, 5.8]} />
-      <meshStandardMaterial color="#d7d2c8" roughness={0.78} />
-    </mesh>
-    <mesh position={[0, 1.25, -4.16]}>
-      <boxGeometry args={[9.2, 2.25, 0.08]} />
-      <meshStandardMaterial color="#182d35" metalness={0.35} roughness={0.24} />
-    </mesh>
-    <mesh position={[0, 3.55, -4.08]}>
-      <boxGeometry args={[9.7, 0.7, 0.24]} />
-      <meshStandardMaterial color="#243f43" roughness={0.5} />
-    </mesh>
-    <mesh position={[0, 3.58, -3.94]}>
-      <boxGeometry args={[8.8, 0.38, 0.04]} />
-      <meshStandardMaterial color="#f3eee3" emissive="#d9b878" emissiveIntensity={0.12} />
-    </mesh>
-    <mesh position={[-3.05, 1.25, -4.08]}>
-      <boxGeometry args={[2.1, 2.25, 0.14]} />
-      <meshStandardMaterial color="#83a9ae" metalness={0.25} roughness={0.2} />
-    </mesh>
-    <mesh position={[3.05, 1.25, -4.08]}>
-      <boxGeometry args={[2.1, 2.25, 0.14]} />
-      <meshStandardMaterial color="#83a9ae" metalness={0.25} roughness={0.2} />
-    </mesh>
-    <mesh position={[0, 1.12, -4.0]}>
-      <boxGeometry args={[1.55, 2.1, 0.22]} />
-      <meshStandardMaterial color="#6b4935" roughness={0.42} />
-    </mesh>
-    <mesh position={[0, 4.35, -7.1]}>
-      <boxGeometry args={[10.25, 0.22, 6.05]} />
-      <meshStandardMaterial color="#465b5b" roughness={0.8} />
-    </mesh>
-  </group>;
+ return <group>
+  <mesh position={[-5.7,4.1,-15]}><boxGeometry args={[.45,8.2,22]}/><meshStandardMaterial color="#d5d0c4"/></mesh>
+  <mesh position={[5.7,4.1,-15]}><boxGeometry args={[.45,8.2,22]}/><meshStandardMaterial color="#d5d0c4"/></mesh>
+  <mesh position={[0,4.1,-26]}><boxGeometry args={[11.8,8.2,.45]}/><meshStandardMaterial color="#d5d0c4"/></mesh>
+  <mesh position={[0,0,-15]}><boxGeometry args={[11.5,.22,22]}/><meshStandardMaterial color="#c9c3b5"/></mesh>
+  {[-3.1,3.1].map(x=><group key={x}><mesh position={[x,1.6,-4.15]}><boxGeometry args={[4.9,3.2,.22]}/><meshStandardMaterial color="#29464a"/></mesh><mesh position={[x,1.6,-4]}><boxGeometry args={[4.55,2.8,.05]}/><meshStandardMaterial color="#83aeb5" transparent opacity={.4}/></mesh></group>)}
+  <mesh position={[0,1.6,-4.1]}><boxGeometry args={[1.05,3.2,.25]}/><meshStandardMaterial color="#263b3d"/></mesh>
+  <mesh position={[0,3.65,-3.95]}><boxGeometry args={[11.9,.9,.65]}/><meshStandardMaterial color="#1f4143"/></mesh>
+  <mesh position={[0,3.68,-3.59]}><boxGeometry args={[10.7,.48,.08]}/><meshStandardMaterial color="#e8d8b8" emissive="#d9b878" emissiveIntensity={.15}/></mesh>
+  <mesh position={[0,6.2,-15]}><boxGeometry args={[11.7,.3,22.2]}/><meshStandardMaterial color="#536967"/></mesh>
+  {[-4,0,4].map(x=><group key={x}><mesh position={[x,7.65,-15]}><boxGeometry args={[.18,.08,18]}/><meshStandardMaterial color="#fff0c9" emissive="#fff0c9" emissiveIntensity={1.5}/></mesh><pointLight position={[x,6.8,-14]} intensity={18} distance={17} color="#fff0d9"/></group>)}
+ </group>;
 }
-
-function Player({ position, cameraMode, insideShop }: { position: Vec2; cameraMode: CameraMode; insideShop: boolean }) {
-  const group = useRef<THREE.Group>(null);
-  const { camera } = useThree();
-  const current = useRef<Vec2>(position);
-  const direction = useRef(0);
-  const cameraTarget = useRef(new THREE.Vector3());
-  useEffect(() => { current.current = position; }, [position.x, position.z]);
-  useFrame((_, delta) => {
-    if (group.current) {
-      group.current.position.set(current.current.x, 0, current.current.z);
-      group.current.rotation.y = direction.current;
-    }
-    if (cameraMode === 'third') {
-      const desired = new THREE.Vector3(current.current.x, 4.2, current.current.z + 7.2);
-      camera.position.lerp(desired, 1 - Math.pow(0.001, delta));
-      cameraTarget.current.set(current.current.x, 1.2, current.current.z - 1.2);
-      camera.lookAt(cameraTarget.current);
-    } else {
-      camera.position.lerp(new THREE.Vector3(current.current.x, 1.62, current.current.z), 1 - Math.pow(0.001, delta));
-      cameraTarget.current.set(current.current.x + Math.sin(direction.current), 1.55, current.current.z - Math.cos(direction.current));
-      camera.lookAt(cameraTarget.current);
-    }
-  });
-  return <group ref={group}>
-    {cameraMode === 'third' && <group position={[0, 0, 0]}>
-      <mesh position={[0, 1.02, 0]} castShadow><capsuleGeometry args={[0.34, 0.72, 5, 10]} /><meshStandardMaterial color="#344f68" roughness={0.75} /></mesh>
-      <mesh position={[0, 1.72, 0]} castShadow><sphereGeometry args={[0.24, 20, 16]} /><meshStandardMaterial color="#c8916d" roughness={0.8} /></mesh>
-      <mesh position={[0, 1.88, 0]}><sphereGeometry args={[0.245, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshStandardMaterial color="#342b29" /></mesh>
-    </group>}
-  </group>;
+function SupermarketInterior() {
+ const xs=[-4.1,-1.35,1.4,4.15], colors=['#d66b4f','#e4b84f','#6f9b75','#7094b0','#d9d0b7','#9a78a6'];
+ return <group>
+  <mesh position={[0,.13,-15]}><boxGeometry args={[10.8,.12,20.5]}/><meshStandardMaterial color="#b7b4a8"/></mesh>
+  {xs.map((x,k)=><group key={x} position={[x,0,-15]}>
+   <mesh position={[0,1.25,0]} castShadow><boxGeometry args={[.16,2.5,13.2]}/><meshStandardMaterial color="#53635e" metalness={.25}/></mesh>
+   {[.65,1.25,1.85].map((y,l)=><group key={y}><mesh position={[0,y,0]}><boxGeometry args={[.9,.08,13.3]}/><meshStandardMaterial color="#d6c6a9"/></mesh>{Array.from({length:12},(_,i)=><mesh key={i} position={[.1,y+.2,-5.7+i*1.02]}><boxGeometry args={[.48,.34,.52]}/><meshStandardMaterial color={colors[(i+l+k)%colors.length]}/></mesh>)}</group>)}
+  </group>)}
+  {[-3.7,-1.25,1.25,3.7].map(x=><group key={x} position={[x,1.55,-24.1]}><mesh><boxGeometry args={[2.15,3.1,1.25]}/><meshStandardMaterial color="#455c60" metalness={.3}/></mesh><mesh position={[0,0,.64]}><boxGeometry args={[1.85,2.75,.035]}/><meshStandardMaterial color="#a9c9c9" transparent opacity={.32}/></mesh></group>)}
+  <mesh position={[3.85,.62,-7.2]} castShadow><boxGeometry args={[2.25,1.24,1.1]}/><meshStandardMaterial color="#344e4a"/></mesh>
+  <mesh position={[3.85,1.28,-7.2]}><boxGeometry args={[2.3,.12,1.15]}/><meshStandardMaterial color="#d6b77f"/></mesh>
+  <mesh position={[4.3,1.48,-7.05]}><boxGeometry args={[.42,.26,.32]}/><meshStandardMaterial color="#202b30" metalness={.45}/></mesh>
+  <pointLight position={[0,4.5,-14]} intensity={24} distance={26} color="#fff1d5"/>
+ </group>;
 }
-
-function CityScene({ position, cameraMode, insideShop }: { position: Vec2; cameraMode: CameraMode; insideShop: boolean }) {
-  return <>
-    <color attach="background" args={['#b9cbd0']} />
-    <fog attach="fog" args={['#b9cbd0', 35, 78]} />
-    <ambientLight intensity={0.72} />
-    <directionalLight position={[-12, 22, 10]} intensity={2.15} castShadow shadow-mapSize={[1024, 1024]} />
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.08, 0]} receiveShadow>
-      <planeGeometry args={[90, 90]} /><meshStandardMaterial color="#84918d" roughness={1} />
-    </mesh>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.045, 0]}>
-      <planeGeometry args={[11, 90]} /><meshStandardMaterial color="#343b40" roughness={0.95} />
-    </mesh>
-    {Array.from({ length: 18 }, (_, i) => <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.025, -40 + i * 5]}>
-      <planeGeometry args={[0.12, 2.4]} /><meshStandardMaterial color="#e7dfc8" />
-    </mesh>)}
-    <mesh position={[0, 0.08, -3.1]}><boxGeometry args={[10.5, 0.18, 3.4]} /><meshStandardMaterial color="#c7c5bd" /></mesh>
-    <mesh position={[0, 0.08, 2.8]}><boxGeometry args={[10.5, 0.18, 3.4]} /><meshStandardMaterial color="#c7c5bd" /></mesh>
-    <ShopBuilding />
-    <Building position={[-11, 0, -9]} size={[9, 12, 8]} color="#8e9da0" />
-    <Building position={[12, 0, -12]} size={[10, 16, 9]} color="#9b9b91" />
-    <Building position={[-12, 0, 12]} size={[10, 9, 9]} color="#b0a99c" />
-    <Building position={[12, 0, 12]} size={[9, 11, 9]} color="#87999a" />
-    <mesh position={[-6.5, 1.15, 1]} castShadow><boxGeometry args={[0.25, 2.3, 0.25]} /><meshStandardMaterial color="#3d4948" /></mesh>
-    <mesh position={[-6.5, 2.4, 1]}><sphereGeometry args={[0.42, 16, 12]} /><meshStandardMaterial color="#5d7962" /></mesh>
-    <mesh position={[6.5, 1.15, 1]} castShadow><boxGeometry args={[0.25, 2.3, 0.25]} /><meshStandardMaterial color="#3d4948" /></mesh>
-    <mesh position={[6.5, 2.4, 1]}><sphereGeometry args={[0.42, 16, 12]} /><meshStandardMaterial color="#5d7962" /></mesh>
-    <Player position={position} cameraMode={cameraMode} insideShop={insideShop} />
-    {insideShop && <group>
-      <mesh position={[0, 1.7, -7.8]}><boxGeometry args={[9.3, 3.4, 0.2]} /><meshStandardMaterial color="#e9e3d7" /></mesh>
-      {[-3, 0, 3].map((x) => <group key={x} position={[x, 0, -7]}>
-        <mesh position={[0, 1.2, 0]} castShadow><boxGeometry args={[0.8, 2.4, 3.5]} /><meshStandardMaterial color="#987451" /></mesh>
-        {[0.55,1.15,1.75].map((y)=><mesh key={y} position={[0, y, 0.08]}><boxGeometry args={[0.88,0.08,3.58]} /><meshStandardMaterial color="#d8c4a2" /></mesh>)}
-      </group>)}
-      <mesh position={[2.9, 0.65, -2]} castShadow><boxGeometry args={[1.7, 1.3, 0.8]} /><meshStandardMaterial color="#4b655d" /></mesh>
-    </group>}
-  </>;
+function Player({position,cameraMode,insideShop,lookYaw,cameraDistance}:{position:Vec2;cameraMode:CameraMode;insideShop:boolean;lookYaw:number;cameraDistance:number}) {
+ const group=useRef<THREE.Group>(null),{camera}=useThree(),current=useRef<Vec2>(position),target=useRef(new THREE.Vector3());
+ useEffect(()=>{current.current=position;},[position.x,position.z]);
+ useFrame((_,delta)=>{
+  if(group.current){group.current.position.set(current.current.x,0,current.current.z);group.current.rotation.y=lookYaw;}
+  if(cameraMode==='third'){
+   const desired=new THREE.Vector3(current.current.x-Math.sin(lookYaw)*cameraDistance,3.25+cameraDistance*.12,current.current.z+Math.cos(lookYaw)*cameraDistance);
+   camera.position.lerp(desired,1-Math.pow(.001,delta));target.current.set(current.current.x+Math.sin(lookYaw)*1.4,1.25,current.current.z-Math.cos(lookYaw)*1.4);camera.lookAt(target.current);
+  }else{
+   camera.position.lerp(new THREE.Vector3(current.current.x,1.68,current.current.z),1-Math.pow(.001,delta));
+   target.current.set(current.current.x+Math.sin(lookYaw),1.62,current.current.z-Math.cos(lookYaw));camera.lookAt(target.current);
+  }
+ });
+ return <group ref={group}>{cameraMode==='third'&&<group>
+  <mesh position={[0,1.72,0]} castShadow><capsuleGeometry args={[.34,.72,8,16]}/><meshStandardMaterial color="#315a72"/></mesh>
+  <mesh position={[0,2.38,0]} castShadow><sphereGeometry args={[.27,24,20]}/><meshStandardMaterial color="#c98e6b"/></mesh>
+  <mesh position={[0,2.56,.025]}><sphereGeometry args={[.275,20,12,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color="#302a29"/></mesh>
+  {[-1,1].map(v=><group key={v} position={[v*.42,1.82,0]}><mesh position={[v*.02,-.35,0]} rotation={[0,0,v*.12]} castShadow><capsuleGeometry args={[.115,.62,5,10]}/><meshStandardMaterial color="#c98e6b"/></mesh></group>)}
+  {[-1,1].map(v=><group key={v} position={[v*.19,1.12,0]}><mesh position={[0,-.42,0]} castShadow><capsuleGeometry args={[.14,.62,5,10]}/><meshStandardMaterial color="#263d50"/></mesh><mesh position={[0,-.86,.12]} castShadow><boxGeometry args={[.28,.17,.48]}/><meshStandardMaterial color="#e2dfd5"/></mesh></group>)}
+ </group>}</group>;
 }
-
+function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance}:{position:Vec2;cameraMode:CameraMode;insideShop:boolean;lookYaw:number;cameraDistance:number}) {
+ return <>
+  <color attach="background" args={['#c4d1d0']}/><fog attach="fog" args={['#c4d1d0',42,100]}/>
+  <ambientLight intensity={.85}/><directionalLight position={[-15,24,12]} intensity={2.2} castShadow shadow-mapSize={[2048,2048]}/>
+  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.08,0]} receiveShadow><planeGeometry args={[110,110]}/><meshStandardMaterial color="#8e9991"/></mesh>
+  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.045,0]}><planeGeometry args={[12,110]}/><meshStandardMaterial color="#343d42"/></mesh>
+  {Array.from({length:22},(_,i)=><mesh key={i} rotation={[-Math.PI/2,0,0]} position={[0,-.025,-50+i*5]}><planeGeometry args={[.12,2.4]}/><meshStandardMaterial color="#e7dfc8"/></mesh>)}
+  <mesh position={[0,.02,-3.1]}><boxGeometry args={[12.5,.18,3.8]}/><meshStandardMaterial color="#c7c5bd"/></mesh><mesh position={[0,.02,3.4]}><boxGeometry args={[12.5,.18,3.8]}/><meshStandardMaterial color="#c7c5bd"/></mesh>
+  <ShopBuilding/>
+  <Building position={[-17,0,-10]} size={[12,17,13]} color="#8e9da0"/><Building position={[17,0,-11]} size={[12,20,13]} color="#9b9b91"/>
+  <Building position={[-17,0,10]} size={[12,13,13]} color="#b0a99c"/><Building position={[17,0,10]} size={[12,15,13]} color="#87999a"/>
+  <Building position={[-17,0,-32]} size={[12,15,13]} color="#9caaa2"/><Building position={[17,0,-32]} size={[12,18,13]} color="#8e9da0"/>
+  {[-7,7].map(x=><group key={x} position={[x,0,2]}><mesh position={[0,1.15,0]}><cylinderGeometry args={[.11,.16,2.3,10]}/><meshStandardMaterial color="#4a5550"/></mesh><mesh position={[0,2.45,0]}><sphereGeometry args={[.68,16,12]}/><meshStandardMaterial color="#67856d"/></mesh></group>)}
+  {insideShop&&<SupermarketInterior/>}
+  <Player position={position} cameraMode={cameraMode} insideShop={insideShop} lookYaw={lookYaw} cameraDistance={cameraDistance}/>
+ </>;
+}
 const STARTER_PRODUCTS: Product[] = [
  {id:'bread',name:'Fresh bread',category:'Bakery',cost:125,price:225,stock:14,capacity:40,demand:7},
  {id:'milk',name:'Whole milk',category:'Dairy',cost:160,price:275,stock:12,capacity:40,demand:6},
