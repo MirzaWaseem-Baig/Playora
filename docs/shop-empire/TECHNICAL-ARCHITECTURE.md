@@ -227,3 +227,23 @@ Acceptance criteria:
 ## 15. Immediate next implementation task
 
 Begin Milestone 1 by checking the full existing game-launch flow and current CSS conventions, then add the Shop Empire module skeleton and compatible 3D dependencies. Implement the smallest playable vertical slice first: one street block, one shop entrance, player movement, camera switching and left minimap. Do not begin the full economy until this foundation is stable.
+
+
+## 16. Milestone 1 implementation status (27 December 2026)
+
+Initial prototype code has been added:
+- Shop Empire catalogue entry and original SVG cover.
+- Isolated full-screen game view.
+- React Three Fiber canvas with a compact commercial street block and starter-shop facade.
+- Keyboard movement (WASD / arrow keys) with basic world bounds.
+- First-person / third-person camera toggle.
+- Left-side city minimap with player and points-of-interest markers.
+- Shop entrance interaction (E key or on-screen prompt) and a simple interior view.
+- Business-day counter, manual End Day action and placeholder closing summary.
+- Local save/restore for day, player position and camera mode.
+
+Current implementation is a functional visual foundation, not yet a production-realistic asset pass. The city and shop currently use procedural primitive geometry. Replace these with licensed or original high-quality GLB assets after the scene scale and interaction loop are approved.
+
+Current physics are lightweight movement bounds and simple collision constraints. Rapier integration is deferred until the movement/scene foundation is validated.
+
+Build validation has not yet been run in the remote editing environment. package.json now includes Three.js, React Three Fiber and Three.js type definitions. The existing package-lock.json still needs to be regenerated with `npm install` on a machine with npm registry access; do not use `npm ci` or deploy until the updated lockfile is committed to the repository.
