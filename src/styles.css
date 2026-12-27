@@ -190,3 +190,53 @@ body,button,input{font-family:'DM Sans',sans-serif}
 .app-shell[data-theme="light"] .category-tile{background:#FFFEFC;border-color:#DED7E5;color:#282337}
 .app-shell[data-theme="light"] .category-tile:hover,.app-shell[data-theme="light"] .category-tile.active{background:#E8DDF7;border-color:#A98AD8}
 .app-shell[data-theme="light"] .category-note{color:#6F6879}
+
+
+/* Player tools, daily play and profile */
+.utility-toggle{border:1px solid #494154;border-radius:22px;background:#373047;color:#E8DDF7;padding:9px 12px;font-size:10px;font-weight:800}
+.utility-toggle:hover{border-color:#B98AFF}
+.favorite-btn{border:0;background:#FFFFFF18;color:#E8DDF7;border-radius:20px;width:30px;height:30px;font-size:19px;line-height:1}
+.favorite-btn.is-favorite{background:#8B5CF6;color:white}
+.daily-challenge{padding:48px 11%;display:flex;align-items:center;justify-content:space-between;gap:28px;background:linear-gradient(115deg,#3A304D,#302A3D);color:#FFF8F0}
+.daily-challenge h2,.player-hub h2{font:900 clamp(27px,3.5vw,38px) 'Nunito';margin:10px 0}
+.daily-challenge p{color:#C2B8CC;font-size:13px;margin:0 0 20px}
+.daily-challenge p b{color:#E7D8FF}
+.streak-panel{min-width:190px;display:grid;justify-items:center;gap:4px;padding:20px 26px;border:1px solid #665080;border-radius:20px;background:#513477}
+.streak-flame{font-size:27px}.streak-panel>b{font:900 42px 'Nunito'}.streak-panel>span:not(.streak-flame){font-size:9px;font-weight:900;letter-spacing:1.5px}.streak-panel small{font-size:9px;color:#D4C5E8;margin-top:5px}
+.game-toolbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:-5px 0 16px}
+.game-stage:fullscreen{background:#211D2B;padding:30px;display:grid;place-items:center;overflow:auto}
+.game-stage:fullscreen .game-panel{width:min(100%,650px)}
+.player-hub{padding:70px 11%;display:grid;grid-template-columns:.9fr 1.1fr;gap:22px;background:#2B2638;color:#FFF8F0}
+.player-card,.achievements{padding:28px;border:1px solid #494154;border-radius:20px;background:#373047}
+.player-avatar{width:62px;height:62px;display:grid;place-items:center;border-radius:20px;background:#513477;font-size:32px;margin-top:18px}
+.player-card h2{margin:12px 0}
+.player-stats{display:flex;gap:22px;flex-wrap:wrap;margin-top:25px;color:#C2B8CC;font-size:10px}
+.player-stats span{display:grid;gap:3px}.player-stats b{font:900 22px 'Nunito';color:#FFF8F0}
+.achievement-list{display:grid;gap:10px;margin-top:18px}
+.achievement-list>div{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:#302A3D;color:#8E8798;font-size:19px}
+.achievement-list>div>span{display:grid;gap:3px;flex:1;font-size:11px}.achievement-list small{font-size:9px;color:#A79DB2}.achievement-list>div.unlocked{background:#413751;color:#E4D5FF}.achievement-list>div.unlocked small{color:#C2B8CC}
+.quick-actions{padding:25px 11%;display:flex;justify-content:center;gap:12px;flex-wrap:wrap;background:#211D2B}
+.quick-actions button{border:1px solid #494154;border-radius:25px;background:#373047;color:#E8DDF7;padding:12px 17px;font-size:11px;font-weight:800}
+.quick-actions button:hover{border-color:#B98AFF;background:#513477}
+@media(max-width:700px){.daily-challenge{padding:38px 7%;align-items:flex-start}.streak-panel{min-width:120px;padding:15px 12px}.player-hub{padding:50px 7%;grid-template-columns:1fr}.quick-actions{padding:22px 6%}}
+@media(max-width:540px){.utility-toggle{padding:8px 9px;font-size:9px}.daily-challenge{flex-direction:column}.streak-panel{width:100%;grid-template-columns:auto auto auto;justify-content:center;align-items:center}.streak-panel small{grid-column:1/-1}.game-toolbar .small-btn{font-size:9px;padding:8px}.player-stats{gap:15px}}
+.app-shell[data-theme="light"] .utility-toggle{background:#F0EAF8;border-color:#DED3EE;color:#5930AD}
+.app-shell[data-theme="light"] .favorite-btn{background:#FFFFFFB8;color:#7542D8}
+.app-shell[data-theme="light"] .favorite-btn.is-favorite{background:#7542D8;color:white}
+.app-shell[data-theme="light"] .daily-challenge{background:linear-gradient(115deg,#EEE5F8,#E5F1EA);color:#282337}
+.app-shell[data-theme="light"] .daily-challenge p{color:#6F6879}
+.app-shell[data-theme="light"] .daily-challenge p b{color:#5930AD}
+.app-shell[data-theme="light"] .streak-panel{background:#E8DDF7;border-color:#D6C6EA;color:#5930AD}
+.app-shell[data-theme="light"] .streak-panel small{color:#6F6879}
+.app-shell[data-theme="light"] .player-hub{background:#F0ECF5;color:#282337}
+.app-shell[data-theme="light"] .player-card,.app-shell[data-theme="light"] .achievements{background:#FFFEFC;border-color:#DED7E5}
+.app-shell[data-theme="light"] .player-avatar{background:#E8DDF7}
+.app-shell[data-theme="light"] .player-stats{color:#6F6879}
+.app-shell[data-theme="light"] .player-stats b{color:#282337}
+.app-shell[data-theme="light"] .achievement-list>div{background:#F0ECF5;color:#81798B}
+.app-shell[data-theme="light"] .achievement-list>div.unlocked{background:#E8DDF7;color:#5930AD}
+.app-shell[data-theme="light"] .achievement-list small{color:#6F6879}
+.app-shell[data-theme="light"] .quick-actions{background:#F7F4EF}
+.app-shell[data-theme="light"] .quick-actions button{background:#FFFEFC;border-color:#DED7E5;color:#5930AD}
+.app-shell[data-theme="light"] .quick-actions button:hover{background:#E8DDF7;border-color:#A98AD8}
+.app-shell[data-theme="light"] .game-stage:fullscreen{background:#F7F4EF}
