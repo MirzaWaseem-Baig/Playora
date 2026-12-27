@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:shop-empire": "node scripts/shop-empire-smoke.cjs"
   },
   "dependencies": {
     "phaser": "^3.90.0",
