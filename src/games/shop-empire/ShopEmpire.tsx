@@ -70,11 +70,19 @@ function SupermarketInterior() {
   <pointLight position={[0,4.5,-14]} intensity={24} distance={26} color="#fff1d5"/>
  </group>;
 }
-function Player({position,cameraMode,lookYaw,cameraDistance}:{position:Vec2;cameraMode:CameraMode;lookYaw:number;cameraDistance:number}) {
+function Player({position,cameraMode,lookYaw,cameraDistance,isMoving}:{position:Vec2;cameraMode:CameraMode;lookYaw:number;cameraDistance:number;isMoving:boolean}) {
  const group=useRef<THREE.Group>(null),{camera}=useThree(),current=useRef<Vec2>(position),target=useRef(new THREE.Vector3());
+ const leftArm=useRef<THREE.Group>(null),rightArm=useRef<THREE.Group>(null),leftLeg=useRef<THREE.Group>(null),rightLeg=useRef<THREE.Group>(null);
  useEffect(()=>{current.current=position;},[position.x,position.z]);
- useFrame((_,delta)=>{
+ useFrame((state,delta)=>{
   if(group.current){group.current.position.set(current.current.x,0,current.current.z);group.current.rotation.y=lookYaw;}
+  const stride=isMoving?Math.sin(state.clock.elapsedTime*10)*0.58:0;
+  const armSwing=isMoving?Math.sin(state.clock.elapsedTime*10+Math.PI)*0.42:0;
+  if(leftLeg.current)leftLeg.current.rotation.x=stride;
+  if(rightLeg.current)rightLeg.current.rotation.x=-stride;
+  if(leftArm.current)leftArm.current.rotation.x=armSwing;
+  if(rightArm.current)rightArm.current.rotation.x=-armSwing;
+  if(group.current)group.current.position.y=isMoving?Math.abs(Math.sin(state.clock.elapsedTime*10))*.035:0;
   if(cameraMode==='third'){
    const desired=new THREE.Vector3(current.current.x-Math.sin(lookYaw)*cameraDistance,3.25+cameraDistance*.12,current.current.z+Math.cos(lookYaw)*cameraDistance);
    camera.position.lerp(desired,1-Math.pow(.001,delta));target.current.set(current.current.x+Math.sin(lookYaw)*1.4,1.25,current.current.z-Math.cos(lookYaw)*1.4);camera.lookAt(target.current);
@@ -83,29 +91,93 @@ function Player({position,cameraMode,lookYaw,cameraDistance}:{position:Vec2;came
    target.current.set(current.current.x+Math.sin(lookYaw),1.62,current.current.z-Math.cos(lookYaw));camera.lookAt(target.current);
   }
  });
+ const skin='#b97959',dark='#292321',shirt='#315a72';
  return <group ref={group}>{cameraMode==='third'&&<group>
-  <mesh position={[0,1.72,0]} castShadow><capsuleGeometry args={[.34,.72,8,16]}/><meshStandardMaterial color="#315a72"/></mesh>
-  <mesh position={[0,2.38,0]} castShadow><sphereGeometry args={[.27,24,20]}/><meshStandardMaterial color="#c98e6b"/></mesh>
-  <mesh position={[0,2.56,.025]}><sphereGeometry args={[.275,20,12,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color="#302a29"/></mesh>
-  {[-1,1].map(v=><group key={v} position={[v*.42,1.82,0]}><mesh position={[v*.02,-.35,0]} rotation={[0,0,v*.12]} castShadow><capsuleGeometry args={[.115,.62,5,10]}/><meshStandardMaterial color="#c98e6b"/></mesh></group>)}
-  {[-1,1].map(v=><group key={v} position={[v*.19,1.12,0]}><mesh position={[0,-.42,0]} castShadow><capsuleGeometry args={[.14,.62,5,10]}/><meshStandardMaterial color="#263d50"/></mesh><mesh position={[0,-.86,.12]} castShadow><boxGeometry args={[.28,.17,.48]}/><meshStandardMaterial color="#e2dfd5"/></mesh></group>)}
+  {/* Detailed stylised human character: layered clothing, articulated limbs and a readable face. */}
+  <mesh position={[0,1.57,0]} castShadow><capsuleGeometry args={[.34,.7,8,18]}/><meshStandardMaterial color={shirt} roughness={.82}/></mesh>
+  <mesh position={[0,1.87,-.012]} castShadow><boxGeometry args={[.57,.34,.37]}/><meshStandardMaterial color="#426f83" roughness={.85}/></mesh>
+  <mesh position={[0,1.16,0]}><cylinderGeometry args={[.2,.22,.18,16]}/><meshStandardMaterial color="#252e34" roughness={.65}/></mesh>
+  {/* Neck and head */}
+  <mesh position={[0,2.04,0]}><cylinderGeometry args={[.105,.12,.22,16]}/><meshStandardMaterial color={skin}/></mesh>
+  <group position={[0,2.38,0]}>
+   <mesh castShadow><sphereGeometry args={[.285,32,28]}/><meshStandardMaterial color={skin} roughness={.78}/></mesh>
+   {/* ears */}
+   {[-1,1].map(v=><group key={v} position={[v*.276,-.005,0]}><mesh><sphereGeometry args={[.075,16,12]}/><meshStandardMaterial color={skin}/></mesh><mesh position={[0,0,-.035]}><sphereGeometry args={[.034,12,10]}/><meshStandardMaterial color="#8f5546"/></mesh></group>)}
+   {/* eyes, irises, highlights and eyebrows face toward -Z */}
+   {[-1,1].map(v=><group key={v} position={[v*.105,.045,-.246]}><mesh><sphereGeometry args={[.052,18,14]}/><meshStandardMaterial color="#fff8e9"/></mesh><mesh position={[0,0,-.041]}><sphereGeometry args={[.027,16,12]}/><meshStandardMaterial color="#4b3428"/></mesh><mesh position={[.006,.006,-.062]}><sphereGeometry args={[.011,10,8]}/><meshStandardMaterial color="#17191a"/></mesh><mesh position={[0,.092,.004]} rotation={[0,0,-v*.12]}><boxGeometry args={[.105,.025,.035]}/><meshStandardMaterial color={dark}/></mesh></group>)}
+   {/* nose bridge and tip */}
+   <mesh position={[0,-.025,-.292]} rotation={[Math.PI/2,0,0]}><coneGeometry args={[.045,.105,12]}/><meshStandardMaterial color="#a96850"/></mesh>
+   <mesh position={[0,-.105,-.274]} rotation={[0,0,0]}><capsuleGeometry args={[.012,.07,3,8]}/><meshStandardMaterial color="#754236"/></mesh>
+   {/* mouth */}
+   <mesh position={[0,-.166,-.255]}><boxGeometry args={[.095,.018,.018]}/><meshStandardMaterial color="#713d38"/></mesh>
+   {/* hair cap and fringe */}
+   <mesh position={[0,.19,.015]} scale={[1.02,.55,1.02]}><sphereGeometry args={[.282,24,16,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color="#292321" roughness={.92}/></mesh>
+   <mesh position={[0,.115,-.238]} rotation={[.18,0,0]}><boxGeometry args={[.32,.09,.09]}/><meshStandardMaterial color="#292321"/></mesh>
+   {[-1,1].map(v=><mesh key={v} position={[v*.22,.08,-.12]} rotation={[0,0,-v*.16]}><boxGeometry args={[.09,.2,.12]}/><meshStandardMaterial color="#292321"/></mesh>)}
+  </group>
+  {/* jacket seams, collar, belt and pockets */}
+  <mesh position={[0,1.95,-.194]} rotation={[.2,0,0]}><boxGeometry args={[.12,.22,.035]}/><meshStandardMaterial color="#d8d4c8"/></mesh>
+  <mesh position={[-.19,1.46,-.29]}><boxGeometry args={[.16,.22,.025]}/><meshStandardMaterial color="#274657"/></mesh>
+  <mesh position={[.19,1.46,-.29]}><boxGeometry args={[.16,.22,.025]}/><meshStandardMaterial color="#274657"/></mesh>
+  <mesh position={[0,1.2,-.01]}><torusGeometry args={[.22,.025,8,24]}/><meshStandardMaterial color="#b28b56" metalness={.4}/></mesh>
+  {/* articulated arms with hands */}
+  {[-1,1].map(v=><group key={v} ref={v<0?leftArm:rightArm} position={[v*.39,1.82,0]}>
+   <mesh position={[v*.035,-.31,0]} rotation={[0,0,-v*.08]} castShadow><capsuleGeometry args={[.105,.48,6,12]}/><meshStandardMaterial color={shirt}/></mesh>
+   <mesh position={[v*.045,-.62,-.005]} castShadow><capsuleGeometry args={[.075,.16,5,10]}/><meshStandardMaterial color={skin}/></mesh>
+   {[-1,0,1].map(f=><mesh key={f} position={[v*.045+f*.025,-.69,-.035]}><capsuleGeometry args={[.014,.065,3,6]}/><meshStandardMaterial color={skin}/></mesh>)}
+  </group>)}
+  {/* articulated trousers, knees, shoes and soles */}
+  {[-1,1].map(v=><group key={v} ref={v<0?leftLeg:rightLeg} position={[v*.18,1.13,0]}>
+   <mesh position={[0,-.34,0]} castShadow><capsuleGeometry args={[.145,.48,6,12]}/><meshStandardMaterial color="#263d50" roughness={.9}/></mesh>
+   <mesh position={[0,-.67,-.035]}><sphereGeometry args={[.115,14,10]}/><meshStandardMaterial color="#263d50"/></mesh>
+   <mesh position={[0,-.88,-.095]} castShadow><boxGeometry args={[.28,.16,.43]}/><meshStandardMaterial color="#e2dfd5" roughness={.78}/></mesh>
+   <mesh position={[0,-.963,-.09]}><boxGeometry args={[.285,.035,.44]}/><meshStandardMaterial color="#25292b"/></mesh>
+  </group>)}
  </group>}</group>;
 }
-function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance}:{position:Vec2;cameraMode:CameraMode;insideShop:boolean;lookYaw:number;cameraDistance:number}) {
+function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMoving}:{position:Vec2;cameraMode:CameraMode;insideShop:boolean;lookYaw:number;cameraDistance:number;isMoving:boolean}) {
  return <>
   <color attach="background" args={['#c4d1d0']}/><fog attach="fog" args={['#c4d1d0',42,100]}/>
   <ambientLight intensity={.85}/><directionalLight position={[-15,24,12]} intensity={2.2} castShadow shadow-mapSize={[2048,2048]}/>
-  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.08,0]} receiveShadow><planeGeometry args={[110,110]}/><meshStandardMaterial color="#8e9991"/></mesh>
-  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.045,0]}><planeGeometry args={[12,110]}/><meshStandardMaterial color="#343d42"/></mesh>
-  {Array.from({length:22},(_,i)=><mesh key={i} rotation={[-Math.PI/2,0,0]} position={[0,-.025,-50+i*5]}><planeGeometry args={[.12,2.4]}/><meshStandardMaterial color="#e7dfc8"/></mesh>)}
+  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.08,0]} receiveShadow><planeGeometry args={[180,240]}/><meshStandardMaterial color="#8e9991"/></mesh>
+  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.045,0]}><planeGeometry args={[14,240]}/><meshStandardMaterial color="#343d42"/></mesh>
+  {Array.from({length:48},(_,i)=><mesh key={i} rotation={[-Math.PI/2,0,0]} position={[0,-.025,-116+i*5]}><planeGeometry args={[.14,2.5]}/><meshStandardMaterial color="#e7dfc8"/></mesh>)}
+  {[-1,1].map(side=><group key={side}>
+   <mesh rotation={[-Math.PI/2,0,0]} position={[side*9,.005,0]}><planeGeometry args={[4,240]}/><meshStandardMaterial color="#c2bfb3"/></mesh>
+   <mesh rotation={[-Math.PI/2,0,0]} position={[side*11.2,-.025,0]}><planeGeometry args={[.22,240]}/><meshStandardMaterial color="#e9e2cf"/></mesh>
+  </group>)}
+  {[-90,-50,-10,30,70].map(z=><group key={z}>
+   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.035,z]}><planeGeometry args={[100,.22]}/><meshStandardMaterial color="#e8dfc8"/></mesh>
+   {[-1,1].map(side=><mesh key={side} rotation={[-Math.PI/2,0,0]} position={[side*7.1,-.025,z]}><planeGeometry args={[.22,2.2]}/><meshStandardMaterial color="#e8dfc8"/></mesh>)}
+  </group>)}
+  {Array.from({length:13},(_,i)=>[-1,1].map(side=><group key={side+'-'+i} position={[side*10.8,0,-105+i*17}>
+   <mesh position={[0,2.3,0]}><cylinderGeometry args={[.07,.11,4.6,8]}/><meshStandardMaterial color="#39464a" metalness={.55}/></mesh>
+   <mesh position={[side*.28,4.45,0]} rotation={[0,0,-side*.35]}><boxGeometry args={[.75,.12,.2]}/><meshStandardMaterial color="#e8d7ae" emissive="#f5dcae" emissiveIntensity={.75}/></mesh>
+   <pointLight position={[side*.3,4.25,0]} intensity={2.2} distance={8} color="#f7dfb4"/>
+  </group>))}
+  {Array.from({length:11},(_,i)=>[-1,1].map(side=><group key={'tree-'+side+'-'+i} position={[side*15,0,-95+i*19}>
+   <mesh position={[0,1.25,0]}><cylinderGeometry args={[.18,.26,2.5,9]}/><meshStandardMaterial color="#655344"/></mesh>
+   <mesh position={[0,3,0]}><sphereGeometry args={[1.15,14,12]}/><meshStandardMaterial color={i%2?'#55785d':'#668665'}/></mesh>
+   <mesh position={[.45,3.35,.1]}><sphereGeometry args={[.65,12,10]}/><meshStandardMaterial color="#78936d"/></mesh>
+  </group>))}
   <mesh position={[0,.02,-3.1]}><boxGeometry args={[12.5,.18,3.8]}/><meshStandardMaterial color="#c7c5bd"/></mesh><mesh position={[0,.02,3.4]}><boxGeometry args={[12.5,.18,3.8]}/><meshStandardMaterial color="#c7c5bd"/></mesh>
   <ShopBuilding/>
-  <Building position={[-17,0,-10]} size={[12,17,13]} color="#8e9da0"/><Building position={[17,0,-11]} size={[12,20,13]} color="#9b9b91"/>
-  <Building position={[-17,0,10]} size={[12,13,13]} color="#b0a99c"/><Building position={[17,0,10]} size={[12,15,13]} color="#87999a"/>
-  <Building position={[-17,0,-21]} size={[12,15,13]} color="#9caaa2"/><Building position={[17,0,-21]} size={[12,18,13]} color="#8e9da0"/><Building position={[-17,0,-32]} size={[12,15,13]} color="#9caaa2"/><Building position={[17,0,-32]} size={[12,18,13]} color="#8e9da0"/>
+  {Array.from({length:18},(_,i)=><group key={'district-'+i}>
+   <Building position={[-27,0,-98+i*11]} size={[15,12+(i%4)*3,9]} color={['#8e9da0','#9b9b91','#b0a99c','#87999a'][i%4]}/>
+   <Building position={[27,0,-98+i*11]} size={[15,13+((i+2)%4)*3,9]} color={['#9caaa2','#8e9da0','#a99d8d','#87999a'][i%4]}/>
+  </group>)}
+  {[-76,-42,-2,38,78].map((z,i)=><group key={'cross-street-'+z}>
+   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.055,z]}><planeGeometry args={[92,7]}/><meshStandardMaterial color="#3b4448"/></mesh>
+   {Array.from({length:13},(_,n)=><mesh key={n} rotation={[-Math.PI/2,0,0]} position={[-42+n*7,-.025,z]}><planeGeometry args={[3,.12]}/><meshStandardMaterial color="#e8dfc8"/></mesh>)}
+  </group>)}
+  {Array.from({length:9},(_,i)=><group key={'car-'+i} position={[i%2?7.6:-7.6,.0,-88+Math.floor(i/2)*39]} rotation={[0,i%2?Math.PI:0,0}>
+   <mesh position={[0,.62,0]} castShadow><boxGeometry args={[1.8,.72,3.5]}/><meshStandardMaterial color={['#a94f42','#d0b16e','#52717a','#d7d5ca'][i%4]} metalness={.28} roughness={.48}/></mesh>
+   <mesh position={[0,1.12,-.12]}><boxGeometry args={[1.48,.48,1.65]}/><meshStandardMaterial color="#8eafb4" metalness={.35} roughness={.25}/></mesh>
+   {[-1,1].map(side=>[-1,1].map(ax=><mesh key={side+'-'+ax} position={[side*.94,.35,ax*1.08]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.27,.27,.14,14]}/><meshStandardMaterial color="#22282a"/></mesh>))}
+  </group>)}
   {[-7,7].map(x=><group key={x} position={[x,0,2]}><mesh position={[0,1.15,0]}><cylinderGeometry args={[.11,.16,2.3,10]}/><meshStandardMaterial color="#4a5550"/></mesh><mesh position={[0,2.45,0]}><sphereGeometry args={[.68,16,12]}/><meshStandardMaterial color="#67856d"/></mesh></group>)}
   {insideShop&&<SupermarketInterior/>}
-  <Player position={position} cameraMode={cameraMode} lookYaw={lookYaw} cameraDistance={cameraDistance}/>
+  <Player position={position} cameraMode={cameraMode} lookYaw={lookYaw} cameraDistance={cameraDistance} isMoving={isMoving}/>
  </>;
 }
 const STARTER_PRODUCTS: Product[] = [
@@ -136,7 +208,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
  const [help,setHelp]=useState(true);
  const [lookYaw,setLookYaw]=useState(0);
  const [cameraDistance,setCameraDistance]=useState(8.5);
- const [mouseCaptured,setMouseCaptured]=useState(false);
+ const [mouseCaptured,setMouseCaptured]=useState(false);\n const [isMoving,setIsMoving]=useState(false);
  const nearDoor=!insideShop&&position.z<0.2&&position.z>-4.8&&Math.abs(position.x)<2.3;
  const totalUnits=products.reduce((n,p)=>n+p.stock,0);
  const inventoryValue=products.reduce((n,p)=>n+p.stock*p.cost,0);
@@ -146,16 +218,16 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
    if(showManagement||showSummary)return;
    const key=event.key.toLowerCase();
    const directions:Record<string,Vec2>={w:{x:0,z:-1},arrowup:{x:0,z:-1},s:{x:0,z:1},arrowdown:{x:0,z:1},a:{x:-1,z:0},arrowleft:{x:-1,z:0},d:{x:1,z:0},arrowright:{x:1,z:0}};
-   const vector=directions[key];if(!vector)return;event.preventDefault();
+   const vector=directions[key];if(!vector)return;event.preventDefault();setIsMoving(true);
    const fx=Math.sin(lookYaw),fz=-Math.cos(lookYaw),rx=Math.cos(lookYaw),rz=Math.sin(lookYaw);
    const dx=rx*vector.x+fx*(-vector.z),dz=rz*vector.x+fz*(-vector.z),step=insideShop?0.17:0.2;
    setPosition(previous=>{
-    const next={x:THREE.MathUtils.clamp(previous.x+dx*step,insideShop?-5:-19,insideShop?5:19),z:THREE.MathUtils.clamp(previous.z+dz*step,insideShop?-24:-25,insideShop?-5.2:19)};
+    const next={x:THREE.MathUtils.clamp(previous.x+dx*step,insideShop?-5: -55,insideShop?5:55),z:THREE.MathUtils.clamp(previous.z+dz*step,insideShop?-24:-108,insideShop?-5.2:108)};
     if(!insideShop&&next.z< -3.7&&Math.abs(next.x)<5.15)next.z=-3.7;
     return next;
    });
   };
-  window.addEventListener('keydown',move);return()=>window.removeEventListener('keydown',move);
+  const stop=()=>setIsMoving(false);\n  window.addEventListener('keydown',move);window.addEventListener('keyup',stop);window.addEventListener('blur',stop);return()=>{window.removeEventListener('keydown',move);window.removeEventListener('keyup',stop);window.removeEventListener('blur',stop);};
  },[insideShop,showManagement,showSummary,lookYaw]);
 
  useEffect(()=>{
@@ -213,11 +285,11 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
   </div>
   <div className="se-world">
    <Canvas shadows dpr={[1,1.6]} camera={{position:[0,4.2,15],fov:54}} gl={{antialias:true,powerPreference:'high-performance'}}>
-    <CityScene position={position} cameraMode={cameraMode} insideShop={insideShop} lookYaw={lookYaw} cameraDistance={cameraDistance}/>
+    <CityScene position={position} cameraMode={cameraMode} insideShop={insideShop} lookYaw={lookYaw} cameraDistance={cameraDistance} isMoving={isMoving}/>
    </Canvas>
    <aside className="se-map">
     <div className="se-panel-label">METROVALE <span>LIVE MAP</span></div>
-    <div className="se-map-art"><div className="se-map-road se-road-a"/><div className="se-map-road se-road-b"/><div className="se-map-block b1"/><div className="se-map-block b2"/><div className="se-map-block b3"/><div className="se-map-block b4"/><span className="se-map-pin se-pin-shop">⌂</span><span className="se-map-pin se-pin-supplier">▦</span><span className="se-map-player" style={{left:(50+position.x*1.5)+'%',top:(54+position.z*1.5)+'%'}}>●</span></div>
+    <div className="se-map-art"><div className="se-map-road se-road-a"/><div className="se-map-road se-road-b"/><div className="se-map-block b1"/><div className="se-map-block b2"/><div className="se-map-block b3"/><div className="se-map-block b4"/><span className="se-map-pin se-pin-shop">⌂</span><span className="se-map-pin se-pin-supplier">▦</span><span className="se-map-player" style={{left:(50+position.x*.36)+'%',top:(50+position.z*.36)+'%'}}>●</span></div>
     <div className="se-map-legend"><span><i className="shop-dot"/> Your shop</span><span><i className="supplier-dot"/> Supplier</span><span><i className="player-dot"/> You</span></div>
     <div className="se-map-location"><b>{insideShop?'SUPERMARKET':'CENTRAL DISTRICT'}</b><small>{insideShop?'Main store · shopping aisles':'Commercial neighbourhood'}</small></div>
    </aside>
@@ -243,6 +315,6 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
     <button onClick={()=>setShowSummary(false)}>Continue to day {day} <span>→</span></button>
    </section></div>}
   </div>
-  <div className="se-footer-note">MILESTONE 02 · SHOP ECONOMY PROTOTYPE <span>WASD TO MOVE · MANAGE STOCK · SET PRICES · CLOSE DAY</span></div>
+  <div className="se-footer-note">MILESTONE 03 · CITY & CHARACTER PASS <span>WASD TO MOVE · MANAGE STOCK · SET PRICES · CLOSE DAY</span></div>
  </div>;
 }
