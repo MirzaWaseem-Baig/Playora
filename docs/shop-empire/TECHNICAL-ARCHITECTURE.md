@@ -266,3 +266,21 @@ Current simulation boundaries:
 - One starter store only. Payroll, utilities, taxes, upgrades and branches remain future work.
 - Economy values are prototype tuning values and need balancing after playtesting.
 - Build and browser validation for this milestone are pending local verification. No Render deployment is authorised.
+
+
+## 18. Milestone 3 presentation and navigation upgrade (27 December 2026)
+
+Implemented in the prototype:
+- Mouse-look using browser pointer lock: click the 3D scene or Mouse Look; Escape releases the pointer.
+- Camera-relative WASD/arrow movement, so movement follows the current view direction.
+- Mouse-wheel third-person camera distance adjustment.
+- Separate, always-visible First Person and Third Person buttons.
+- Enlarged minimap and expanded map labels/legend.
+- Rebuilt the player as a visible stylised humanoid with head, torso, arms, legs and shoes (hidden in first-person mode).
+- Reworked the starter store into a walk-in supermarket shell with a clear entrance, open interior volume, long stocked aisles, refrigerated wall cases, checkout counter and overhead lighting.
+- Improved city block continuity and street frontage.
+
+Validation caveats:
+- This remains a procedural Three.js prototype, not a photorealistic asset build. Character and shop fixtures are geometric stand-ins; production-quality GLB/GLTF models and authored textures can replace them later.
+- Interior movement currently uses bounds rather than shelf-by-shelf collision; customers, cashier NPCs, animated doors and live checkout are not included in this visual/navigation slice.
+- Local TypeScript build and interactive browser verification are pending. Do not deploy until local build and playtest pass.
