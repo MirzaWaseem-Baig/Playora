@@ -106,9 +106,9 @@ function check(name, condition, detail = '') {
   }
 
   if (failures.length) {
-    console.error(`\\n${failures.length} check(s) failed.`);
+    console.error(`\n${failures.length} check(s) failed.`);
     process.exitCode = 1;
   } else {
-    console.log(`\\nAll ${checks.length} Shop Empire browser checks passed.`);
+    console.log(`\nAll ${checks.length} Shop Empire browser checks passed.`);
   }
 })();
