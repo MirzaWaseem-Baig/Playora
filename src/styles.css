@@ -8,3 +8,54 @@ footer{padding:24px 7.5%;display:flex;justify-content:space-between;align-items:
 @media(max-width:800px){.hero{padding:70px 7% 60px;grid-template-columns:1fr;min-height:auto}.hero-art{height:320px;margin-top:20px}.hero h1{font-size:70px}.hero-bottom{left:7%;right:7%}.games-section{padding:72px 7%}.game-grid{grid-template-columns:repeat(2,1fr)}.game-tools{flex-direction:column}.search-wrap{width:100%}}
 @media(max-width:540px){.topbar{height:66px;padding:0 5%}.topbar nav{gap:16px;font-size:11px}.header-cta{padding:9px 12px;font-size:10px}.brand{font-size:21px}.hero{padding:58px 7% 55px}.hero h1{font-size:61px;letter-spacing:-3px}.hero-art{height:280px}.art-center{width:170px;height:170px}.art-word{font-size:29px}.art-word b{font-size:34px}.orbit-one{width:275px;height:205px}.orbit-two{height:280px;width:215px}.float-card{width:54px;height:54px;font-size:25px}.hero-bottom{font-size:7px}.games-section{padding:62px 6%}.section-head h2{font-size:42px}.game-count{display:none}.game-grid{grid-template-columns:1fr}.game-card{min-height:290px}.filters{gap:5px}.filters button{padding:8px 11px;font-size:10px}.manifesto{padding:75px 22px}.play-view{padding:35px 14px 60px}.play-heading{align-items:flex-start;gap:12px}.play-heading h1{font-size:27px}.live-pill{font-size:7px;white-space:nowrap;margin-top:12px}.game-panel{padding:15px}.reaction-zone{height:215px}footer{padding:21px 5%;gap:10px;flex-wrap:wrap}footer .brand{font-size:17px}footer>span{font-size:8px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* High-visibility Playora violet accents */
+:root{
+  --purple:#B98AFF;
+  --purple-dark:#8B5CF6;
+}
+.topbar nav a:hover,
+.back-link:hover{color:#C9A7FF}
+.header-cta,
+.primary-btn{
+  background:#8B5CF6;
+  color:#FFFFFF;
+}
+.header-cta{box-shadow:0 4px 0 #6538C4}
+.primary-btn{box-shadow:0 5px 0 #6538C4}
+.primary-btn:hover{box-shadow:0 7px 0 #6538C4}
+.hero h1 span,
+.section-head h2 span,
+.manifesto h2 span,
+.card-bottom button span{color:#C9A7FF}
+.art-spark.s2{color:#C9A7FF}
+.art-orbit{border-color:#9E7BEA}
+.art-center{
+  background:#7450B8;
+  color:#FFFFFF;
+  box-shadow:0 12px 0 #51367F;
+}
+.art-caption{color:#F1E9FF}
+.brand-mark{
+  background:#8B5CF6;
+  color:#FFFFFF;
+  box-shadow:0 4px 0 #6538C4;
+}
+.filters button.selected,
+.small-btn,
+.direction-pad button,
+.reaction-zone.idle,
+.memory-card{
+  background:#513477;
+  color:#F4E9FF;
+}
+.filters button.selected{border-color:#B98AFF}
+.filters button:hover{border-color:#B98AFF}
+.search-wrap:focus-within{border-color:#B98AFF;box-shadow:0 0 0 3px #513477}
+.manifesto>a{color:#D6BFFF;border-bottom-color:#9E7BEA}
+.manifesto>a span{color:#C9A7FF}
+.card-bottom button{color:#E9D9FF}
+.card-bottom button:hover{border-color:#B98AFF}
+.tile.v32,.tile.v64{background:#7450B8;color:#FFFFFF}
+.reaction-zone.done{background:#513477;color:#F4E9FF}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
