@@ -104,17 +104,18 @@ export default function App(){
  const playedCount=recent.length;
  return <div className="app-shell" data-theme={theme}><header className="topbar"><a className="brand" href="#" onClick={()=>setActive(null)}><span className="brand-mark">P</span>playora<span className="brand-dot">.</span></a><nav><a href="#games" onClick={()=>setActive(null)}>Games</a><a href="#about">About</a></nav><div className="header-actions"><button className="utility-toggle" onClick={()=>setSound(v=>!v)} title={sound?'Mute sounds':'Enable sounds'}>{sound?'♫ Sound':'♫ Muted'}</button><button className="theme-toggle" type="button" onClick={()=>setTheme(t=>t==='dark'?'light':'dark')} aria-label={theme==='dark'?'Switch to light theme':'Switch to dark theme'}><span aria-hidden="true">{theme==='dark'?'☀':'☾'}</span><span className="theme-label">{theme==='dark'?'Light':'Dark'}</span></button><a className="header-cta" href="#games" onClick={()=>setActive(null)}>Play now <span>↗</span></a></div></header>
  <main>{active&&selected?<section className="play-view"><button className="back-link" onClick={()=>setActive(null)}>← Back to games</button><div className="play-heading"><div><span className="eyebrow">{selected.category} GAME</span><h1>{selected.icon} {selected.title}</h1><p>{selected.description}</p></div><span className="live-pill">● READY TO PLAY</span></div><div className="game-toolbar"><button className="small-btn" onClick={toggleFullscreen}>{isFullscreen?'↙ Exit fullscreen':'⛶ Fullscreen'}</button><button className="small-btn" onClick={shareGame}>↗ Share game</button><button className="small-btn" onClick={()=>toggleFavorite(selected.id)}>{favorites.includes(selected.id)?'♥ Saved':'♡ Save game'}</button><button className="small-btn" onClick={()=>setSound(v=>!v)}>{sound?'♫ Sound on':'♫ Sound off'}</button></div><div ref={gameStageRef} className="game-stage">{active==='merge'?<MergeGame/>:active==='reaction'?<ReactionGame/>:<MemoryGame/>}</div></section>:<>
- <section className="hero hero-showcase hero-clean">
-  <div className="hero-clean-copy">
+ <section className="hero hero-fullbleed hero-background">
+  <div className="hero-background-art">
+    <img src="/assets/hero/playora-hero.png" alt="" fetchPriority="high" />
+  </div>
+  <div className="hero-background-copy">
     <div className="eyebrow"><span className="spark">✦</span> YOUR NEXT BREAK STARTS HERE</div>
-    <h1>Small games. <span>Big fun.</span></h1>
+    <h1>Small games.<br/><span>Big fun.</span></h1>
     <p>A little escape, whenever you need it. Jump into quick puzzles, playful challenges, and feel-good games — all free to play.</p>
     <a className="primary-btn" href="#games">Explore games <span>↓</span></a>
     <div className="hero-proof"><span>✦</span> No downloads. No sign-ups. Just play.</div>
   </div>
-  <div className="hero-clean-art">
-    <img className="hero-art-image" src="/assets/hero/playora-hero.png" alt="Playora colorful floating game objects" fetchPriority="high" />
-  </div>
+  <div className="hero-background-foot"><span>01 / PLAY YOUR WAY</span><span>SCROLL TO DISCOVER ↓</span></div>
 </section>
  <section className="daily-challenge"><div><span className="eyebrow">TODAY'S LITTLE CHALLENGE</span><h2>Ready for your daily play?</h2><p>Today's pick: <b>{dailyGame.title}</b>. Keep your streak alive and beat your own best.</p><button className="primary-btn" onClick={()=>playGame(dailyGame.id)}>Take the challenge <span>↗</span></button></div><div className="streak-panel"><span className="streak-flame">🔥</span><b>{streak}</b><span>DAY STREAK</span><small>One visit a day keeps the fun going.</small></div></section>
  <section className="category-section"><div className="shelf-heading"><div><span className="eyebrow">FIND YOUR KIND OF FUN</span><h2>Play by category</h2><p>Whatever your mood, there's a way to play.</p></div></div><div className="category-grid">{categories.map(c=><button className={'category-tile '+(category===c.name?'active':'')} key={c.name} onClick={()=>{setCategory(c.name);setQuery('');document.getElementById('games')?.scrollIntoView({behavior:'smooth'});}}><img className="category-icon category-art" src={c.image} alt="" loading="lazy" /><span className="category-name">{c.name}</span><span className="category-note">{c.note}</span><span className="category-arrow">↗</span></button>)}</div></section>
