@@ -476,7 +476,7 @@ body,button,input{font-family:'DM Sans',sans-serif}
 }
 
 
-/* Full-width hero artwork: let the complete landscape image lead the page */
+/* Full-width hero artwork: light and dark themes get separate, balanced overlays */
 .hero.hero-fullbleed{
   position:relative;
   isolation:isolate;
@@ -550,13 +550,31 @@ body,button,input{font-family:'DM Sans',sans-serif}
 @media(max-width:430px){
   .hero.hero-fullbleed{min-height:650px;padding-top:48px}
 }
-.app-shell[data-theme="light"] .hero.hero-fullbleed{background:#F1EAF7}
-.app-shell[data-theme="light"] .hero-fullbleed .hero-art-photo:after{
-  background:linear-gradient(90deg,#F7F4EF 0%,#F7F4EFEF 23%,#F7F4EF9C 48%,#F7F4EF20 78%,transparent 100%),
-             linear-gradient(0deg,#F7F4EF55,transparent 28%,transparent 75%,#F7F4EF22);
+
+/* Light mode: warm paper tones, readable copy, and artwork that stays visible. */
+.app-shell[data-theme="light"] .hero.hero-fullbleed{
+  background:linear-gradient(115deg,#FFF9F1 0%,#F4EFFA 58%,#EAF3ED 100%);
 }
+.app-shell[data-theme="light"] .hero-fullbleed .hero-art-photo:after{
+  background:
+    linear-gradient(90deg,#FFF9F1 0%,#FFF9F1F5 25%,#F4EFFAE8 43%,#F4EFFA8C 57%,#F4EFFA18 76%,transparent 100%),
+    linear-gradient(0deg,#F4EFFA40,transparent 24%,transparent 78%,#FFF9F144);
+}
+.app-shell[data-theme="light"] .hero-fullbleed .hero-copy{
+  text-shadow:none;
+}
+.app-shell[data-theme="light"] .hero-fullbleed h1{color:#282337}
+.app-shell[data-theme="light"] .hero-fullbleed h1 span{color:#7542D8}
+.app-shell[data-theme="light"] .hero-fullbleed .hero-copy>p{color:#625B70}
+.app-shell[data-theme="light"] .hero-fullbleed .eyebrow{color:#705A8B}
+.app-shell[data-theme="light"] .hero-fullbleed .hero-proof{color:#665E73}
+.app-shell[data-theme="light"] .hero-fullbleed .hero-bottom{color:#6F667D}
 @media(max-width:700px){
+  .app-shell[data-theme="light"] .hero.hero-fullbleed{
+    background:linear-gradient(180deg,#FFF9F1 0%,#F4EFFA 58%,#EAF3ED 100%);
+  }
   .app-shell[data-theme="light"] .hero-fullbleed .hero-art-photo:after{
-    background:linear-gradient(180deg,#F7F4EF 0%,#F7F4EFED 27%,#F7F4EF80 57%,#F7F4EF20 100%);
+    background:
+      linear-gradient(180deg,#FFF9F1 0%,#FFF9F1F5 29%,#F4EFFAE8 47%,#F4EFFA70 64%,#F4EFFA08 82%,transparent 100%);
   }
 }
