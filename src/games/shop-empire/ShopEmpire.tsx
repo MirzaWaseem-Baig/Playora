@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Environment } from '@react-three/drei';
 import * as THREE from 'three';
 import './styles/shop-empire.css';
 
@@ -84,6 +83,7 @@ function Player({ position, cameraMode, insideShop, onPosition }: { position: Ve
   const current = useRef<Vec2>(position);
   const direction = useRef(0);
   const cameraTarget = useRef(new THREE.Vector3());
+  const positionPublishClock = useRef(0);
   useEffect(() => { current.current = position; }, [position.x, position.z]);
   useEffect(() => {
     const down = (e: KeyboardEvent) => { if (['w','a','s','d','arrowup','arrowleft','arrowdown','arrowright'].includes(e.key.toLowerCase())) { keys.current[e.key.toLowerCase()] = true; e.preventDefault(); } };
@@ -106,7 +106,8 @@ function Player({ position, cameraMode, insideShop, onPosition }: { position: Ve
       // Keep the player outside the solid shop walls unless they have entered the interior.
       if (!insideShop && next.z < -3.7 && Math.abs(next.x) < 5.15) next.z = -3.7;
       current.current = next;
-      onPosition(next);
+      positionPublishClock.current += delta;
+      if (positionPublishClock.current >= 0.08) { positionPublishClock.current = 0; onPosition(next); }
     }
     if (group.current) {
       group.current.position.set(current.current.x, 0, current.current.z);
@@ -138,7 +139,6 @@ function CityScene({ position, cameraMode, insideShop, onPosition }: { position:
     <fog attach="fog" args={['#b9cbd0', 35, 78]} />
     <ambientLight intensity={0.72} />
     <directionalLight position={[-12, 22, 10]} intensity={2.15} castShadow shadow-mapSize={[1024, 1024]} />
-    <Environment preset="city" />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.08, 0]} receiveShadow>
       <planeGeometry args={[90, 90]} /><meshStandardMaterial color="#84918d" roughness={1} />
     </mesh>
@@ -182,6 +182,15 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
   const [help, setHelp] = useState(true);
   const nearDoor = !insideShop && position.z < 0.2 && position.z > -4.8 && Math.abs(position.x) < 2.3;
   const updatePosition = useCallback((p: Vec2) => setPosition(p), []);
+  useEffect(() => {
+    const handleInteraction = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== 'e') return;
+      if (nearDoor) enterShop();
+      else if (insideShop) leaveShop();
+    };
+    window.addEventListener('keydown', handleInteraction);
+    return () => window.removeEventListener('keydown', handleInteraction);
+  }, [nearDoor, insideShop]);
   useEffect(() => {
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify({ day, position, camera: cameraMode } satisfies SaveData));
