@@ -1,0 +1,50 @@
+name: Shop Empire browser smoke test
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: 'Deployed Playora URL to test'
+        required: false
+        default: 'https://playora-9k1s.onrender.com'
+
+permissions:
+  contents: read
+
+jobs:
+  browser-smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install application dependencies
+        run: npm ci
+
+      - name: Install Playwright for this test run
+        run: npm install --no-save --package-lock=false playwright@1.57.0
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run deployed 3D game checks
+        run: npm run test:shop-empire
+        env:
+          PLAYORA_URL: ${{ inputs.target_url || 'https://playora-9k1s.onrender.com' }}
+          PLAYWRIGHT_OUTPUT_DIR: artifacts/shop-empire
+
+      - name: Upload screenshots and test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shop-empire-browser-report
+          path: artifacts/shop-empire/
+          if-no-files-found: warn
+          retention-days: 14
