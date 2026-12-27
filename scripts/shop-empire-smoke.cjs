@@ -24,6 +24,20 @@ function check(name, condition, detail = '') {
     args: ['--enable-webgl', '--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=swiftshader']
   });
   const page = await browser.newPage({ viewport: { width: 1440, height: 960 }, deviceScaleFactor: 1 });
+  await page.addInitScript(() => {
+    window.__playoraKeyListenerHits = [];
+    const originalAdd = EventTarget.prototype.addEventListener;
+    EventTarget.prototype.addEventListener = function(type, listener, options) {
+      if (this === window && (type === 'keydown' || type === 'keyup') && typeof listener === 'function') {
+        const wrapped = function(event) {
+          window.__playoraKeyListenerHits.push({ type, key: event.key, trusted: event.isTrusted });
+          return listener.call(this, event);
+        };
+        return originalAdd.call(this, type, wrapped, options);
+      }
+      return originalAdd.call(this, type, listener, options);
+    };
+  });
   page.on('pageerror', error => pageErrors.push(error.message));
   page.on('console', message => {
     if (message.type() === 'error') consoleErrors.push(message.text());
@@ -63,11 +77,13 @@ function check(name, condition, detail = '') {
     // avoids Playwright focus being retained by an overlaid HUD button.
     const marker = page.locator('.se-map-player');
     const beforeMove = await marker.getAttribute('style');
-    await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'w', bubbles: true })));
-    await page.waitForTimeout(4200);
-    await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keyup', { key: 'w', bubbles: true })));
+    await page.keyboard.down('w');
+    await page.waitForTimeout(2500);
+    await page.keyboard.up('w');
     await page.waitForTimeout(500);
     const afterMove = await marker.getAttribute('style');
+    const inputHits = await page.evaluate(() => window.__playoraKeyListenerHits || []);
+    check('Browser delivered W key events to game listeners', inputHits.some(hit => hit.type === 'keydown' && hit.key.toLowerCase() === 'w'), JSON.stringify(inputHits));
     check('W key changes the player position', beforeMove !== afterMove, `before: ${beforeMove}; after: ${afterMove}`);
 
     const enterButton = page.getByRole('button', { name: /enter your shop/i });
