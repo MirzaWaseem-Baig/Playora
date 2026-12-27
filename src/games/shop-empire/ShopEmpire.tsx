@@ -128,10 +128,10 @@ function Player({position,cameraMode,lookYaw,cameraDistance,isMoving}:{position:
   </group>)}
   {/* articulated trousers, knees, shoes and soles */}
   {[-1,1].map(v=><group key={v} ref={v<0?leftLeg:rightLeg} position={[v*.18,1.13,0]}>
-   <mesh position={[0,-.34,0]} castShadow><capsuleGeometry args={[.145,.48,6,12]}/><meshStandardMaterial color="#263d50" roughness={.9}/></mesh>
+   <mesh position={[0,-.48,0]} castShadow><capsuleGeometry args={[.14,.72,6,12]}/><meshStandardMaterial color="#263d50" roughness={.9}/></mesh>
    <mesh position={[0,-.67,-.035]}><sphereGeometry args={[.115,14,10]}/><meshStandardMaterial color="#263d50"/></mesh>
-   <mesh position={[0,-.88,-.095]} castShadow><boxGeometry args={[.28,.16,.43]}/><meshStandardMaterial color="#e2dfd5" roughness={.78}/></mesh>
-   <mesh position={[0,-.963,-.09]}><boxGeometry args={[.285,.035,.44]}/><meshStandardMaterial color="#25292b"/></mesh>
+   <mesh position={[0,-1.06,-.095]} castShadow><boxGeometry args={[.28,.16,.43]}/><meshStandardMaterial color="#e2dfd5" roughness={.78}/></mesh>
+   <mesh position={[0,-1.143,-.09]}><boxGeometry args={[.285,.035,.44]}/><meshStandardMaterial color="#25292b"/></mesh>
   </group>)}
  </group>}</group>;
 }
