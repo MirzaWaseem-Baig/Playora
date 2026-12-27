@@ -76,39 +76,14 @@ function ShopBuilding() {
   </group>;
 }
 
-function Player({ position, cameraMode, insideShop, onPosition }: { position: Vec2; cameraMode: CameraMode; insideShop: boolean; onPosition: (p: Vec2) => void }) {
+function Player({ position, cameraMode, insideShop }: { position: Vec2; cameraMode: CameraMode; insideShop: boolean }) {
   const group = useRef<THREE.Group>(null);
   const { camera } = useThree();
-  const keys = useRef<Record<string, boolean>>({});
   const current = useRef<Vec2>(position);
   const direction = useRef(0);
   const cameraTarget = useRef(new THREE.Vector3());
-  const positionPublishClock = useRef(0);
   useEffect(() => { current.current = position; }, [position.x, position.z]);
-  useEffect(() => {
-    const down = (e: KeyboardEvent) => { if (['w','a','s','d','arrowup','arrowleft','arrowdown','arrowright'].includes(e.key.toLowerCase())) { keys.current[e.key.toLowerCase()] = true; e.preventDefault(); } };
-    const up = (e: KeyboardEvent) => { keys.current[e.key.toLowerCase()] = false; };
-    window.addEventListener('keydown', down); window.addEventListener('keyup', up);
-    return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); };
-  }, []);
   useFrame((_, delta) => {
-    const k = keys.current;
-    const forward = Number(k.w || k.arrowup) - Number(k.s || k.arrowdown);
-    const sideways = Number(k.d || k.arrowright) - Number(k.a || k.arrowleft);
-    const speed = insideShop ? 3.1 : 4.2;
-    if (forward || sideways) {
-      const length = Math.hypot(forward, sideways) || 1;
-      const f = forward / length; const s = sideways / length;
-      direction.current = Math.atan2(s, f);
-      const next = { x: current.current.x + s * speed * delta, z: current.current.z - f * speed * delta };
-      next.x = THREE.MathUtils.clamp(next.x, insideShop ? -4.2 : -19, insideShop ? 4.2 : 19);
-      next.z = THREE.MathUtils.clamp(next.z, insideShop ? -10.5 : -25, insideShop ? 4.2 : 19);
-      // Keep the player outside the solid shop walls unless they have entered the interior.
-      if (!insideShop && next.z < -3.7 && Math.abs(next.x) < 5.15) next.z = -3.7;
-      current.current = next;
-      positionPublishClock.current += delta;
-      if (positionPublishClock.current >= 0.08) { positionPublishClock.current = 0; onPosition(next); }
-    }
     if (group.current) {
       group.current.position.set(current.current.x, 0, current.current.z);
       group.current.rotation.y = direction.current;
@@ -133,7 +108,7 @@ function Player({ position, cameraMode, insideShop, onPosition }: { position: Ve
   </group>;
 }
 
-function CityScene({ position, cameraMode, insideShop, onPosition }: { position: Vec2; cameraMode: CameraMode; insideShop: boolean; onPosition: (p: Vec2) => void }) {
+function CityScene({ position, cameraMode, insideShop }: { position: Vec2; cameraMode: CameraMode; insideShop: boolean }) {
   return <>
     <color attach="background" args={['#b9cbd0']} />
     <fog attach="fog" args={['#b9cbd0', 35, 78]} />
@@ -159,7 +134,7 @@ function CityScene({ position, cameraMode, insideShop, onPosition }: { position:
     <mesh position={[-6.5, 2.4, 1]}><sphereGeometry args={[0.42, 16, 12]} /><meshStandardMaterial color="#5d7962" /></mesh>
     <mesh position={[6.5, 1.15, 1]} castShadow><boxGeometry args={[0.25, 2.3, 0.25]} /><meshStandardMaterial color="#3d4948" /></mesh>
     <mesh position={[6.5, 2.4, 1]}><sphereGeometry args={[0.42, 16, 12]} /><meshStandardMaterial color="#5d7962" /></mesh>
-    <Player position={position} cameraMode={cameraMode} insideShop={insideShop} onPosition={onPosition} />
+    <Player position={position} cameraMode={cameraMode} insideShop={insideShop} />
     {insideShop && <group>
       <mesh position={[0, 1.7, -7.8]}><boxGeometry args={[9.3, 3.4, 0.2]} /><meshStandardMaterial color="#e9e3d7" /></mesh>
       {[-3, 0, 3].map((x) => <group key={x} position={[x, 0, -7]}>
@@ -181,7 +156,32 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
   const [saved, setSaved] = useState(false);
   const [help, setHelp] = useState(true);
   const nearDoor = !insideShop && position.z < 0.2 && position.z > -4.8 && Math.abs(position.x) < 2.3;
-  const updatePosition = useCallback((p: Vec2) => setPosition(p), []);
+  useEffect(() => {
+    const move = (event: KeyboardEvent) => {
+      const key = event.key.toLowerCase();
+      const directions: Record<string, Vec2> = {
+        w: { x: 0, z: -1 }, arrowup: { x: 0, z: -1 },
+        s: { x: 0, z: 1 }, arrowdown: { x: 0, z: 1 },
+        a: { x: -1, z: 0 }, arrowleft: { x: -1, z: 0 },
+        d: { x: 1, z: 0 }, arrowright: { x: 1, z: 0 },
+      };
+      const vector = directions[key];
+      if (!vector) return;
+      event.preventDefault();
+      const step = (insideShop ? 0.13 : 0.18) / (vector.x && vector.z ? Math.SQRT2 : 1);
+      setPosition((previous) => {
+        const next = {
+          x: THREE.MathUtils.clamp(previous.x + vector.x * step, insideShop ? -4.2 : -19, insideShop ? 4.2 : 19),
+          z: THREE.MathUtils.clamp(previous.z + vector.z * step, insideShop ? -10.5 : -25, insideShop ? 4.2 : 19),
+        };
+        // The shop facade blocks entry until the player uses the interaction prompt.
+        if (!insideShop && next.z < -3.7 && Math.abs(next.x) < 5.15) next.z = -3.7;
+        return next;
+      });
+    };
+    window.addEventListener('keydown', move);
+    return () => window.removeEventListener('keydown', move);
+  }, [insideShop]);
   useEffect(() => {
     const handleInteraction = (event: KeyboardEvent) => {
       if (event.key.toLowerCase() !== 'e') return;
@@ -210,7 +210,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
     </div>
     <div className="se-world">
       <Canvas shadows dpr={[1, 1.6]} camera={{ position: [0, 4.2, 15], fov: 54 }} gl={{ antialias: true, powerPreference: 'high-performance' }}>
-        <CityScene position={position} cameraMode={cameraMode} insideShop={insideShop} onPosition={updatePosition} />
+        <CityScene position={position} cameraMode={cameraMode} insideShop={insideShop} />
       </Canvas>
       <aside className="se-map">
         <div className="se-panel-label">METROVALE <span>LIVE MAP</span></div>
