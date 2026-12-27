@@ -160,7 +160,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
 
  useEffect(()=>{
   const canvas=document.querySelector('.se-world canvas') as HTMLCanvasElement|null;
-  const world=document.querySelector('.se-world');
+  const world=document.querySelector('.se-world') as HTMLElement|null;
   const capture=()=>{if(canvas&&!document.querySelector('.se-modal-backdrop'))void canvas.requestPointerLock();};
   const look=(event:MouseEvent)=>{if(document.pointerLockElement===canvas)setLookYaw(y=>y-event.movementX*0.0024);};
   const lockChange=()=>setMouseCaptured(Boolean(document.pointerLockElement===canvas));
