@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 type GameId = 'merge' | 'reaction' | 'memory';
 const games = [
@@ -10,6 +10,7 @@ const games = [
 function MergeGame() {
   const [tiles, setTiles] = useState<number[]>([2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]);
   const [score, setScore] = useState(0);
+  const [best, setBest] = useState<number>(() => { try { return Number(localStorage.getItem('playora-best-merge') || 0); } catch { return 0; } });
   const [over, setOver] = useState(false);
   const addTile = (board: number[]) => {
     const empty = board.map((v,i)=>v===0?i:-1).filter(i=>i>=0);
@@ -26,25 +27,26 @@ function MergeGame() {
       for(let i=0;i<vals.length;i++){ if(vals[i]===vals[i+1]){merged.push(vals[i]*2);gained+=vals[i]*2;i++;}else merged.push(vals[i]); }
       ids.forEach((id,i)=>next[id]=merged[i]||0);
     }
-    if(next.some((v,i)=>v!==tiles[i])){setScore(s=>s+gained);setTiles(addTile(next));}
+    if(next.some((v,i)=>v!==tiles[i])){const nextScore=score+gained;setScore(nextScore);if(nextScore>best){setBest(nextScore);try{localStorage.setItem('playora-best-merge',String(nextScore))}catch{}}setTiles(addTile(next));}
   };
-  return <div className="game-panel"><div className="game-stats"><span>Score <b>{score}</b></span><button className="small-btn" onClick={()=>{setTiles([2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]);setScore(0);setOver(false)}}>↻ Restart</button></div><div className="merge-board">{tiles.map((v,i)=><div key={i} className={'tile '+(v?'v'+Math.min(v,2048):'')} onClick={()=>{}}>{v||''}</div>)}</div><div className="direction-pad"><button onClick={()=>move('up')}>↑</button><div><button onClick={()=>move('left')}>←</button><button onClick={()=>move('down')}>↓</button><button onClick={()=>move('right')}>→</button></div></div><p className="hint">{over?'Board full! Restart to play again.':'Use the arrows or buttons. Match equal numbers to merge them.'}</p></div>;
+  return <div className="game-panel"><div className="game-stats"><span>Score <b>{score}</b></span><span>Best <b>{best}</b></span><button className="small-btn" onClick={()=>{setTiles([2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]);setScore(0);setOver(false)}}>↻ Restart</button></div><div className="merge-board">{tiles.map((v,i)=><div key={i} className={'tile '+(v?'v'+Math.min(v,2048):'')} onClick={()=>{}}>{v||''}</div>)}</div><div className="direction-pad"><button onClick={()=>move('up')}>↑</button><div><button onClick={()=>move('left')}>←</button><button onClick={()=>move('down')}>↓</button><button onClick={()=>move('right')}>→</button></div></div><p className="hint">{over?'Board full! Restart to play again.':'Use the arrows or buttons. Match equal numbers to merge them.'}</p></div>;
 }
 
 function ReactionGame(){
   const [phase,setPhase]=useState<'idle'|'wait'|'go'|'done'>('idle');
-  const [start,setStart]=useState(0); const [result,setResult]=useState<number|null>(null); const [best,setBest]=useState<number|null>(null);
+  const [start,setStart]=useState(0); const [result,setResult]=useState<number|null>(null); const [best,setBest]=useState<number|null>(()=>{try{const n=Number(localStorage.getItem('playora-best-reaction'));return n>0?n:null}catch{return null}});
   const begin=()=>{setResult(null);setPhase('wait');window.setTimeout(()=>{setStart(Date.now());setPhase(p=>p==='wait'?'go':p)},1200+Math.random()*2400)};
-  const tap=()=>{if(phase==='idle'||phase==='done'){begin();return}if(phase==='wait'){setPhase('idle');setResult(-1);return}if(phase==='go'){const ms=Date.now()-start;setResult(ms);setBest(b=>b===null?ms:Math.min(b,ms));setPhase('done')}};
+  const tap=()=>{if(phase==='idle'||phase==='done'){begin();return}if(phase==='wait'){setPhase('idle');setResult(-1);return}if(phase==='go'){const ms=Date.now()-start;setResult(ms);setBest(b=>{const next=b===null?ms:Math.min(b,ms);try{localStorage.setItem('playora-best-reaction',String(next))}catch{}return next});setPhase('done')}};
   return <div className="game-panel"><div className="game-stats"><span>Personal best <b>{best===null?'—':best+' ms'}</b></span><button className="small-btn" onClick={()=>{setPhase('idle');setResult(null)}}>↻ Reset</button></div><button className={'reaction-zone '+phase} onClick={tap}>{phase==='idle'?'TAP TO START':phase==='wait'?'WAIT FOR GREEN':phase==='go'?'TAP NOW!':result===-1?'Too soon! Try again':result+' ms'}</button><p className="hint">{phase==='done'?'Tap the box to try again.':phase==='wait'?'Stay sharp…':'Test your reflexes. Tap when the screen turns green.'}</p></div>;
 }
 
 function MemoryGame(){
  const symbols=['🍉','🍋','🍇','🍓','🍒','🥝','🍍','🍑']; const make=()=>[...symbols,...symbols].sort(()=>Math.random()-.5).map((v,i)=>({id:i,v}));
- const [cards,setCards]=useState(make);const [open,setOpen]=useState<number[]>([]);const [matched,setMatched]=useState<number[]>([]);const [moves,setMoves]=useState(0);
+ const [cards,setCards]=useState(make);const [open,setOpen]=useState<number[]>([]);const [matched,setMatched]=useState<number[]>([]);const [moves,setMoves]=useState(0);const [best,setBest]=useState<number|null>(()=>{try{const n=Number(localStorage.getItem('playora-best-memory'));return n>0?n:null}catch{return null}});
  const flip=(id:number)=>{if(open.length===2||open.includes(id)||matched.includes(id))return;const next=[...open,id];setOpen(next);if(next.length===2){setMoves(m=>m+1);if(cards[next[0]].v===cards[next[1]].v){setMatched(m=>[...m,...next]);setOpen([])}else window.setTimeout(()=>setOpen([]),750)}};
+ useEffect(()=>{if(matched.length===16){setBest(b=>{const next=b===null?moves:Math.min(b,moves);try{localStorage.setItem('playora-best-memory',String(next))}catch{}return next})}},[matched,moves]);
  const reset=()=>{setCards(make());setOpen([]);setMatched([]);setMoves(0)};
- return <div className="game-panel"><div className="game-stats"><span>Moves <b>{moves}</b></span><span>Pairs <b>{matched.length/2}/8</b></span><button className="small-btn" onClick={reset}>↻ Restart</button></div><div className="memory-grid">{cards.map(c=><button key={c.id} className={'memory-card '+(open.includes(c.id)||matched.includes(c.id)?'revealed':'')} onClick={()=>flip(c.id)}>{open.includes(c.id)||matched.includes(c.id)?c.v:'?'}</button>)}</div><p className="hint">{matched.length===16?'Perfect memory! You found them all.':'Find all eight matching pairs.'}</p></div>;
+ return <div className="game-panel"><div className="game-stats"><span>Moves <b>{moves}</b></span><span>Pairs <b>{matched.length/2}/8</b></span><span>Best <b>{best===null?'—':best+' moves'}</b></span><button className="small-btn" onClick={reset}>↻ Restart</button></div><div className="memory-grid">{cards.map(c=><button key={c.id} className={'memory-card '+(open.includes(c.id)||matched.includes(c.id)?'revealed':'')} onClick={()=>flip(c.id)}>{open.includes(c.id)||matched.includes(c.id)?c.v:'?'}</button>)}</div><p className="hint">{matched.length===16?'Perfect memory! You found them all.':'Find all eight matching pairs.'}</p></div>;
 }
 
 function GameCard({ game, onPlay, favorite, onFavorite }: { game: typeof games[number]; onPlay: (id: GameId) => void; favorite: boolean; onFavorite: (id: GameId) => void }) {
@@ -91,7 +93,7 @@ export default function App(){
  useEffect(() => { try { localStorage.setItem('playora-sound',sound?'on':'off'); } catch {} },[sound]);
  useEffect(() => { try { localStorage.setItem('playora-player',playerName); } catch {} },[playerName]);
  useEffect(() => { try { const last=localStorage.getItem('playora-last-day'); const yesterday=new Date(Date.now()-86400000).toLocaleDateString('en-CA'); if(last!==todayKey){const next=last===yesterday?streak+1:1;setStreak(next);localStorage.setItem('playora-streak',String(next));localStorage.setItem('playora-last-day',todayKey);} } catch {} },[]);
- useEffect(() => { if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{})); const handle=(e:Event)=>{e.preventDefault();setInstallPrompt(e as InstallPromptEvent)};window.addEventListener('beforeinstallprompt',handle);const full=()=>setIsFullscreen(Boolean(document.fullscreenElement));document.addEventListener('fullscreenchange',full);return()=>{window.removeEventListener('beforeinstallprompt',handle);document.removeEventListener('fullscreenchange',full)};},[]);
+ useEffect(() => { if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{}); const handle=(e:Event)=>{e.preventDefault();setInstallPrompt(e as InstallPromptEvent)};window.addEventListener('beforeinstallprompt',handle);const full=()=>setIsFullscreen(Boolean(document.fullscreenElement));document.addEventListener('fullscreenchange',full);return()=>{window.removeEventListener('beforeinstallprompt',handle);document.removeEventListener('fullscreenchange',full)};},[]);
  const tone=(frequency=540)=>{if(!sound)return;try{const Ctx=window.AudioContext||(window as typeof window & {webkitAudioContext?:typeof AudioContext}).webkitAudioContext;if(!Ctx)return;const ctx=new Ctx();const osc=ctx.createOscillator();const gain=ctx.createGain();osc.frequency.value=frequency;osc.type='sine';gain.gain.setValueAtTime(.045,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.12);osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.12);osc.onended=()=>ctx.close()}catch{}};
  const playGame=(id:GameId)=>{tone();setRecent(old=>[id,...old.filter(x=>x!==id)].slice(0,4));setActive(id);};
  const toggleFavorite=(id:GameId)=>{tone(680);setFavorites(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);};
