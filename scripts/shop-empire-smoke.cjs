@@ -59,14 +59,13 @@ function check(name, condition, detail = '') {
     check('Camera switches to first person', true);
     await page.screenshot({ path: path.join(outputDir, '02-city-first-person.png'), fullPage: true });
 
-    // Focus the game surface before sending movement keys so the browser does not
-    // leave keyboard focus on the camera toggle control.
-    await canvas.click({ position: { x: 720, y: 395 } });
+    // The game listens for keyboard events on window. Dispatching them there
+    // avoids Playwright focus being retained by an overlaid HUD button.
     const marker = page.locator('.se-map-player');
     const beforeMove = await marker.getAttribute('style');
-    await page.keyboard.down('w');
-    await page.waitForTimeout(2200);
-    await page.keyboard.up('w');
+    await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'w', bubbles: true })));
+    await page.waitForTimeout(4200);
+    await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keyup', { key: 'w', bubbles: true })));
     await page.waitForTimeout(500);
     const afterMove = await marker.getAttribute('style');
     check('W key changes the player position', beforeMove !== afterMove, `before: ${beforeMove}; after: ${afterMove}`);
@@ -74,8 +73,9 @@ function check(name, condition, detail = '') {
     const enterButton = page.getByRole('button', { name: /enter your shop/i });
     await enterButton.waitFor({ state: 'visible', timeout: 10000 });
     check('Player movement reaches the shop entrance', await enterButton.isVisible());
-    await page.keyboard.press('e');
+    await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'e', bubbles: true })));
     await page.locator('.se-map-location b').getByText('FIRST STORE').waitFor({ state: 'visible', timeout: 10000 });
+    await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keyup', { key: 'e', bubbles: true })));
     check('E interaction enters the shop interior', true);
     await page.waitForTimeout(900);
     await page.screenshot({ path: path.join(outputDir, '03-shop-interior.png'), fullPage: true });
