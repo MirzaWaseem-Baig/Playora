@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 type GameId = 'merge' | 'reaction' | 'memory';
 const games = [
@@ -48,10 +48,20 @@ function MemoryGame(){
 }
 
 export default function App(){
- const [active,setActive]=useState<GameId|null>(null);const [query,setQuery]=useState('');const [category,setCategory]=useState('All games');
+ const [active,setActive]=useState<GameId|null>(null);
+ const [query,setQuery]=useState('');
+ const [category,setCategory]=useState('All games');
+ const [theme,setTheme]=useState<'dark'|'light'>(() => {
+   try { return localStorage.getItem('playora-theme') === 'light' ? 'light' : 'dark'; }
+   catch { return 'dark'; }
+ });
+ useEffect(() => {
+   try { localStorage.setItem('playora-theme', theme); } catch { /* storage may be unavailable */ }
+   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#211D2B' : '#F7F4EF');
+ }, [theme]);
  const filtered=useMemo(()=>games.filter(g=>(category==='All games'||g.category===category)&&((g.title+' '+g.description+' '+g.category).toLowerCase().includes(query.toLowerCase()))),[query,category]);
  const selected=games.find(g=>g.id===active);
- return <div className="app-shell"><header className="topbar"><a className="brand" href="#" onClick={()=>setActive(null)}><span className="brand-mark">P</span>playora<span className="brand-dot">.</span></a><nav><a href="#games" onClick={()=>setActive(null)}>Games</a><a href="#about">About</a></nav><a className="header-cta" href="#games" onClick={()=>setActive(null)}>Play now <span>↗</span></a></header>
+ return <div className="app-shell" data-theme={theme}><header className="topbar"><a className="brand" href="#" onClick={()=>setActive(null)}><span className="brand-mark">P</span>playora<span className="brand-dot">.</span></a><nav><a href="#games" onClick={()=>setActive(null)}>Games</a><a href="#about">About</a></nav><div className="header-actions"><button className="theme-toggle" type="button" onClick={()=>setTheme(t=>t==='dark'?'light':'dark')} aria-label={theme==='dark'?'Switch to light theme':'Switch to dark theme'} title={theme==='dark'?'Switch to light theme':'Switch to dark theme'}><span aria-hidden="true">{theme==='dark'?'☀':'☾'}</span><span className="theme-label">{theme==='dark'?'Light':'Dark'}</span></button><a className="header-cta" href="#games" onClick={()=>setActive(null)}>Play now <span>↗</span></a></div></header>
  <main>{active&&selected?<section className="play-view"><button className="back-link" onClick={()=>setActive(null)}>← Back to games</button><div className="play-heading"><div><span className="eyebrow">{selected.category} GAME</span><h1>{selected.icon} {selected.title}</h1><p>{selected.description}</p></div><span className="live-pill">● READY TO PLAY</span></div>{active==='merge'?<MergeGame/>:active==='reaction'?<ReactionGame/>:<MemoryGame/>}</section>:<><section className="hero"><div className="hero-copy"><div className="eyebrow"><span className="spark">✦</span> YOUR NEXT BREAK STARTS HERE</div><h1>Small games.<br/><span>Big fun.</span></h1><p>A little escape, whenever you need it. Jump into quick puzzles, playful challenges, and feel-good games — all free to play.</p><a className="primary-btn" href="#games">Explore games <span>↓</span></a><div className="hero-proof"><span>✦</span> No downloads. No sign-ups. Just play.</div></div><div className="hero-art"><div className="art-orbit orbit-one"></div><div className="art-orbit orbit-two"></div><div className="float-card card-one">🧩</div><div className="float-card card-two">🎮</div><div className="float-card card-three">✨</div><div className="art-center"><div className="art-sun">✦</div><div className="art-word">PLAY<br/><b>MORE.</b></div><div className="art-caption">YOUR HAPPY PLACE</div></div><div className="art-spark s1">✳</div><div className="art-spark s2">✦</div></div><div className="hero-bottom"><span>01 / PLAY YOUR WAY</span><span>SCROLL TO DISCOVER ↓</span></div></section>
  <section id="games" className="games-section"><div className="section-head"><div><span className="eyebrow">THE ARCADE</span><h2>Pick your <span>play.</span></h2><p>Good vibes are just one click away.</p></div><div className="game-count"><b>0{games.length}</b><span>GAMES<br/>AND GROWING</span></div></div><div className="game-tools"><div className="search-wrap"><span>⌕</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Find your next favourite..." /></div><div className="filters">{['All games','Puzzle','Arcade','Brain'].map(c=><button key={c} className={category===c?'selected':''} onClick={()=>setCategory(c)}>{c}</button>)}</div></div><div className="game-grid">{filtered.map((g,i)=><article className={'game-card '+g.color} key={g.id}><div className="card-top"><span>{g.tag}</span><span className="card-arrow">↗</span></div><div className="game-emoji">{g.icon}</div><div className="card-bottom"><span className="category-label">{g.category}</span><h3>{g.title}</h3><p>{g.description}</p><button onClick={()=>setActive(g.id)}>Play game <span>→</span></button></div><span className="card-index">0{i+1}</span></article>)}</div>{filtered.length===0&&<div className="empty-state">No games found. Try another search.</div>}</section>
  <section className="manifesto" id="about"><div className="manifesto-star">✳</div><span className="eyebrow">A SIMPLE LITTLE PROMISE</span><h2>Less scrolling.<br/><span>More smiling.</span></h2><p>Playora is a growing collection of small, original games made for everyone. No installs, no fuss — just a good time.</p><a href="#games">Find your fun <span>↗</span></a></section></>}</main>
