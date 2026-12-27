@@ -159,237 +159,116 @@ const STARTER_PRODUCTS: Product[] = [
  {id:'coffee',name:'Ground coffee',category:'Pantry',cost:320,price:525,stock:6,capacity:24,demand:3},
 ];
 const DAILY_RENT=3500;
-const money=(cents:number)=>'
-  const initial = useMemo(readSave, []);
-  const [day, setDay] = useState(initial.day);
-  const [position, setPosition] = useState<Vec2>(initial.position);
-  const [cameraMode, setCameraMode] = useState<CameraMode>(initial.camera);
-  const [cash,setCash]=useState(initial.cash??250000);
-  const [products,setProducts]=useState<Product[]>(()=>initial.products?STARTER_PRODUCTS.map(p=>({...p,...(initial.products?.find(x=>x.id===p.id)||{})})):STARTER_PRODUCTS);
-  const [showManagement,setShowManagement]=useState(false);
-  const [report,setReport]=useState<DailyReport|null>(null);
-  const totalUnits=products.reduce((n,p)=>n+p.stock,0);
-  const inventoryValue=products.reduce((n,p)=>n+p.stock*p.cost,0);
-  const [insideShop, setInsideShop] = useState(false);
-  const [showSummary, setShowSummary] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const [help, setHelp] = useState(true);
-  const nearDoor = !insideShop && position.z < 0.2 && position.z > -4.8 && Math.abs(position.x) < 2.3;
-  useEffect(() => {
-    const move = (event: KeyboardEvent) => {
-      if (showManagement || showSummary) return;
-      const key = event.key.toLowerCase();
-      const directions: Record<string, Vec2> = {
-        w: { x: 0, z: -1 }, arrowup: { x: 0, z: -1 },
-        s: { x: 0, z: 1 }, arrowdown: { x: 0, z: 1 },
-        a: { x: -1, z: 0 }, arrowleft: { x: -1, z: 0 },
-        d: { x: 1, z: 0 }, arrowright: { x: 1, z: 0 },
-      };
-      const vector = directions[key];
-      if (!vector) return;
-      event.preventDefault();
-      const step = (insideShop ? 0.13 : 0.18) / (vector.x && vector.z ? Math.SQRT2 : 1);
-      setPosition((previous) => {
-        const next = {
-          x: THREE.MathUtils.clamp(previous.x + vector.x * step, insideShop ? -4.2 : -19, insideShop ? 4.2 : 19),
-          z: THREE.MathUtils.clamp(previous.z + vector.z * step, insideShop ? -10.5 : -25, insideShop ? 4.2 : 19),
-        };
-        // The shop facade blocks entry until the player uses the interaction prompt.
-        if (!insideShop && next.z < -3.7 && Math.abs(next.x) < 5.15) next.z = -3.7;
-        return next;
-      });
-    };
-    window.addEventListener('keydown', move);
-    return () => window.removeEventListener('keydown', move);
-  }, [insideShop, showManagement, showSummary]);
-  useEffect(() => {
-    const handleInteraction = (event: KeyboardEvent) => {
-      if (event.key.toLowerCase() !== 'e' || showManagement || showSummary) return;
-      if (nearDoor) enterShop();
-      else if (insideShop) leaveShop();
-    };
-    window.addEventListener('keydown', handleInteraction);
-    return () => window.removeEventListener('keydown', handleInteraction);
-  }, [nearDoor, insideShop, showManagement, showSummary]);
-  useEffect(() => {
-    try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify({ day, position, camera:cameraMode, cash, products } satisfies SaveData));
-      setSaved(true);
-      const timer = window.setTimeout(() => setSaved(false), 1200);
-      return () => window.clearTimeout(timer);
-    } catch { setSaved(false); }
-  }, [day, position, cameraMode, cash, products]);
-  const enterShop = () => { setInsideShop(true); setPosition({ x: 0, z: -5.2 }); };
-  const leaveShop = () => { setInsideShop(false); setPosition({ x: 0, z: -2.2 }); };
-  const orderStock=(id:string)=>{
-    const item=products.find(p=>p.id===id); if(!item)return;
-    const qty=Math.min(5,item.capacity-item.stock); const cost=qty*item.cost;
-    if(qty<=0||cost>cash)return;
-    setCash(v=>v-cost); setProducts(v=>v.map(p=>p.id===id?{...p,stock:p.stock+qty}:p));
-  };
-  const adjustPrice=(id:string,delta:number)=>setProducts(v=>v.map(p=>p.id===id?{...p,price:Math.max(p.cost+10,p.price+delta)}:p));
-  const endDay=()=>{
-    let revenue=0,cogs=0,units=0;
-    const next=products.map(p=>{
-      const priceFactor=p.price/Math.max(1,Math.round(p.cost*1.85));
-      const demand=Math.max(0,Math.round(p.demand*Math.max(.25,1.35-Math.max(0,priceFactor-1)*.8)));
-      const sold=Math.min(p.stock,demand); revenue+=sold*p.price; cogs+=sold*p.cost; units+=sold;
-      return {...p,stock:p.stock-sold};
-    });
-    const profit=revenue-cogs-DAILY_RENT;
-    setProducts(next); setCash(v=>Math.max(0,v+revenue-DAILY_RENT));
-    setReport({day,revenue,cogs,rent:DAILY_RENT,profit,units});
-    setDay(d=>d+1); setShowSummary(true);
-  };
-  return <div className="shop-empire">
-    <div className="se-topbar">
-      <button className="se-back" onClick={onExit}>← Playora</button>
-      <div className="se-brand"><span className="se-brand-mark">S</span><span>SHOP EMPIRE<small>METROVALE BUSINESS SIMULATOR</small></span></div>
-      <div className="se-day"><span>BUSINESS DAY</span><b>{String(day).padStart(2, '0')}</b></div>
-    </div>
-    <div className="se-world">
-      <Canvas shadows dpr={[1, 1.6]} camera={{ position: [0, 4.2, 15], fov: 54 }} gl={{ antialias: true, powerPreference: 'high-performance' }}>
-        <CityScene position={position} cameraMode={cameraMode} insideShop={insideShop} />
-      </Canvas>
-      <aside className="se-map">
-        <div className="se-panel-label">METROVALE <span>LIVE MAP</span></div>
-        <div className="se-map-art">
-          <div className="se-map-road se-road-a"/><div className="se-map-road se-road-b"/>
-          <div className="se-map-block b1"/><div className="se-map-block b2"/><div className="se-map-block b3"/><div className="se-map-block b4"/>
-          <span className="se-map-pin se-pin-shop" title="Your first shop">⌂</span>
-          <span className="se-map-pin se-pin-supplier" title="Wholesale market">▦</span>
-          <span className="se-map-player" style={{ left: `${50 + position.x * 1.5}%`, top: `${54 + position.z * 1.5}%` }}>●</span>
-        </div>
-        <div className="se-map-legend"><span><i className="shop-dot"/> Your shop</span><span><i className="supplier-dot"/> Supplier</span><span><i className="player-dot"/> You</span></div>
-        <div className="se-map-location"><b>{insideShop ? 'FIRST STORE' : 'CENTRAL DISTRICT'}</b><small>{insideShop ? 'Inside your convenience shop' : 'Commercial neighbourhood'}</small></div>
-      </aside>
-      <div className="se-world-status"><span className="se-status-dot"/> WORLD ACTIVE <span>·</span> {saved ? 'SAVED' : 'AUTO-SAVE ON'}</div>
-      <div className="se-right-tools">
-        <button onClick={() => setCameraMode((m) => m === 'third' ? 'first' : 'third')}><span>◉</span>{cameraMode === 'third' ? 'Third person' : 'First person'}</button>
-        <button onClick={() => setHelp((v) => !v)}>⌨ Controls</button>
-      </div>
-      {help && <div className="se-controls"><b>MOVE</b><span>W A S D</span><b>INTERACT</b><span>E</span><small>Explore the street and visit your first shop.</small></div>}
-      {nearDoor && <button className="se-interact" onClick={enterShop}>E&nbsp; Enter your shop</button>}
-      {insideShop && <button className="se-interact" onClick={leaveShop}>E&nbsp; Return to the street</button>}
-      <div className="se-bottom-bar"><div><small>OWNER</small><b>New Entrepreneur</b></div><div><small>AVAILABLE CASH</small><b>{money(cash)}</b></div><div><small>IN STOCK</small><b>{totalUnits} units</b></div><button onClick={()=>setShowManagement(true)}>Manage shop <span>↗</span></button><button onClick={endDay}>End business day <span>→</span></button></div>
-      {showManagement && <div className="se-modal-backdrop"><section className="se-management">
-        <header><div><span className="se-kicker">FIRST STORE · OPERATIONS</span><h2>Shop management</h2><p>Order stock and set retail prices.</p></div><button className="se-close" onClick={()=>setShowManagement(false)}>×</button></header>
-        <div className="se-management-stats"><div><small>AVAILABLE CASH</small><b>{money(cash)}</b></div><div><small>INVENTORY VALUE</small><b>{money(inventoryValue)}</b></div><div><small>UNITS IN STORE</small><b>{totalUnits}</b></div></div>
-        <div className="se-product-list">{products.map(p=><article className="se-product-row" key={p.id}>
-          <div className="se-product-info"><span>{p.category}</span><b>{p.name}</b><small>Wholesale {money(p.cost)} · Stock {p.stock}/{p.capacity}</small></div>
-          <div className="se-price-control"><small>RETAIL PRICE</small><div><button onClick={()=>adjustPrice(p.id,-25)}>−</button><b>{money(p.price)}</b><button onClick={()=>adjustPrice(p.id,25)}>+</button></div></div>
-          <div className="se-restock-control"><button disabled={p.stock>=p.capacity||cash<p.cost} onClick={()=>orderStock(p.id)}>Restock +5</button><small>Up to {money(Math.min(5,p.capacity-p.stock)*p.cost)}</small></div>
-        </article>)}</div>
-        <footer>Wholesale orders are paid immediately. Daily rent: {money(DAILY_RENT)}.<button onClick={()=>setShowManagement(false)}>Done</button></footer>
-      </section></div>}
-      {showSummary && report && <div className="se-modal-backdrop"><section className="se-summary">
-        <span className="se-kicker">METROVALE · DAILY CLOSE</span><h2>Day {report.day} complete</h2><p>{report.units} items sold across your convenience shop.</p>
-        <div className="se-summary-row"><span>Sales revenue</span><b>{money(report.revenue)}</b></div>
-        <div className="se-summary-row"><span>Cost of goods sold</span><b>−{money(report.cogs)}</b></div>
-        <div className="se-summary-row"><span>Daily shop rent</span><b>−{money(report.rent)}</b></div>
-        <div className="se-summary-row se-profit-row"><span>Net operating profit</span><b>{money(report.profit)}</b></div>
-        <div className="se-summary-row"><span>Available cash</span><b>{money(cash)}</b></div>
-        <button onClick={()=>setShowSummary(false)}>Continue to day {day} <span>→</span></button>
-      </section></div>}
-    </div>
-    <div className="se-footer-note">MILESTONE 01 · CITY BLOCK PROTOTYPE <span>WASD TO MOVE · CAMERA MODE CAN BE SWITCHED ANYTIME</span></div>
-  </div>;
-}
-+(cents/100).toFixed(2);
+const money=(cents:number)=>String.fromCharCode(36)+(cents/100).toFixed(2);
 
 export default function ShopEmpire({ onExit }: { onExit: () => void }) {
-  const initial = useMemo(readSave, []);
-  const [day, setDay] = useState(initial.day);
-  const [position, setPosition] = useState<Vec2>(initial.position);
-  const [cameraMode, setCameraMode] = useState<CameraMode>(initial.camera);
-  const [insideShop, setInsideShop] = useState(false);
-  const [showSummary, setShowSummary] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const [help, setHelp] = useState(true);
-  const nearDoor = !insideShop && position.z < 0.2 && position.z > -4.8 && Math.abs(position.x) < 2.3;
-  useEffect(() => {
-    const move = (event: KeyboardEvent) => {
-      const key = event.key.toLowerCase();
-      const directions: Record<string, Vec2> = {
-        w: { x: 0, z: -1 }, arrowup: { x: 0, z: -1 },
-        s: { x: 0, z: 1 }, arrowdown: { x: 0, z: 1 },
-        a: { x: -1, z: 0 }, arrowleft: { x: -1, z: 0 },
-        d: { x: 1, z: 0 }, arrowright: { x: 1, z: 0 },
-      };
-      const vector = directions[key];
-      if (!vector) return;
-      event.preventDefault();
-      const step = (insideShop ? 0.13 : 0.18) / (vector.x && vector.z ? Math.SQRT2 : 1);
-      setPosition((previous) => {
-        const next = {
-          x: THREE.MathUtils.clamp(previous.x + vector.x * step, insideShop ? -4.2 : -19, insideShop ? 4.2 : 19),
-          z: THREE.MathUtils.clamp(previous.z + vector.z * step, insideShop ? -10.5 : -25, insideShop ? 4.2 : 19),
-        };
-        // The shop facade blocks entry until the player uses the interaction prompt.
-        if (!insideShop && next.z < -3.7 && Math.abs(next.x) < 5.15) next.z = -3.7;
-        return next;
-      });
-    };
-    window.addEventListener('keydown', move);
-    return () => window.removeEventListener('keydown', move);
-  }, [insideShop]);
-  useEffect(() => {
-    const handleInteraction = (event: KeyboardEvent) => {
-      if (event.key.toLowerCase() !== 'e') return;
-      if (nearDoor) enterShop();
-      else if (insideShop) leaveShop();
-    };
-    window.addEventListener('keydown', handleInteraction);
-    return () => window.removeEventListener('keydown', handleInteraction);
-  }, [nearDoor, insideShop]);
-  useEffect(() => {
-    try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify({ day, position, camera: cameraMode } satisfies SaveData));
-      setSaved(true);
-      const timer = window.setTimeout(() => setSaved(false), 1200);
-      return () => window.clearTimeout(timer);
-    } catch { setSaved(false); }
-  }, [day, position, cameraMode]);
-  const enterShop = () => { setInsideShop(true); setPosition({ x: 0, z: -5.2 }); };
-  const leaveShop = () => { setInsideShop(false); setPosition({ x: 0, z: -2.2 }); };
-  const endDay = () => { setDay((d) => d + 1); setShowSummary(true); };
-  return <div className="shop-empire">
-    <div className="se-topbar">
-      <button className="se-back" onClick={onExit}>← Playora</button>
-      <div className="se-brand"><span className="se-brand-mark">S</span><span>SHOP EMPIRE<small>METROVALE BUSINESS SIMULATOR</small></span></div>
-      <div className="se-day"><span>BUSINESS DAY</span><b>{String(day).padStart(2, '0')}</b></div>
-    </div>
-    <div className="se-world">
-      <Canvas shadows dpr={[1, 1.6]} camera={{ position: [0, 4.2, 15], fov: 54 }} gl={{ antialias: true, powerPreference: 'high-performance' }}>
-        <CityScene position={position} cameraMode={cameraMode} insideShop={insideShop} />
-      </Canvas>
-      <aside className="se-map">
-        <div className="se-panel-label">METROVALE <span>LIVE MAP</span></div>
-        <div className="se-map-art">
-          <div className="se-map-road se-road-a"/><div className="se-map-road se-road-b"/>
-          <div className="se-map-block b1"/><div className="se-map-block b2"/><div className="se-map-block b3"/><div className="se-map-block b4"/>
-          <span className="se-map-pin se-pin-shop" title="Your first shop">⌂</span>
-          <span className="se-map-pin se-pin-supplier" title="Wholesale market">▦</span>
-          <span className="se-map-player" style={{ left: `${50 + position.x * 1.5}%`, top: `${54 + position.z * 1.5}%` }}>●</span>
-        </div>
-        <div className="se-map-legend"><span><i className="shop-dot"/> Your shop</span><span><i className="supplier-dot"/> Supplier</span><span><i className="player-dot"/> You</span></div>
-        <div className="se-map-location"><b>{insideShop ? 'FIRST STORE' : 'CENTRAL DISTRICT'}</b><small>{insideShop ? 'Inside your convenience shop' : 'Commercial neighbourhood'}</small></div>
-      </aside>
-      <div className="se-world-status"><span className="se-status-dot"/> WORLD ACTIVE <span>·</span> {saved ? 'SAVED' : 'AUTO-SAVE ON'}</div>
-      <div className="se-right-tools">
-        <button onClick={() => setCameraMode((m) => m === 'third' ? 'first' : 'third')}><span>◉</span>{cameraMode === 'third' ? 'Third person' : 'First person'}</button>
-        <button onClick={() => setHelp((v) => !v)}>⌨ Controls</button>
-      </div>
-      {help && <div className="se-controls"><b>MOVE</b><span>W A S D</span><b>INTERACT</b><span>E</span><small>Explore the street and visit your first shop.</small></div>}
-      {nearDoor && <button className="se-interact" onClick={enterShop}>E&nbsp; Enter your shop</button>}
-      {insideShop && <button className="se-interact" onClick={leaveShop}>E&nbsp; Return to the street</button>}
-      <div className="se-bottom-bar"><div><small>OWNER</small><b>New Entrepreneur</b></div><div><small>AVAILABLE CASH</small><b>$2,500</b></div><button onClick={endDay}>End business day <span>→</span></button></div>
-      {showSummary && <div className="se-modal-backdrop"><section className="se-summary">
-        <span className="se-kicker">METROVALE · DAILY CLOSE</span><h2>Day {day - 1} complete</h2><p>Your first business day has been recorded. Your shop is ready for another day.</p>
-        <div className="se-summary-row"><span>Opening cash</span><b>$2,500</b></div><div className="se-summary-row"><span>Sales recorded</span><b>$0.00</b></div><div className="se-summary-row"><span>Closing cash</span><b>$2,500</b></div>
-        <button onClick={() => setShowSummary(false)}>Continue to day {day} <span>→</span></button>
-      </section></div>}
-    </div>
-    <div className="se-footer-note">MILESTONE 01 · CITY BLOCK PROTOTYPE <span>WASD TO MOVE · CAMERA MODE CAN BE SWITCHED ANYTIME</span></div>
-  </div>;
+ const initial=useMemo(readSave,[]);
+ const [day,setDay]=useState(initial.day);
+ const [position,setPosition]=useState<Vec2>(initial.position);
+ const [cameraMode,setCameraMode]=useState<CameraMode>(initial.camera);
+ const [cash,setCash]=useState(initial.cash??250000);
+ const [products,setProducts]=useState<Product[]>(()=>initial.products?STARTER_PRODUCTS.map(p=>({...p,...(initial.products?.find(x=>x.id===p.id)||{})})):STARTER_PRODUCTS);
+ const [insideShop,setInsideShop]=useState(false);
+ const [showSummary,setShowSummary]=useState(false);
+ const [report,setReport]=useState<DailyReport|null>(null);
+ const [showManagement,setShowManagement]=useState(false);
+ const [saved,setSaved]=useState(false);
+ const [help,setHelp]=useState(true);
+ const nearDoor=!insideShop&&position.z<0.2&&position.z>-4.8&&Math.abs(position.x)<2.3;
+ const totalUnits=products.reduce((n,p)=>n+p.stock,0);
+ const inventoryValue=products.reduce((n,p)=>n+p.stock*p.cost,0);
+
+ useEffect(()=>{
+  const move=(event:KeyboardEvent)=>{
+   if(showManagement||showSummary)return;
+   const key=event.key.toLowerCase();
+   const directions:Record<string,Vec2>={w:{x:0,z:-1},arrowup:{x:0,z:-1},s:{x:0,z:1},arrowdown:{x:0,z:1},a:{x:-1,z:0},arrowleft:{x:-1,z:0},d:{x:1,z:0},arrowright:{x:1,z:0}};
+   const vector=directions[key];if(!vector)return;event.preventDefault();
+   const step=(insideShop?0.13:0.18)/(vector.x&&vector.z?Math.SQRT2:1);
+   setPosition(previous=>{
+    const next={x:THREE.MathUtils.clamp(previous.x+vector.x*step,insideShop?-4.2:-19,insideShop?4.2:19),z:THREE.MathUtils.clamp(previous.z+vector.z*step,insideShop?-10.5:-25,insideShop?4.2:19)};
+    if(!insideShop&&next.z< -3.7&&Math.abs(next.x)<5.15)next.z=-3.7;
+    return next;
+   });
+  };
+  window.addEventListener('keydown',move);return()=>window.removeEventListener('keydown',move);
+ },[insideShop,showManagement,showSummary]);
+
+ const enterShop=()=>{setInsideShop(true);setPosition({x:0,z:-5.2});};
+ const leaveShop=()=>{setInsideShop(false);setPosition({x:0,z:-2.2});};
+ useEffect(()=>{
+  const interact=(event:KeyboardEvent)=>{
+   if(event.key.toLowerCase()!=='e'||showManagement||showSummary)return;
+   if(nearDoor)enterShop();else if(insideShop)leaveShop();
+  };
+  window.addEventListener('keydown',interact);return()=>window.removeEventListener('keydown',interact);
+ },[nearDoor,insideShop,showManagement,showSummary]);
+
+ useEffect(()=>{
+  try{
+   localStorage.setItem(SAVE_KEY,JSON.stringify({day,position,camera:cameraMode,cash,products} satisfies SaveData));
+   setSaved(true);const timer=window.setTimeout(()=>setSaved(false),1200);return()=>window.clearTimeout(timer);
+  }catch{setSaved(false);}
+ },[day,position,cameraMode,cash,products]);
+
+ const orderStock=(id:string)=>{
+  const item=products.find(p=>p.id===id);if(!item)return;
+  const qty=Math.min(5,item.capacity-item.stock);const cost=qty*item.cost;
+  if(qty<=0||cost>cash)return;
+  setCash(v=>v-cost);setProducts(v=>v.map(p=>p.id===id?{...p,stock:p.stock+qty}:p));
+ };
+ const adjustPrice=(id:string,delta:number)=>setProducts(v=>v.map(p=>p.id===id?{...p,price:Math.max(p.cost+10,p.price+delta)}:p));
+ const endDay=()=>{
+  let revenue=0,cogs=0,units=0;
+  const next=products.map(p=>{
+   const ratio=p.price/Math.max(1,Math.round(p.cost*1.85));
+   const demand=Math.max(0,Math.round(p.demand*Math.max(0.25,1.35-Math.max(0,ratio-1)*0.8)));
+   const sold=Math.min(p.stock,demand);revenue+=sold*p.price;cogs+=sold*p.cost;units+=sold;
+   return {...p,stock:p.stock-sold};
+  });
+  const profit=revenue-cogs-DAILY_RENT;
+  setProducts(next);setCash(v=>Math.max(0,v+revenue-DAILY_RENT));
+  setReport({day,revenue,cogs,rent:DAILY_RENT,profit,units});setDay(v=>v+1);setShowSummary(true);
+ };
+
+ return <div className="shop-empire">
+  <div className="se-topbar">
+   <button className="se-back" onClick={onExit}>← Playora</button>
+   <div className="se-brand"><span className="se-brand-mark">S</span><span>SHOP EMPIRE<small>METROVALE BUSINESS SIMULATOR</small></span></div>
+   <div className="se-day"><span>BUSINESS DAY</span><b>{String(day).padStart(2,'0')}</b></div>
+  </div>
+  <div className="se-world">
+   <Canvas shadows dpr={[1,1.6]} camera={{position:[0,4.2,15],fov:54}} gl={{antialias:true,powerPreference:'high-performance'}}>
+    <CityScene position={position} cameraMode={cameraMode} insideShop={insideShop}/>
+   </Canvas>
+   <aside className="se-map">
+    <div className="se-panel-label">METROVALE <span>LIVE MAP</span></div>
+    <div className="se-map-art"><div className="se-map-road se-road-a"/><div className="se-map-road se-road-b"/><div className="se-map-block b1"/><div className="se-map-block b2"/><div className="se-map-block b3"/><div className="se-map-block b4"/><span className="se-map-pin se-pin-shop">⌂</span><span className="se-map-pin se-pin-supplier">▦</span><span className="se-map-player" style={{left:(50+position.x*1.5)+'%',top:(54+position.z*1.5)+'%'}}>●</span></div>
+    <div className="se-map-legend"><span><i className="shop-dot"/> Your shop</span><span><i className="supplier-dot"/> Supplier</span><span><i className="player-dot"/> You</span></div>
+    <div className="se-map-location"><b>{insideShop?'FIRST STORE':'CENTRAL DISTRICT'}</b><small>{insideShop?'Inside your convenience shop':'Commercial neighbourhood'}</small></div>
+   </aside>
+   <div className="se-world-status"><span className="se-status-dot"/> WORLD ACTIVE <span>·</span> {saved?'SAVED':'AUTO-SAVE ON'}</div>
+   <div className="se-right-tools"><button onClick={()=>setCameraMode(m=>m==='third'?'first':'third')}><span>◉</span>{cameraMode==='third'?'Third person':'First person'}</button><button onClick={()=>setHelp(v=>!v)}>⌨ Controls</button></div>
+   {help&&<div className="se-controls"><b>MOVE</b><span>W A S D</span><b>INTERACT</b><span>E</span><small>Explore the street and visit your first shop.</small></div>}
+   {nearDoor&&<button className="se-interact" onClick={enterShop}>E&nbsp; Enter your shop</button>}
+   {insideShop&&<button className="se-interact" onClick={leaveShop}>E&nbsp; Return to the street</button>}
+   <div className="se-bottom-bar"><div><small>OWNER</small><b>New Entrepreneur</b></div><div><small>AVAILABLE CASH</small><b>{money(cash)}</b></div><div><small>IN STOCK</small><b>{totalUnits} units</b></div><button onClick={()=>setShowManagement(true)}>Manage shop <span>↗</span></button><button onClick={endDay}>End business day <span>→</span></button></div>
+   {showManagement&&<div className="se-modal-backdrop"><section className="se-management">
+    <header><div><span className="se-kicker">FIRST STORE · OPERATIONS</span><h2>Shop management</h2><p>Order stock and set retail prices.</p></div><button className="se-close" onClick={()=>setShowManagement(false)}>×</button></header>
+    <div className="se-management-stats"><div><small>AVAILABLE CASH</small><b>{money(cash)}</b></div><div><small>INVENTORY VALUE</small><b>{money(inventoryValue)}</b></div><div><small>UNITS IN STORE</small><b>{totalUnits}</b></div></div>
+    <div className="se-product-list">{products.map(p=><article className="se-product-row" key={p.id}>
+     <div className="se-product-info"><span>{p.category}</span><b>{p.name}</b><small>Wholesale {money(p.cost)} · Stock {p.stock}/{p.capacity}</small></div>
+     <div className="se-price-control"><small>RETAIL PRICE</small><div><button onClick={()=>adjustPrice(p.id,-25)}>−</button><b>{money(p.price)}</b><button onClick={()=>adjustPrice(p.id,25)}>+</button></div></div>
+     <div className="se-restock-control"><button disabled={p.stock>=p.capacity||cash<p.cost} onClick={()=>orderStock(p.id)}>Restock +5</button><small>Up to {money(Math.min(5,p.capacity-p.stock)*p.cost)}</small></div>
+    </article>)}</div>
+    <footer>Wholesale orders are paid immediately. Daily rent: {money(DAILY_RENT)}.<button onClick={()=>setShowManagement(false)}>Done</button></footer>
+   </section></div>}
+   {showSummary&&report&&<div className="se-modal-backdrop"><section className="se-summary">
+    <span className="se-kicker">METROVALE · DAILY CLOSE</span><h2>Day {report.day} complete</h2><p>{report.units} items sold across your convenience shop.</p>
+    <div className="se-summary-row"><span>Sales revenue</span><b>{money(report.revenue)}</b></div><div className="se-summary-row"><span>Cost of goods sold</span><b>−{money(report.cogs)}</b></div><div className="se-summary-row"><span>Daily shop rent</span><b>−{money(report.rent)}</b></div><div className="se-summary-row se-profit-row"><span>Net operating profit</span><b>{money(report.profit)}</b></div><div className="se-summary-row"><span>Available cash</span><b>{money(cash)}</b></div>
+    <button onClick={()=>setShowSummary(false)}>Continue to day {day} <span>→</span></button>
+   </section></div>}
+  </div>
+  <div className="se-footer-note">MILESTONE 02 · SHOP ECONOMY PROTOTYPE <span>WASD TO MOVE · MANAGE STOCK · SET PRICES · CLOSE DAY</span></div>
+ </div>;
 }
