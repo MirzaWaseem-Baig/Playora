@@ -168,7 +168,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
   canvas?.addEventListener('click',capture);document.addEventListener('mousemove',look);document.addEventListener('pointerlockchange',lockChange);world?.addEventListener('wheel',wheel,{passive:false});
   return()=>{canvas?.removeEventListener('click',capture);document.removeEventListener('mousemove',look);document.removeEventListener('pointerlockchange',lockChange);world?.removeEventListener('wheel',wheel);if(document.pointerLockElement===canvas)document.exitPointerLock();};
  },[]);
- const enterShop=()=>{setInsideShop(true);setPosition({x:0,z:-6.2});setLookYaw(0);};
+ const enterShop=()=>{setInsideShop(true);setPosition({x:0,z:-13.5});setLookYaw(0);};
  const leaveShop=()=>{setInsideShop(false);setPosition({x:0,z:-2.2});setLookYaw(0);};
  useEffect(()=>{
   const interact=(event:KeyboardEvent)=>{
