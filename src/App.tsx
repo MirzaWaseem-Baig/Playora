@@ -75,7 +75,7 @@ export default function App(){
  const [category,setCategory]=useState('All games');
  const [recent,setRecent]=useState<GameId[]>(() => { try { const saved=JSON.parse(localStorage.getItem('playora-recent')||'[]'); return Array.isArray(saved)?saved.filter((id):id is GameId=>games.some(g=>g.id===id)).slice(0,4):[]; } catch { return []; } });
  const [favorites,setFavorites]=useState<GameId[]>(() => { try { const saved=JSON.parse(localStorage.getItem('playora-favorites')||'[]'); return Array.isArray(saved)?saved.filter((id):id is GameId=>games.some(g=>g.id===id)):[]; } catch { return []; } });
- const [themePreference,setThemePreference]=useState<'system'|'dark'|'light'>(() => { try { const saved=localStorage.getItem('playora-theme'); return saved==='light'||saved==='dark'?saved:'system'; } catch { return 'system'; } });
+ const [themePreference,setThemePreference]=useState<'system'|'dark'|'light'>(() => { try { const saved=localStorage.getItem('playora-theme-preference'); return saved==='light'||saved==='dark'?saved:'system'; } catch { return 'system'; } });
  const [systemTheme,setSystemTheme]=useState<'dark'|'light'>(() => { try { return window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'; } catch { return 'light'; } });
  const theme=themePreference==='system'?systemTheme:themePreference;
  const [sound,setSound]=useState(()=>{try{return localStorage.getItem('playora-sound')!=='off'}catch{return true}});
@@ -87,7 +87,7 @@ export default function App(){
  const todayKey=new Date().toLocaleDateString('en-CA');
  const dailyGame=games[Math.floor(Date.now()/86400000)%games.length];
  const selected=games.find(g=>g.id===active);
- useEffect(() => { try { localStorage.setItem('playora-theme', themePreference); } catch {} document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#211D2B' : '#F7F4EF'); }, [themePreference,theme]);
+ useEffect(() => { try { localStorage.setItem('playora-theme-preference', themePreference); } catch {} document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#211D2B' : '#F7F4EF'); }, [themePreference,theme]);
  useEffect(() => { const media=window.matchMedia('(prefers-color-scheme: dark)'); const update=(event:MediaQueryListEvent)=>setSystemTheme(event.matches?'dark':'light'); setSystemTheme(media.matches?'dark':'light'); media.addEventListener('change',update); return ()=>media.removeEventListener('change',update); }, []);
  useEffect(() => { try { localStorage.setItem('playora-recent',JSON.stringify(recent)); } catch {} },[recent]);
  useEffect(() => { try { localStorage.setItem('playora-favorites',JSON.stringify(favorites)); } catch {} },[favorites]);
