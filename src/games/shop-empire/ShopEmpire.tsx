@@ -199,7 +199,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
       return () => window.clearTimeout(timer);
     } catch { setSaved(false); }
   }, [day, position, cameraMode]);
-  const enterShop = () => { setInsideShop(true); setPosition({ x: 0, z: 2.4 }); };
+  const enterShop = () => { setInsideShop(true); setPosition({ x: 0, z: -5.2 }); };
   const leaveShop = () => { setInsideShop(false); setPosition({ x: 0, z: -2.2 }); };
   const endDay = () => { setDay((d) => d + 1); setShowSummary(true); };
   return <div className="shop-empire">
