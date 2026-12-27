@@ -70,7 +70,7 @@ function SupermarketInterior() {
   <pointLight position={[0,4.5,-14]} intensity={24} distance={26} color="#fff1d5"/>
  </group>;
 }
-function Player({position,cameraMode,insideShop,lookYaw,cameraDistance}:{position:Vec2;cameraMode:CameraMode;insideShop:boolean;lookYaw:number;cameraDistance:number}) {
+function Player({position,cameraMode,lookYaw,cameraDistance}:{position:Vec2;cameraMode:CameraMode;lookYaw:number;cameraDistance:number}) {
  const group=useRef<THREE.Group>(null),{camera}=useThree(),current=useRef<Vec2>(position),target=useRef(new THREE.Vector3());
  useEffect(()=>{current.current=position;},[position.x,position.z]);
  useFrame((_,delta)=>{
@@ -102,10 +102,10 @@ function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance}:{posi
   <ShopBuilding/>
   <Building position={[-17,0,-10]} size={[12,17,13]} color="#8e9da0"/><Building position={[17,0,-11]} size={[12,20,13]} color="#9b9b91"/>
   <Building position={[-17,0,10]} size={[12,13,13]} color="#b0a99c"/><Building position={[17,0,10]} size={[12,15,13]} color="#87999a"/>
-  <Building position={[-17,0,-32]} size={[12,15,13]} color="#9caaa2"/><Building position={[17,0,-32]} size={[12,18,13]} color="#8e9da0"/>
+  <Building position={[-17,0,-21]} size={[12,15,13]} color="#9caaa2"/><Building position={[17,0,-21]} size={[12,18,13]} color="#8e9da0"/><Building position={[-17,0,-32]} size={[12,15,13]} color="#9caaa2"/><Building position={[17,0,-32]} size={[12,18,13]} color="#8e9da0"/>
   {[-7,7].map(x=><group key={x} position={[x,0,2]}><mesh position={[0,1.15,0]}><cylinderGeometry args={[.11,.16,2.3,10]}/><meshStandardMaterial color="#4a5550"/></mesh><mesh position={[0,2.45,0]}><sphereGeometry args={[.68,16,12]}/><meshStandardMaterial color="#67856d"/></mesh></group>)}
   {insideShop&&<SupermarketInterior/>}
-  <Player position={position} cameraMode={cameraMode} insideShop={insideShop} lookYaw={lookYaw} cameraDistance={cameraDistance}/>
+  <Player position={position} cameraMode={cameraMode} lookYaw={lookYaw} cameraDistance={cameraDistance}/>
  </>;
 }
 const STARTER_PRODUCTS: Product[] = [
