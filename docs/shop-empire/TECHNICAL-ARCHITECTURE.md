@@ -363,3 +363,16 @@ The central district now has a lightweight ambient activity layer:
 These are ambient world systems. Traffic currently follows deterministic looping paths; it does not yet use lane-changing, junction right-of-way, collision avoidance, parking logic or traffic-aware pedestrian navigation. Pedestrians do not yet have schedules, destinations, dialogue, shop-entry behaviour or customer purchasing AI. Those remain separate simulation milestones.
 
 The scene continues to use procedural Three.js geometry. Production vehicle and character assets, skeletal animation, and richer materials can be integrated as the art pipeline is established.
+
+## 23. Milestone 5B — pedestrian route behaviour and traffic signal pass
+
+The ambient district layer now has a more readable movement rhythm:
+
+- Pedestrians travel along their sidewalk lane, pause briefly at each end of their route, turn around and walk back rather than instantly teleporting to the start of a one-way loop.
+- Arm and leg swing stops during the short idle pauses, making the route endpoints read as intentional waits.
+- Traffic signals now show separate red, amber and green lamps with a timed cycle instead of changing the colour of a single lamp.
+- The existing six traffic vehicles continue to follow their two opposing avenue loops.
+
+This remains lightweight ambient behaviour. Pedestrians do not yet have individual destinations, collision avoidance, crosswalk navigation, dialogue or shop/customer routines. Vehicles do not yet obey signals or avoid the player. These are intentionally deferred until the movement and scene performance are playtested.
+
+Validation: the code was committed, but no local build or browser run has been performed in this editing environment. The user should run `npm run build` and inspect the scene locally before any Render deployment.
