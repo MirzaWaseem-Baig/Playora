@@ -953,3 +953,6 @@ body,button,input{font-family:'DM Sans',sans-serif}
 .app-shell:has(.shop-empire){overflow:visible;background:#111a20}
 .app-shell:has(.shop-empire) .topbar,.app-shell:has(.shop-empire) footer{display:none}
 .app-shell:has(.shop-empire) main{margin:0;padding:0;max-width:none}
+
+.game-details-link{display:inline-block;margin:10px 0 0 12px;color:#D6BFFF;font-size:11px;font-weight:800;text-decoration:underline;text-underline-offset:3px}.game-details-link:hover{color:#FFFFFF}
+.app-shell[data-theme="light"] .game-details-link{color:#7542D8}
