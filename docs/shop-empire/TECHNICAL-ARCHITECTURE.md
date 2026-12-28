@@ -376,3 +376,16 @@ The ambient district layer now has a more readable movement rhythm:
 This remains lightweight ambient behaviour. Pedestrians do not yet have individual destinations, collision avoidance, crosswalk navigation, dialogue or shop/customer routines. Vehicles do not yet obey signals or avoid the player. These are intentionally deferred until the movement and scene performance are playtested.
 
 Validation: the code was committed, but no local build or browser run has been performed in this editing environment. The user should run `npm run build` and inspect the scene locally before any Render deployment.
+
+## 24. Milestone 5C — signal-aware traffic
+
+Traffic vehicles now respond to the district's two timed traffic signals:
+
+- Vehicles in the northbound/southbound avenue lanes approach their corresponding stop lines.
+- When the signal enters amber or red, a vehicle approaching the stop line decelerates to a stationary hold point rather than continuing through the junction.
+- Vehicles remain stopped while the signal is amber/red and resume when the cycle returns to green.
+- Vehicle progress is advanced frame-by-frame, so waiting at a signal does not cause the car to jump forward when the light changes.
+
+This is a first traffic-rule pass, not a full traffic simulation. Vehicles do not yet queue with safe following distances, turn at junctions, detect pedestrians, or yield to the player. The two junctions are controlled independently by their corresponding approach direction.
+
+Validation: changes are committed but have not been built or exercised in a browser in this environment. Run `npm run build` and inspect traffic at both signals locally. No Render deployment is authorised.
