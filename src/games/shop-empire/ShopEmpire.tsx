@@ -268,7 +268,7 @@ function StoreCustomer({index,activeBasket,isActive}:{index:number;activeBasket:
 }
 
 function SupermarketInterior({activeBasket,products}:{activeBasket:CustomerBasket|null;products:Product[]}) {
- const xs=[-4.1,-1.35,1.4,4.15], colors=['#d66b4f','#e4b84f','#6f9b75','#7094b0','#d9d0b7','#9a78a6'];
+ const xs=[-4.1,-1.35,1.4,4.15];
  return <group>
   <mesh position={[0,.13,-15]}><boxGeometry args={[10.8,.12,20.5]}/><meshStandardMaterial color="#b7b4a8"/></mesh>
   {xs.map((x,k)=><group key={x} position={[x,0,-15]}>
