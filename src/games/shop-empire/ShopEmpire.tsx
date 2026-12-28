@@ -59,9 +59,18 @@ function Pedestrian({index}:{index:number}) {
  const start=-104+(index*23)%205;
  const palette=["#bd795d","#4e7180","#c3a36c","#71866e","#8b718e","#d0d0c7"];
  useFrame(state=>{
-  const travel=((state.clock.elapsedTime*(1.8+(index%3)*.28)+start+108)%216)-108;
-  if(group.current){group.current.position.set(lane*8.9,0,travel);group.current.rotation.y=lane<0?Math.PI:0;}
-  const swing=Math.sin(state.clock.elapsedTime*5.4+index)*.48;
+  const speed=1.65+(index%4)*.3;
+  const phase=(state.clock.elapsedTime*speed+index*17)%(224+5*speed);
+  let travel=-105,walking=true,forward=true;
+  if(phase<2.5*speed){travel=-105;walking=false;}
+  else if(phase<112.5*speed){travel=-105+(phase-2.5*speed)/speed;forward=true;}
+  else if(phase<115*speed){travel=105;walking=false;forward=false;}
+  else {travel=105-(phase-115*speed)/speed;forward=false;}
+  if(group.current){
+   group.current.position.set(lane*8.9,0,travel);
+   group.current.rotation.y=(lane<0?Math.PI:0)+(forward?0:Math.PI);
+  }
+  const swing=walking?Math.sin(state.clock.elapsedTime*5.4+index)*.48:0;
   if(leftLeg.current)leftLeg.current.rotation.x=swing;
   if(rightLeg.current)rightLeg.current.rotation.x=-swing;
   if(leftArm.current)leftArm.current.rotation.x=-swing*.72;
@@ -105,19 +114,19 @@ function TrafficVehicle({index}:{index:number}) {
 }
 
 function TrafficSignal({position}:{position:[number,number,number]}) {
- const lamp=useRef<THREE.Mesh>(null);
+ const red=useRef<THREE.Mesh>(null),amber=useRef<THREE.Mesh>(null),green=useRef<THREE.Mesh>(null);
  useFrame(state=>{
-  if(lamp.current){
-   const phase=Math.floor(state.clock.elapsedTime/5)%3;
-   const material=lamp.current.material as THREE.MeshStandardMaterial;
-   material.color.set(phase===0?'#69bd7d':phase===1?'#e4b95f':'#c95b50');
-   material.emissive.set(material.color);
-  }
+  const phase=state.clock.elapsedTime%12;
+  [[red.current,phase>=8],[amber.current,phase>=6&&phase<8],[green.current,phase<6]].forEach(([mesh,on])=>{
+   if(mesh){const material=(mesh as THREE.Mesh).material as THREE.MeshStandardMaterial;material.emissiveIntensity=on?1.8:.04;material.opacity=on?1:.48;}
+  });
  });
  return <group position={position}>
   <mesh position={[0,1.8,0]}><cylinderGeometry args={[.07,.09,3.6,8]}/><meshStandardMaterial color="#354347" metalness={.55}/></mesh>
-  <mesh position={[0,3.55,0]}><boxGeometry args={[.42,.95,.35]}/><meshStandardMaterial color="#253338"/></mesh>
-  <mesh ref={lamp} position={[0,3.55,.2]}><sphereGeometry args={[.13,12,10]}/><meshStandardMaterial color="#69bd7d" emissive="#69bd7d" emissiveIntensity={1.4}/></mesh>
+  <mesh position={[0,3.55,0]}><boxGeometry args={[.48,1.18,.38]}/><meshStandardMaterial color="#253338"/></mesh>
+  <mesh ref={red} position={[0,3.9,.205]}><sphereGeometry args={[.105,14,12]}/><meshStandardMaterial color="#d84f48" emissive="#d84f48" emissiveIntensity={.04}/></mesh>
+  <mesh ref={amber} position={[0,3.55,.205]}><sphereGeometry args={[.105,14,12]}/><meshStandardMaterial color="#e7b84f" emissive="#e7b84f" emissiveIntensity={.04}/></mesh>
+  <mesh ref={green} position={[0,3.2,.205]}><sphereGeometry args={[.105,14,12]}/><meshStandardMaterial color="#69bd7d" emissive="#69bd7d" emissiveIntensity={1.8}/></mesh>
  </group>;
 }
 
