@@ -128,6 +128,12 @@ function check(name, condition, detail = '') {
     await page.getByText("TODAY'S SALES", { exact: true }).waitFor({ state: 'visible', timeout: 5000 });
     check('Management screen reports live daily sales', await page.locator('.se-management-stats').getByText("TODAY'S SALES").isVisible());
     check('Inventory shows shelf life and next expiry', await page.locator('.se-product-row').first().getByText(/Shelf life/).isVisible() && await page.locator('.se-product-row').first().getByText(/Next expiry/).isVisible());
+    check('Inventory is split between shelves and backroom', await page.locator('.se-product-row').first().innerText().then(text => text.includes('Shelf') && text.includes('Backroom')));
+    const firstProductRow = page.locator('.se-product-row').first();
+    const beforeRestock = await firstProductRow.innerText();
+    await firstProductRow.getByRole('button', { name: /restock shelf/i }).click();
+    const afterRestock = await firstProductRow.innerText();
+    check('Manual replenishment moves units from backroom to shelf', beforeRestock !== afterRestock && /Backroom 0/.test(afterRestock));
     await page.getByRole('button', { name: /^hire$/i }).first().click();
     check('Cashier can be hired from store management', await page.getByRole('button', { name: /^release$/i }).count() === 1);
     await page.getByRole('button', { name: /train · \$25\.00/i }).click();
@@ -138,7 +144,7 @@ function check(name, condition, detail = '') {
     check('Business loan adds working capital', await page.locator('.se-management-stats').getByText('LOAN BALANCE').isVisible());
     await page.getByRole('button', { name: /marketing: off/i }).click();
     check('Marketing level can be changed', await page.getByRole('button', { name: /marketing: level 1/i }).isVisible());
-    await page.getByRole('button', { name: /order stock/i }).first().click();
+    await page.getByRole('button', { name: /order delivery/i }).first().click();
     check('Supplier order is queued for delivery', await page.getByText('INCOMING DELIVERIES').isVisible());
     await page.locator('.se-management .se-close').click();
 
