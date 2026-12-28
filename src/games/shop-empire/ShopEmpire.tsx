@@ -121,6 +121,9 @@ function Pedestrian({index,playerPosition}:{index:number;playerPosition:Vec2}) {
  return <group ref={group}>
   <mesh position={[0,.88,0]} castShadow><capsuleGeometry args={[.2,.48,5,10]}/><meshStandardMaterial color={palette[index%palette.length]} roughness={.85}/></mesh>
   <mesh position={[0,1.42,0]} castShadow><sphereGeometry args={[.19,16,14]}/><meshStandardMaterial color={index%3===0?"#9b654d":"#bd896b"} roughness={.8}/></mesh>
+  <mesh position={[0,1.445,-.177]}><boxGeometry args={[.14,.032,.018]}/><meshStandardMaterial color="#f2e7d8" roughness={.6}/></mesh>
+  <mesh position={[0,1.385,-.19]}><sphereGeometry args={[.028,8,6]}/><meshStandardMaterial color="#8b5949" roughness={.8}/></mesh>
+  <mesh position={[0,1.075,-.176]}><boxGeometry args={[.22,.065,.018]}/><meshStandardMaterial color="#d9c9aa" roughness={.8}/></mesh>
   <mesh position={[0,1.56,-.015]}><sphereGeometry args={[.19,16,8,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color={index%2?"#49372d":"#282724"}/></mesh>
   <group ref={reaction} position={[0,1.95,0]} visible={false}><mesh><sphereGeometry args={[.16,14,12]}/><meshStandardMaterial color="#f4df9d" emissive="#7c5d20" emissiveIntensity={.18}/></mesh><mesh position={[0,.23,0]}><sphereGeometry args={[.055,10,8]}/><meshStandardMaterial color="#f4df9d"/></mesh><mesh position={[0,.31,0]}><sphereGeometry args={[.027,8,8]}/><meshStandardMaterial color="#f4df9d"/></mesh></group>
   <mesh ref={leftLeg} position={[-.105,.33,0]}><capsuleGeometry args={[.075,.48,4,8]}/><meshStandardMaterial color="#34434a"/></mesh>
@@ -347,6 +350,9 @@ function StoreCustomer({index,activeBasket,isActive}:{index:number;activeBasket:
  return <group ref={group}>
   <mesh position={[0,.88,0]} castShadow><capsuleGeometry args={[.19,.48,5,10]}/><meshStandardMaterial color={colors[index%colors.length]} roughness={.86}/></mesh>
   <mesh position={[0,1.43,0]} castShadow><sphereGeometry args={[.18,16,14]}/><meshStandardMaterial color={index%2?"#bd896b":"#98664f"}/></mesh>
+  <mesh position={[0,1.45,-.169]}><boxGeometry args={[.135,.03,.018]}/><meshStandardMaterial color="#f1e5d3" roughness={.6}/></mesh>
+  <mesh position={[0,1.39,-.18]}><sphereGeometry args={[.026,8,6]}/><meshStandardMaterial color="#855543" roughness={.8}/></mesh>
+  <mesh position={[0,1.04,-.17]}><boxGeometry args={[.2,.06,.018]}/><meshStandardMaterial color="#d8c5a3" roughness={.8}/></mesh>
   <mesh position={[0,1.56,-.015]}><sphereGeometry args={[.18,16,8,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color={index%2?"#49372d":"#282724"}/></mesh>
   <mesh position={[0,.34,-.18]}><boxGeometry args={[.32,.28,.22]}/><meshStandardMaterial color="#a98556" roughness={.85}/></mesh>
   <mesh ref={leftLeg} position={[-.1,.33,0]}><capsuleGeometry args={[.07,.46,4,8]}/><meshStandardMaterial color="#34434a"/></mesh>
@@ -475,28 +481,50 @@ function StoreFixtureDetails() {
  const rails=useRef<THREE.InstancedMesh>(null),fridgeDoors=useRef<THREE.InstancedMesh>(null),signs=useRef<THREE.InstancedMesh>(null);
  useEffect(()=>{
   const dummy=new THREE.Object3D();let n=0;
-  for(const x of [-4.1,-1.35,1.4,4.15])for(const y of [.65,1.25,1.85]){dummy.position.set(x,y-.08,-15);dummy.updateMatrix();rails.current?.setMatrixAt(n++,dummy.matrix);}
+  for(const x of [-4.1,-1.35,1.4,4.15])for(const y of [.65,1.25,1.85]){dummy.position.set(x+.48,y-.08,-15);dummy.updateMatrix();rails.current?.setMatrixAt(n++,dummy.matrix);}
   if(rails.current){rails.current.count=n;rails.current.instanceMatrix.needsUpdate=true;}
   for(let i=0;i<4;i++){
-   dummy.position.set(-3.7+i*2.47,1.55,-24.76);dummy.updateMatrix();fridgeDoors.current?.setMatrixAt(i,dummy.matrix);
+   dummy.position.set(-3.7+i*2.47,1.55,-23.42);dummy.updateMatrix();fridgeDoors.current?.setMatrixAt(i,dummy.matrix);
    dummy.position.set(-4.1+i*2.73,3.1,-14.4);dummy.updateMatrix();signs.current?.setMatrixAt(i,dummy.matrix);
   }
   [fridgeDoors.current,signs.current].forEach(mesh=>{if(mesh)mesh.instanceMatrix.needsUpdate=true;});
  },[]);
  return <>
-  <instancedMesh ref={rails} args={[new THREE.BoxGeometry(.92,.055,.045),undefined,12]}><meshStandardMaterial color="#d7bd8e" metalness={.18} roughness={.52}/></instancedMesh>
+  <instancedMesh ref={rails} args={[new THREE.BoxGeometry(.045,.055,13.3),undefined,12]}><meshStandardMaterial color="#d7bd8e" metalness={.18} roughness={.52}/></instancedMesh>
   <instancedMesh ref={fridgeDoors} args={[new THREE.BoxGeometry(1.82,2.68,.035),undefined,4]}><meshStandardMaterial color="#a9d1d6" transparent opacity={.28} roughness={.2} metalness={.12}/></instancedMesh>
   <instancedMesh ref={signs} args={[new THREE.BoxGeometry(1.05,.32,.07),undefined,4]}><meshStandardMaterial color="#244d49" roughness={.68}/></instancedMesh>
  </>;
+}
+
+function FloorTileBatch() {
+ const mesh=useRef<THREE.InstancedMesh>(null);
+ useEffect(()=>{
+  const dummy=new THREE.Object3D();let index=0;
+  for(let row=0;row<9;row++)for(let col=0;col<5;col++){
+   dummy.position.set(-4.8+col*2.4,.196,-24.5+row*2.35);dummy.rotation.set(-Math.PI/2,0,0);dummy.updateMatrix();
+   mesh.current?.setMatrixAt(index,dummy.matrix);mesh.current?.setColorAt(index,new THREE.Color((row+col)%2?'#c9c6bb':'#d2cec2'));index++;
+  }
+  if(mesh.current){mesh.current.count=index;mesh.current.instanceMatrix.needsUpdate=true;if(mesh.current.instanceColor)mesh.current.instanceColor.needsUpdate=true;}
+ },[]);
+ return <instancedMesh ref={mesh} args={[new THREE.PlaneGeometry(2.35,2.3),undefined,45]}><meshStandardMaterial color="#ffffff" roughness={.92}/></instancedMesh>;
+}
+function AisleSignBatch() {
+ const panels=useRef<THREE.InstancedMesh>(null),accents=useRef<THREE.InstancedMesh>(null);
+ useEffect(()=>{
+  const dummy=new THREE.Object3D();
+  [-4.1,-1.35,1.4,4.15].forEach((x,i)=>{dummy.position.set(x,2.85,-8.5);dummy.updateMatrix();panels.current?.setMatrixAt(i,dummy.matrix);dummy.position.set(x,2.85,-8.445);dummy.updateMatrix();accents.current?.setMatrixAt(i,dummy.matrix);});
+  [panels.current,accents.current].forEach(mesh=>{if(mesh)mesh.instanceMatrix.needsUpdate=true;});
+ },[]);
+ return <><instancedMesh ref={panels} args={[new THREE.BoxGeometry(.86,.36,.08),undefined,4]}><meshStandardMaterial color="#254b49" roughness={.65}/></instancedMesh><instancedMesh ref={accents} args={[new THREE.BoxGeometry(.62,.045,.018),undefined,4]}><meshStandardMaterial color="#e8c58d" emissive="#9b7542" emissiveIntensity={.2}/></instancedMesh></>;
 }
 
 function SupermarketInterior({activeBasket,products}:{activeBasket:CustomerBasket|null;products:Product[]}) {
  const xs=[-4.1,-1.35,1.4,4.15];
  return <group>
   <mesh position={[0,.13,-15]} receiveShadow><boxGeometry args={[10.8,.12,20.5]}/><meshStandardMaterial color="#c6c2b7" roughness={.88}/></mesh>
-  {Array.from({length:9},(_,row)=>Array.from({length:5},(_,col)=><mesh key={'floor-tile-'+row+'-'+col} rotation={[-Math.PI/2,0,0]} position={[-4.8+col*2.4,.196,-24.5+row*2.35]}><planeGeometry args={[2.35,2.3]}/><meshStandardMaterial color={(row+col)%2?'#c9c6bb':'#d2cec2'} roughness={.92}/></mesh>))}
+  <FloorTileBatch/>
   {[-21,-15,-9].map(z=><mesh key={'ceiling-light-'+z} position={[0,5.9,z]}><boxGeometry args={[8.9,.12,.32]}/><meshStandardMaterial color="#fff0cf" emissive="#fff0cf" emissiveIntensity={1.35}/></mesh>)}
-  {[-4.1,-1.35,1.4,4.15].map((x,i)=><group key={'aisle-sign-'+i} position={[x,2.85,-8.5]}><mesh><boxGeometry args={[.86,.36,.08]}/><meshStandardMaterial color="#254b49" roughness={.65}/></mesh><mesh position={[0,0,.05]}><boxGeometry args={[.62,.045,.018]}/><meshStandardMaterial color="#e8c58d" emissive="#9b7542" emissiveIntensity={.2}/></mesh></group>)}
+  <AisleSignBatch/>
   {xs.map((x,k)=><group key={x} position={[x,0,-15]}>
    <mesh position={[0,1.25,0]} castShadow><boxGeometry args={[.16,2.5,13.2]}/><meshStandardMaterial color="#53635e" metalness={.25}/></mesh>
    {[.65,1.25,1.85].map((y,l)=><group key={y}><mesh position={[0,y,0]}><boxGeometry args={[.9,.08,13.3]}/><meshStandardMaterial color="#d6c6a9"/></mesh></group>)}
