@@ -51,12 +51,14 @@ function Building({ position, size, color, windows = true }: { position: [number
   </group>;
 }
 
-function Pedestrian({index}:{index:number}) {
+function Pedestrian({index,playerPosition}:{index:number;playerPosition:Vec2}) {
  const group=useRef<THREE.Group>(null);
  const leftLeg=useRef<THREE.Mesh>(null),rightLeg=useRef<THREE.Mesh>(null);
  const leftArm=useRef<THREE.Mesh>(null),rightArm=useRef<THREE.Mesh>(null);
+ const reaction=useRef<THREE.Group>(null);
  const lane=index%4<2?-1:1;
  const palette=["#bd795d","#4e7180","#c3a36c","#71866e","#8b718e","#d0d0c7"];
+ const heldTravel=useRef(-105),wasNear=useRef(false);
  useFrame(state=>{
   const speed=1.65+(index%4)*.3;
   const phase=(state.clock.elapsedTime*speed+index*17)%425;
@@ -65,10 +67,17 @@ function Pedestrian({index}:{index:number}) {
   else if(phase<212.5){travel=-105+(phase-2.5);forward=true;}
   else if(phase<215){travel=105;walking=false;forward=false;}
   else {travel=105-(phase-215);forward=false;}
+  const x=lane*8.9,dx=playerPosition.x-x,dz=playerPosition.z-travel;
+  const near=Math.hypot(dx,dz)<3.6;
+  if(near&&!wasNear.current)heldTravel.current=travel;
+  if(near){travel=heldTravel.current;walking=false;}
+  else heldTravel.current=travel;
+  wasNear.current=near;
   if(group.current){
-   group.current.position.set(lane*8.9,0,travel);
-   group.current.rotation.y=(lane<0?Math.PI:0)+(forward?0:Math.PI);
+   group.current.position.set(x,0,travel);
+   group.current.rotation.y=near?Math.atan2(-dx,-dz):(lane<0?Math.PI:0)+(forward?0:Math.PI);
   }
+  if(reaction.current)reaction.current.visible=near;
   const swing=walking?Math.sin(state.clock.elapsedTime*5.4+index)*.48:0;
   if(leftLeg.current)leftLeg.current.rotation.x=swing;
   if(rightLeg.current)rightLeg.current.rotation.x=-swing;
@@ -79,6 +88,7 @@ function Pedestrian({index}:{index:number}) {
   <mesh position={[0,.88,0]} castShadow><capsuleGeometry args={[.2,.48,5,10]}/><meshStandardMaterial color={palette[index%palette.length]} roughness={.85}/></mesh>
   <mesh position={[0,1.42,0]} castShadow><sphereGeometry args={[.19,16,14]}/><meshStandardMaterial color={index%3===0?"#9b654d":"#bd896b"} roughness={.8}/></mesh>
   <mesh position={[0,1.56,-.015]}><sphereGeometry args={[.19,16,8,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color={index%2?"#49372d":"#282724"}/></mesh>
+  <group ref={reaction} position={[0,1.95,0]} visible={false}><mesh><sphereGeometry args={[.16,14,12]}/><meshStandardMaterial color="#f4df9d" emissive="#7c5d20" emissiveIntensity={.18}/></mesh><mesh position={[0,.23,0]}><sphereGeometry args={[.055,10,8]}/><meshStandardMaterial color="#f4df9d"/></mesh><mesh position={[0,.31,0]}><sphereGeometry args={[.027,8,8]}/><meshStandardMaterial color="#f4df9d"/></mesh></group>
   <mesh ref={leftLeg} position={[-.105,.33,0]}><capsuleGeometry args={[.075,.48,4,8]}/><meshStandardMaterial color="#34434a"/></mesh>
   <mesh ref={rightLeg} position={[.105,.33,0]}><capsuleGeometry args={[.075,.48,4,8]}/><meshStandardMaterial color="#34434a"/></mesh>
   <mesh ref={leftArm} position={[-.26,.82,0]} rotation={[0,0,-.12]}><capsuleGeometry args={[.065,.38,4,8]}/><meshStandardMaterial color={palette[(index+1)%palette.length]}/></mesh>
@@ -300,7 +310,7 @@ function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMovi
    {[-1,1].map(side=>[-1,1].map(ax=><mesh key={side+'-'+ax} position={[side*.94,.35,ax*1.08]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.27,.27,.14,14]}/><meshStandardMaterial color="#22282a"/></mesh>))}
   </group>)}
   {[-7,7].map(x=><group key={x} position={[x,0,2]}><mesh position={[0,1.15,0]}><cylinderGeometry args={[.11,.16,2.3,10]}/><meshStandardMaterial color="#4a5550"/></mesh><mesh position={[0,2.45,0]}><sphereGeometry args={[.68,16,12]}/><meshStandardMaterial color="#67856d"/></mesh></group>)}
-  {Array.from({length:8},(_,i)=><Pedestrian key={'pedestrian-'+i} index={i}/>)}
+  {Array.from({length:8},(_,i)=><Pedestrian key={'pedestrian-'+i} index={i} playerPosition={insideShop?{x:1000,z:1000}:position}/>)}
   {Array.from({length:6},(_,i)=><TrafficVehicle key={'traffic-'+i} index={i}/>)}
   <TrafficSignal position={[-8.8,0,-10]}/>
   <TrafficSignal position={[8.8,0,30]}/>
