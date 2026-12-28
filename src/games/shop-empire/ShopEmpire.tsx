@@ -11,7 +11,7 @@ type DailyReport = { day:number; revenue:number; cogs:number; rent:number; payro
 type DailySales = { revenue:number; cogs:number; units:number; missed:number };
 type SaleEvent = { id:number; customer:string; items:string; total:number; time:string; status:'sale'|'missed'|'browsing' };
 type CustomerBasket = { customer:string; productId:string; productName:string; quantity:number; startedAt:number };
-type Employee = { id:'cashier'|'stocker'; name:string; dailyWage:number };
+type Employee = { id:'cashier'|'stocker'; name:string; dailyWage:number; skill:number; morale:number };
 type SupplierOrder = { id:number; supplier:string; productId:string; productName:string; quantity:number; totalCost:number; deliveryDay:number };
 type SaveData = { day:number; position:Vec2; camera:CameraMode; cash?:number; products?:Product[]; dailySales?:DailySales; reputation?:number; employees?:Employee[]; pendingOrders?:SupplierOrder[]; loanBalance?:number; marketingLevel?:number; branches?:number };
 
@@ -423,7 +423,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
  const [cash,setCash]=useState(initial.cash??250000);
  const [dailySales,setDailySales]=useState<DailySales>(initial.dailySales??{revenue:0,cogs:0,units:0,missed:0});
  const [reputation,setReputation]=useState(initial.reputation??50);
- const [employees,setEmployees]=useState<Employee[]>(initial.employees??[]);
+ const [employees,setEmployees]=useState<Employee[]>(()=> (initial.employees??[]).map(employee=>({...employee,skill:employee.skill??1,morale:employee.morale??75})));
  const [pendingOrders,setPendingOrders]=useState<SupplierOrder[]>(initial.pendingOrders??[]);
  const orderSequence=useRef(0);
  const [loanBalance,setLoanBalance]=useState(initial.loanBalance??0);
@@ -571,19 +571,24 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
    setDailySales(current=>({revenue:current.revenue+revenue,cogs:current.cogs+cogs,units:current.units+quantity,missed:current.missed}));
    const event:SaleEvent={id,customer:basket.customer,items:quantity+' × '+item.name,total:revenue,time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),status:'sale'};
    setSaleEvents(events=>[event,...events].slice(0,5));
-  },Math.max(2600,5000-(employees.some(employee=>employee.id==='cashier')?1200:0)));
+  },Math.max(2600,5000-(employees.some(employee=>employee.id==='cashier')?Math.min(1550,650+(employees.find(employee=>employee.id==='cashier')?.skill??1)*160+Math.max(0,(employees.find(employee=>employee.id==='cashier')?.morale??75)-60)*5):0)));
   return()=>window.clearInterval(shopInterval);
  },[insideShop,showManagement,showSummary,products,employees]);
  const hireStaff=(id:Employee['id'])=>{
   const option=STAFF_OPTIONS.find(employee=>employee.id===id);
-  if(!option||employees.some(employee=>employee.id===id))return;
-  setEmployees(current=>[...current,option]);
+  const fee=id==='cashier'?4500:3500;
+  if(!option||employees.some(employee=>employee.id===id)||cash<fee)return;
+  setCash(value=>value-fee);
+  setEmployees(current=>[...current,{...option,skill:1,morale:80}]);
  };
  const releaseStaff=(id:Employee['id'])=>setEmployees(current=>current.filter(employee=>employee.id!==id));
+ const trainEmployee=(id:Employee['id'])=>{const employee=employees.find(person=>person.id===id);if(!employee||employee.skill>=5||cash<2500)return;setCash(value=>value-2500);setEmployees(current=>current.map(person=>person.id===id?{...person,skill:Math.min(5,person.skill+1),morale:Math.min(100,person.morale+5)}:person));};
+ const improveMorale=(id:Employee['id'])=>{if(cash<600)return;setCash(value=>value-600);setEmployees(current=>current.map(person=>person.id===id?{...person,morale:Math.min(100,person.morale+15)}:person));};
  const orderStock=(id:string)=>{
   const item=products.find(p=>p.id===id);if(!item)return;
   const alreadyOrdered=pendingOrders.filter(order=>order.productId===id).reduce((sum,order)=>sum+order.quantity,0);
-  const qty=Math.min(employees.some(employee=>employee.id==='stocker')?10:5,item.capacity-item.stock-alreadyOrdered);
+  const stocker=employees.find(employee=>employee.id==='stocker');
+  const qty=Math.min(stocker?Math.max(5,Math.round(5+stocker.skill*2+(stocker.morale-70)/20)):5,item.capacity-item.stock-alreadyOrdered);
   const supplierOptions=[{name:'Central Wholesale',factor:1},{name:'FreshRoute Distributors',factor:item.category==='Bakery'||item.category==='Dairy'?.96:1.06},{name:'Metro Bulk Supply',factor:item.category==='Drinks'||item.category==='Snacks'?.94:1.04}];
   const supplier=supplierOptions.reduce((best,current)=>current.factor<best.factor?current:best,supplierOptions[0]);
   const cost=qty*Math.round(item.cost*supplier.factor);
@@ -601,6 +606,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
   const profit=totalRevenue-totalCogs-DAILY_RENT-payroll-utilities-marketing-interest-branchOperating;
   setCash(v=>Math.max(0,v-DAILY_RENT-payroll-utilities-marketing-interest-branchOperating)+branchRevenue);
   setLoanBalance(v=>v+interest);
+  setEmployees(current=>current.map(employee=>({...employee,morale:Math.max(10,Math.min(100,employee.morale+(profit>=0?2:-3)))})));
   setReport({day,revenue:totalRevenue,cogs:totalCogs,rent:DAILY_RENT,payroll,utilities,marketing,interest,branchRevenue,profit,units,missed,reputation,spoiled});
   setDailySales({revenue:0,cogs:0,units:0,missed:0});setSaleEvents([]);pendingBasket.current=null;setActiveBasket(null);
   const nextDay=day+1;
@@ -652,7 +658,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
     <header><div><span className="se-kicker">FIRST STORE · OPERATIONS</span><h2>Shop management</h2><p>Order stock and set retail prices.</p></div><button className="se-close" onClick={()=>setShowManagement(false)}>×</button></header>
     <div className="se-management-stats"><div><small>AVAILABLE CASH</small><b>{money(cash)}</b></div><div><small>INVENTORY VALUE</small><b>{money(inventoryValue)}</b></div><div><small>UNITS IN STORE</small><b>{totalUnits}</b></div><div><small>TODAY'S SALES</small><b>{money(dailySales.revenue)}</b><em>{dailySales.units} units sold</em></div><div><small>REPUTATION</small><b>{Math.round(reputation)}/100</b><em>{dailySales.missed} missed customers</em></div><div><small>BRANCHES</small><b>{branches}</b><em>Autonomous outlets</em></div><div><small>LOAN BALANCE</small><b>{money(loanBalance)}</b><em>0.5% daily interest</em></div></div>
     <section className="se-staff-panel se-finance-panel"><header><div><b>FINANCE & GROWTH</b><small>Control working capital and local promotion.</small></div><span>OPERATIONS</span></header><div className="se-finance-actions"><button disabled={loanBalance>=150000} onClick={()=>{setCash(v=>v+50000);setLoanBalance(v=>v+50000);}}>Borrow $50,000</button><button disabled={loanBalance<=0||cash<10000} onClick={()=>{setCash(v=>v-10000);setLoanBalance(v=>Math.max(0,v-10000));}}>Repay $10,000</button><button onClick={()=>setMarketingLevel(v=>(v+1)%4)}>Marketing: {marketingLevel===0?'Off':'Level '+marketingLevel}</button></div><small>Utilities $850/day · Marketing $500/day per level · Loan interest 0.5%/day.</small></section>
-     <section className="se-staff-panel"><header><div><b>STORE TEAM</b><small>Hire specialists to improve daily operations.</small></div><span>{employees.length}/2 HIRED</span></header><div className="se-staff-list">{STAFF_OPTIONS.map(option=>{const hired=employees.some(employee=>employee.id===option.id);return <article key={option.id}><div><b>{option.name}</b><small>{option.id==='cashier'?'Shortens customer checkout wait.':'Doubles each manual restock order.'}</small><em>{money(option.dailyWage)} daily wage</em></div><button onClick={()=>hired?releaseStaff(option.id):hireStaff(option.id)}>{hired?'Release':'Hire'}</button></article>;})}</div></section>
+     <section className="se-staff-panel"><header><div><b>STORE TEAM</b><small>Train specialists and keep morale high.</small></div><span>{employees.length}/2 HIRED</span></header><div className="se-staff-list">{STAFF_OPTIONS.map(option=>{const employee=employees.find(person=>person.id===option.id);return <article key={option.id}><div><b>{option.name}</b><small>{option.id==='cashier'?'Skill improves checkout speed.':'Skill increases stock replenishment quantity.'}</small>{employee?<><em>Skill {employee.skill}/5 · Morale {Math.round(employee.morale)}%</em><div className="se-employee-actions"><button disabled={employee.skill>=5||cash<2500} onClick={()=>trainEmployee(option.id)}>Train · $25.00</button><button disabled={employee.morale>=100||cash<600} onClick={()=>improveMorale(option.id)}>Boost morale · $6.00</button><button onClick={()=>releaseStaff(option.id)}>Release</button></div></>:<><em>{money(option.dailyWage)} daily wage · Hiring fee {money(option.id==='cashier'?4500:3500)}</em><button disabled={cash<(option.id==='cashier'?4500:3500)} onClick={()=>hireStaff(option.id)}>Hire</button></>}</div></article>;})}</div><small>Morale rises after profitable days and falls when the business loses money.</small></section>
     {pendingOrders.length>0&&<section className="se-pending-orders"><header><b>INCOMING DELIVERIES</b><span>{pendingOrders.length} ON THE WAY</span></header>{pendingOrders.map(order=><div key={order.id}><span><b>{order.productName}</b><small>{order.supplier} · Day {order.deliveryDay}</small></span><strong>+{order.quantity} units</strong></div>)}</section>}<div className="se-product-list">{products.map(p=><article className="se-product-row" key={p.id}>
      <div className="se-product-info"><span>{p.category}</span><b>{p.name}</b><small>Wholesale {money(p.cost)} · Stock {p.stock}/{p.capacity} · Shelf life {p.expiryDays} days</small>{p.batches.length>0&&<em className="se-expiry-note">Next expiry: day {Math.min(...p.batches.map(batch=>batch.expiryDay))}</em>}{p.stock<=Math.max(2,Math.ceil(p.capacity*.18))&&<em className="se-stock-warning">LOW STOCK · RESTOCK SOON</em>}</div>
      <div className="se-price-control"><small>RETAIL PRICE</small><div><button onClick={()=>adjustPrice(p.id,-25)}>−</button><b>{money(p.price)}</b><button onClick={()=>adjustPrice(p.id,25)}>+</button></div></div>
