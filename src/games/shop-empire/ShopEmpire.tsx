@@ -155,7 +155,7 @@ function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMovi
    <mesh position={[side*.28,4.45,0]} rotation={[0,0,-side*.35]}><boxGeometry args={[.75,.12,.2]}/><meshStandardMaterial color="#e8d7ae" emissive="#f5dcae" emissiveIntensity={.75}/></mesh>
    <pointLight position={[side*.3,4.25,0]} intensity={2.2} distance={8} color="#f7dfb4"/>
   </group>))}
-  {Array.from({length:11},(_,i)=>[-1,1].map(side=><group key={'tree-'+side+'-'+i} position={[side*15,0,-95+i*19}>
+  {Array.from({length:11},(_,i)=>[-1,1].map(side=><group key={'tree-'+side+'-'+i} position={[side*15,0,-95+i*19]}>
    <mesh position={[0,1.25,0]}><cylinderGeometry args={[.18,.26,2.5,9]}/><meshStandardMaterial color="#655344"/></mesh>
    <mesh position={[0,3,0]}><sphereGeometry args={[1.15,14,12]}/><meshStandardMaterial color={i%2?'#55785d':'#668665'}/></mesh>
    <mesh position={[.45,3.35,.1]}><sphereGeometry args={[.65,12,10]}/><meshStandardMaterial color="#78936d"/></mesh>
@@ -170,7 +170,7 @@ function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMovi
    <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.055,z]}><planeGeometry args={[92,7]}/><meshStandardMaterial color="#3b4448"/></mesh>
    {Array.from({length:13},(_,n)=><mesh key={n} rotation={[-Math.PI/2,0,0]} position={[-42+n*7,-.025,z]}><planeGeometry args={[3,.12]}/><meshStandardMaterial color="#e8dfc8"/></mesh>)}
   </group>)}
-  {Array.from({length:9},(_,i)=><group key={'car-'+i} position={[i%2?7.6:-7.6,.0,-88+Math.floor(i/2)*39]} rotation={[0,i%2?Math.PI:0,0}>
+  {Array.from({length:9},(_,i)=><group key={'car-'+i} position={[i%2?7.6:-7.6,.0,-88+Math.floor(i/2)*39]} rotation={[0,i%2?Math.PI:0,0]}>
    <mesh position={[0,.62,0]} castShadow><boxGeometry args={[1.8,.72,3.5]}/><meshStandardMaterial color={['#a94f42','#d0b16e','#52717a','#d7d5ca'][i%4]} metalness={.28} roughness={.48}/></mesh>
    <mesh position={[0,1.12,-.12]}><boxGeometry args={[1.48,.48,1.65]}/><meshStandardMaterial color="#8eafb4" metalness={.35} roughness={.25}/></mesh>
    {[-1,1].map(side=>[-1,1].map(ax=><mesh key={side+'-'+ax} position={[side*.94,.35,ax*1.08]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.27,.27,.14,14]}/><meshStandardMaterial color="#22282a"/></mesh>))}
