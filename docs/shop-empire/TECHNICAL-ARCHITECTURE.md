@@ -314,3 +314,27 @@ Acceptance gates before moving to 4B:
 6. First-person and third-person camera switching, the shop management panel, day close and existing saves remain functional.
 
 No Render deployment is authorised. User should pull, build and playtest locally before the next pass.
+
+
+## 20. Milestone 4B/4C exploration presentation pass (28 December 2026)
+
+Implemented in the current procedural prototype:
+- City building facades now include framed glass, window mullions, ground-floor doors and glazing, storefront sign bands, facade trim and roof parapets.
+- Added eight lightweight ambient pedestrian characters on the two pavement lanes. Their movement is deterministic and animated locally with simple limb swings; they are ambient scenery, not customer AI and do not yet interact with the player or stores.
+- Added map symbols and legend labels for the wholesale supplier, property office and café district, alongside the starter store and player marker.
+- Updated the browser smoke workflow to run `npm run build` before its deployed-site Playwright checks, so a manually dispatched run validates the current source build as well as the selected deployed URL.
+
+Current limitations:
+- The new map landmarks are navigation placeholders only. The property office and café are not yet enterable world locations, and the wholesale supplier is not yet connected to a delivery or purchase mission.
+- Pedestrians currently follow simple looping pavement routes; they do not avoid one another, cross streets, enter shops or respond to player actions.
+- Building facades are still procedural geometry. This pass does not yet integrate external GLB/GLTF production assets, high-resolution authored textures or a true asset streaming/LOD pipeline.
+- The map is still a stylised overview, not a fully discovered/fog-of-war navigation system.
+
+Next acceptance checks:
+1. Run `npm run build` locally and resolve any reported compiler errors before browser testing.
+2. Confirm the eight pedestrians render and loop without visible jitter or severe performance drops.
+3. Inspect building facade proportions, storefront details and map marker visibility in both camera modes.
+4. Confirm the player can still move, enter/exit the supermarket, and operate the existing business panels.
+5. Only after these checks, consider integrating original/licensed 3D assets and making the map locations physically explorable.
+
+No Render deployment is authorised.
