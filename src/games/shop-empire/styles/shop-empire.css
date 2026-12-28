@@ -107,3 +107,20 @@
 .se-sale-event.missed small{color:#d59b89}
 @media(max-width:900px){.se-management-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.se-management-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Milestone 5H — store team hiring and payroll */
+.se-staff-panel{margin:0 0 16px;padding:13px;background:#eae6dc;border:1px solid #ded8ca;border-radius:10px}
+.se-staff-panel>header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.se-staff-panel>header div{display:grid;gap:3px}
+.se-staff-panel>header b{font-size:9px;letter-spacing:1.2px;color:#8e7046}
+.se-staff-panel>header small,.se-staff-panel>header span{font-size:8px;color:#748078}
+.se-staff-panel>header span{font-weight:900;letter-spacing:.8px}
+.se-staff-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.se-staff-list article{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;background:#fffdf8;border:1px solid #e5e0d4;border-radius:8px}
+.se-staff-list article>div{display:grid;gap:3px}
+.se-staff-list article b{font:800 11px 'Nunito';color:#263338}
+.se-staff-list article small{font-size:8px;color:#77817a}
+.se-staff-list article em{font-size:8px;font-style:normal;color:#9a7545;font-weight:900}
+.se-staff-list button{border:0;border-radius:7px;background:#d8b579;color:#1c2a2e;padding:8px 10px;font-size:9px;font-weight:900}
+@media(max-width:700px){.se-staff-list{grid-template-columns:1fr}.se-staff-list article{padding:8px}}
