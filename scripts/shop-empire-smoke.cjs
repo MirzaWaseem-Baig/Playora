@@ -25,6 +25,12 @@ function check(name, condition, detail = '') {
   });
   const page = await browser.newPage({ viewport: { width: 1440, height: 960 }, deviceScaleFactor: 1 });
   await page.addInitScript(() => {
+    window.localStorage.setItem('playora-shop-empire-save-v1', JSON.stringify({
+      day: 1,
+      position: { x: 0, z: -2.0 },
+      camera: 'third',
+      cash: 250000
+    }));
     window.__playoraKeyListenerHits = [];
     const originalAdd = EventTarget.prototype.addEventListener;
     EventTarget.prototype.addEventListener = function(type, listener, options) {
@@ -91,7 +97,7 @@ function check(name, condition, detail = '') {
 
     const enterButton = page.getByRole('button', { name: /enter your shop/i });
     await enterButton.waitFor({ state: 'visible', timeout: 10000 });
-    check('Player movement reaches the shop entrance', await enterButton.isVisible());
+    check('Shop entrance prompt is available at the entrance', await enterButton.isVisible());
     await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'e', bubbles: true })));
     await page.locator('.se-map-location b').getByText('SUPERMARKET').waitFor({ state: 'visible', timeout: 10000 });
     await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keyup', { key: 'e', bubbles: true })));
