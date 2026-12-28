@@ -166,3 +166,21 @@
 /* Live WebGL performance readout */
 .se-performance-readout{display:inline-flex;align-items:center;margin-left:8px;padding:3px 7px;border:1px solid rgba(225,205,160,.24);border-radius:5px;background:rgba(14,25,27,.42);color:#e8d2a8;font:800 8px/1.2 ui-monospace,SFMono-Regular,monospace;letter-spacing:.25px;white-space:nowrap}
 @media(max-width:700px){.se-performance-readout{margin-left:4px;padding:2px 4px;font-size:7px}}
+
+/* Expanded Metrovale map: a wider 3D city grid and readable district minimap */
+.se-map{width:330px}
+.se-map-art{height:250px;background-image:linear-gradient(90deg,transparent 24%,#9da89a 24%,#9da89a 26%,transparent 26%,transparent 49%,#9da89a 49%,#9da89a 51%,transparent 51%,transparent 74%,#9da89a 74%,#9da89a 76%,transparent 76%),linear-gradient(0deg,transparent 24%,#9da89a 24%,#9da89a 26%,transparent 26%,transparent 49%,#9da89a 49%,#9da89a 51%,transparent 51%,transparent 74%,#9da89a 74%,#9da89a 76%,transparent 76%)}
+.se-map-road{z-index:1}
+.se-road-a{height:13px;top:49%;left:0;width:100%}
+.se-road-b{width:13px;left:49%;top:0;height:100%}
+.se-road-c,.se-road-d{height:7px;width:100%;left:0}
+.se-road-c{top:24%}.se-road-d{top:74%}
+.se-road-e,.se-road-f{width:7px;height:100%;top:0}
+.se-road-e{left:24%}.se-road-f{left:74%}
+.se-map-block{z-index:2;width:18%;height:14%;border-width:1px;background:#879985}
+.se-map-block.b1{left:4%;top:4%}.se-map-block.b2{left:41%;right:auto;top:4%}.se-map-block.b3{left:78%;right:auto;bottom:auto;top:4%}
+.se-map-block.b4{left:4%;right:auto;bottom:auto;top:30%}.se-map-block.b5{left:41%;top:30%}.se-map-block.b6{left:78%;top:30%}
+.se-map-block.b7{left:4%;bottom:auto;top:56%}.se-map-block.b8{left:41%;bottom:auto;top:56%}.se-map-block.b9{left:78%;bottom:auto;top:56%}
+.se-map-block.b10{left:4%;bottom:4%}.se-map-block.b11{left:41%;bottom:4%}.se-map-block.b12{left:78%;bottom:4%}
+@media(max-width:900px){.se-map{width:230px}.se-map-art{height:165px}}
+@media(max-width:700px){.se-map{width:205px}.se-map-art{height:140px}}
