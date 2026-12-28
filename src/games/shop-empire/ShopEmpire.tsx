@@ -56,16 +56,15 @@ function Pedestrian({index}:{index:number}) {
  const leftLeg=useRef<THREE.Mesh>(null),rightLeg=useRef<THREE.Mesh>(null);
  const leftArm=useRef<THREE.Mesh>(null),rightArm=useRef<THREE.Mesh>(null);
  const lane=index%4<2?-1:1;
- const start=-104+(index*23)%205;
  const palette=["#bd795d","#4e7180","#c3a36c","#71866e","#8b718e","#d0d0c7"];
  useFrame(state=>{
   const speed=1.65+(index%4)*.3;
-  const phase=(state.clock.elapsedTime*speed+index*17)%(224+5*speed);
+  const phase=(state.clock.elapsedTime*speed+index*17)%215;
   let travel=-105,walking=true,forward=true;
-  if(phase<2.5*speed){travel=-105;walking=false;}
-  else if(phase<112.5*speed){travel=-105+(phase-2.5*speed)/speed;forward=true;}
-  else if(phase<115*speed){travel=105;walking=false;forward=false;}
-  else {travel=105-(phase-115*speed)/speed;forward=false;}
+  if(phase<2.5){travel=-105;walking=false;}
+  else if(phase<107.5){travel=-105+(phase-2.5);forward=true;}
+  else if(phase<110){travel=105;walking=false;forward=false;}
+  else {travel=105-(phase-110);forward=false;}
   if(group.current){
    group.current.position.set(lane*8.9,0,travel);
    group.current.rotation.y=(lane<0?Math.PI:0)+(forward?0:Math.PI);
