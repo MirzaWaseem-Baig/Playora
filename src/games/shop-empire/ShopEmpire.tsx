@@ -784,6 +784,25 @@ function OuterDistrictBlocks() {
  </>;
 }
 
+function OuterStreetTrees() {
+ const trunks=useRef<THREE.InstancedMesh>(null),canopies=useRef<THREE.InstancedMesh>(null);
+ useEffect(()=>{
+  const dummy=new THREE.Object3D();let n=0;
+  for(let i=0;i<14;i++)for(const side of [-1,1]){
+   const x=side*66,z=-156+i*24;
+   dummy.position.set(x,1.25,z);dummy.scale.set(1,1,1);dummy.updateMatrix();trunks.current?.setMatrixAt(n,dummy.matrix);
+   dummy.position.set(x,3.25,z);dummy.scale.set(1,1,1);dummy.updateMatrix();canopies.current?.setMatrixAt(n,dummy.matrix);
+   canopies.current?.setColorAt(n,new THREE.Color(['#63836b','#77916d','#557b68','#84966e'][i%4]));n++;
+  }
+  [trunks,canopies].forEach(ref=>{if(ref.current)ref.current.instanceMatrix.needsUpdate=true;});
+  if(canopies.current?.instanceColor)canopies.current.instanceColor.needsUpdate=true;
+ },[]);
+ return <>
+  <instancedMesh ref={trunks} args={[new THREE.CylinderGeometry(.18,.28,2.5,7),undefined,28]}><meshStandardMaterial color="#665647" roughness={1}/></instancedMesh>
+  <instancedMesh ref={canopies} args={[new THREE.IcosahedronGeometry(1.7,1),undefined,28]}><meshStandardMaterial roughness={.92}/></instancedMesh>
+ </>;
+}
+
 function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMoving,activeBasket,products,fpsNode}:{position:Vec2;cameraMode:CameraMode;insideShop:boolean;lookYaw:number;cameraDistance:number;isMoving:boolean;activeBasket:CustomerBasket|null;products:Product[];fpsNode:{current:HTMLSpanElement|null}}) {
  return <>
   <AdaptiveResolution/><PerformanceMeter target={fpsNode}/>
@@ -810,7 +829,7 @@ function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMovi
    {i%3===0?<Suspense fallback={<MemoBuilding position={[-27,0,-160+i*14]} size={[15,12+(i%4)*3,9]} color="#8e9da0"/>}><MemoAssetModel src="/assets/games/shop-empire/models/apartment-building.glb" position={[-27,.86,-160+i*14]} scale={[7.5,5,4.7]} rotation={i%2?Math.PI:0}/></Suspense>:<MemoBuilding position={[-27,0,-160+i*14]} size={[15,12+(i%4)*3,9]} color={['#8e9da0','#9b9b91','#b0a99c','#87999a'][i%4]}/> }
    {i%3===1?<Suspense fallback={<MemoBuilding position={[27,0,-160+i*14]} size={[15,13+((i+2)%4)*3,9]} color="#9caaa2"/>}><MemoAssetModel src="/assets/games/shop-empire/models/store-corner.glb" position={[27,.92,-160+i*14]} scale={[6.8,4.8,4.7]} rotation={i%2?Math.PI:0}/></Suspense>:<MemoBuilding position={[27,0,-160+i*14]} size={[15,13+((i+2)%4)*3,9]} color={['#9caaa2','#8e9da0','#a99d8d','#87999a'][i%4]}/> }
   </group>)}
-  <OuterDistrictBlocks/>
+  <OuterDistrictBlocks/><OuterStreetTrees/>
   {[-160,-120,-80,-40,0,40,80,120,160].map((z)=><mesh key={'cross-street-'+z} rotation={[-Math.PI/2,0,0]} position={[0,-.055,z]}><planeGeometry args={[200,8]}/><meshStandardMaterial color="#3b4448"/></mesh>)}
   {[-1,1].map(side=><group key={'outer-avenue-'+side}>
    <mesh rotation={[-Math.PI/2,0,0]} position={[side*52,-.05,0]}><planeGeometry args={[10,360]}/><meshStandardMaterial color="#3b4448"/></mesh>
@@ -858,9 +877,9 @@ function isWorldBlocked(x:number,z:number,insideShop:boolean) {
   const carZ=-88+Math.floor(i/2)*39,carX=i%2?7.6:-7.6;
   if(Math.abs(x-carX)<1.35 && Math.abs(z-carZ)<2.15) return true;
  }
- for(let i=0;i<18;i++) {
-  const treeZ=-160+i*19;
-  if((Math.abs(x-15)<1.35 || Math.abs(x+15)<1.35) && Math.abs(z-treeZ)<1.35) return true;
+ for(let i=0;i<14;i++) {
+  const treeZ=-156+i*24;
+  if((Math.abs(x-66)<1.65 || Math.abs(x+66)<1.65) && Math.abs(z-treeZ)<1.65) return true;
  }
  return false;
 }
