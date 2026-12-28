@@ -555,6 +555,25 @@ function SkyDome() {
    #include <colorspace_fragment>}`}/>
  </mesh>;
 }
+function RoadDetails() {
+ const sidewalk=useRef<THREE.InstancedMesh>(null),crosswalk=useRef<THREE.InstancedMesh>(null),centerLine=useRef<THREE.InstancedMesh>(null),streetPosts=useRef<THREE.InstancedMesh>(null),streetArms=useRef<THREE.InstancedMesh>(null);
+ useEffect(()=>{
+  const dummy=new THREE.Object3D();
+  for(let i=0;i<96;i++){const side=i%2===0?-1:1,index=Math.floor(i/2);dummy.position.set(side*9,-.012,-116+index*5);dummy.rotation.set(-Math.PI/2,0,0);dummy.scale.set(1,1,1);dummy.updateMatrix();sidewalk.current?.setMatrixAt(i,dummy.matrix);}
+  for(let i=0;i<60;i++){const stripe=i%12,z=[-76,-42,-2,38,78][Math.floor(i/12)];dummy.position.set(-5.5+stripe,-.018,z-4.1);dummy.rotation.set(-Math.PI/2,0,0);dummy.updateMatrix();crosswalk.current?.setMatrixAt(i,dummy.matrix);}
+  for(let i=0;i<48;i++){dummy.position.set(0,-.025,-116+i*5);dummy.rotation.set(-Math.PI/2,0,0);dummy.updateMatrix();centerLine.current?.setMatrixAt(i,dummy.matrix);}
+  for(let i=0;i<26;i++){const side=i%2===0?-1:1,index=Math.floor(i/2);dummy.position.set(side*10.8,2.3,-105+index*17);dummy.rotation.set(0,0,0);dummy.updateMatrix();streetPosts.current?.setMatrixAt(i,dummy.matrix);dummy.position.set(side*10.8+side*.28,4.45,-105+index*17);dummy.rotation.set(0,0,-side*.35);dummy.updateMatrix();streetArms.current?.setMatrixAt(i,dummy.matrix);}
+  [sidewalk,crosswalk,centerLine,streetPosts,streetArms].forEach(ref=>{if(ref.current)ref.current.instanceMatrix.needsUpdate=true;});
+ },[]);
+ return <>
+  <instancedMesh ref={sidewalk} args={[undefined,undefined,96]}><planeGeometry args={[3.85,.035]}/><meshStandardMaterial color="#a6a398" roughness={1}/></instancedMesh>
+  <instancedMesh ref={crosswalk} args={[undefined,undefined,60]}><planeGeometry args={[.55,2.4]}/><meshStandardMaterial color="#e7e2d4" roughness={.9}/></instancedMesh>
+  <instancedMesh ref={centerLine} args={[undefined,undefined,48]}><planeGeometry args={[.14,2.5]}/><meshStandardMaterial color="#e7dfc8"/></instancedMesh>
+  <instancedMesh ref={streetPosts} args={[undefined,undefined,26]}><cylinderGeometry args={[.07,.11,4.6,8]}/><meshStandardMaterial color="#39464a" metalness={.55}/></instancedMesh>
+  <instancedMesh ref={streetArms} args={[undefined,undefined,26]}><boxGeometry args={[.75,.12,.2]}/><meshStandardMaterial color="#e8d7ae" emissive="#f5dcae" emissiveIntensity={.75}/></instancedMesh>
+ </>;
+}
+
 function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMoving,activeBasket,products}:{position:Vec2;cameraMode:CameraMode;insideShop:boolean;lookYaw:number;cameraDistance:number;isMoving:boolean;activeBasket:CustomerBasket|null;products:Product[]}) {
  return <>
   <SkyDome/>
@@ -565,27 +584,7 @@ function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMovi
   <directionalLight position={[35,22,-40]} intensity={.62} color="#a9c8df"/>
   <mesh position={[-40,55,44]}><sphereGeometry args={[7,24,16]}/><meshBasicMaterial color="#fff0cb" toneMapped={false}/></mesh>
   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.08,0]} receiveShadow><planeGeometry args={[180,240]}/><meshStandardMaterial color="#858f85" roughness={1} metalness={0}/></mesh>
-  {Array.from({length:48},(_,i)=><group key={'sidewalk-joints-'+i}>{[-1,1].map(side=><mesh key={side} rotation={[-Math.PI/2,0,0]} position={[side*9,-.012,-116+i*5]}><planeGeometry args={[3.85,.035]}/><meshStandardMaterial color="#a6a398" roughness={1}/></mesh>)}</group>)}
-  {[-76,-42,-2,38,78].map((z,i)=><group key={'crosswalk-'+z}>
-   {Array.from({length:12},(_,n)=><mesh key={n} rotation={[-Math.PI/2,0,0]} position={[-5.5+n, -.018,z-4.1]}><planeGeometry args={[.55,2.4]}/><meshStandardMaterial color="#e7e2d4" roughness={.9}/></mesh>)}
-   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.02,z+4.2]}><planeGeometry args={[14,.16]}/><meshStandardMaterial color="#d0c8b4"/></mesh>
-  </group>)}
-  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.045,0]}><planeGeometry args={[14,240]}/><meshStandardMaterial color="#343d42"/></mesh>
-  {Array.from({length:48},(_,i)=><mesh key={i} rotation={[-Math.PI/2,0,0]} position={[0,-.025,-116+i*5]}><planeGeometry args={[.14,2.5]}/><meshStandardMaterial color="#e7dfc8"/></mesh>)}
-  {[-1,1].map(side=><group key={side}>
-   <mesh rotation={[-Math.PI/2,0,0]} position={[side*9,.005,0]}><planeGeometry args={[4,240]}/><meshStandardMaterial color="#c2bfb3"/></mesh>
-   <mesh rotation={[-Math.PI/2,0,0]} position={[side*11.2,-.025,0]}><planeGeometry args={[.22,240]}/><meshStandardMaterial color="#e9e2cf"/></mesh>
-  </group>)}
-  {[-90,-50,-10,30,70].map(z=><group key={z}>
-   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.035,z]}><planeGeometry args={[100,.22]}/><meshStandardMaterial color="#e8dfc8"/></mesh>
-   {[-1,1].map(side=><mesh key={side} rotation={[-Math.PI/2,0,0]} position={[side*7.1,-.025,z]}><planeGeometry args={[.22,2.2]}/><meshStandardMaterial color="#e8dfc8"/></mesh>)}
-  </group>)}
-  {Array.from({length:13},(_,i)=>[-1,1].map(side=><group key={side+'-'+i} position={[side*10.8,0,-105+i*17]}>
-   <mesh position={[0,2.3,0]}><cylinderGeometry args={[.07,.11,4.6,8]}/><meshStandardMaterial color="#39464a" metalness={.55}/></mesh>
-   <mesh position={[side*.28,4.45,0]} rotation={[0,0,-side*.35]}><boxGeometry args={[.75,.12,.2]}/><meshStandardMaterial color="#e8d7ae" emissive="#f5dcae" emissiveIntensity={.75}/></mesh>
-   
-  </group>))}
-  {Array.from({length:11},(_,i)=>[-1,1].map(side=><Suspense key={'tree-'+side+'-'+i} fallback={null}><AssetModel src="/assets/games/shop-empire/models/tree-cluster.glb" position={[side*15,.9,-95+i*19]} scale={[1.55,3,1.55]}/></Suspense>))}
+  <RoadDetails/>
   <mesh position={[0,.02,-3.1]}><boxGeometry args={[12.5,.18,3.8]}/><meshStandardMaterial color="#c7c5bd"/></mesh><mesh position={[0,.02,3.4]}><boxGeometry args={[12.5,.18,3.8]}/><meshStandardMaterial color="#c7c5bd"/></mesh>
   <ShopBuilding/>
   <DistrictLandmarks/>
