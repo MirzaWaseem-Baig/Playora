@@ -182,8 +182,8 @@ function AssetModel({src,position,scale,rotation=0,animated=false}:{src:string;p
   clone.traverse(object=>{
    if((object as THREE.Mesh).isMesh){
     const mesh=object as THREE.Mesh;
-    mesh.castShadow=true;
-    mesh.receiveShadow=true;
+    mesh.castShadow=false;
+    mesh.receiveShadow=false;
    }
   });
   return clone;
@@ -241,7 +241,7 @@ function ShopBuilding() {
   {[-1.55,1.55].map(x=><mesh key={'door-mullion-'+x} position={[x,1.6,-3.92]}><boxGeometry args={[.075,2.7,.07]}/><meshStandardMaterial color="#d9e1dc" metalness={.25} roughness={.35}/></mesh>)}
   <mesh position={[.58,1.55,-3.83]}><boxGeometry args={[.055,.38,.055]}/><meshStandardMaterial color="#d8bd82" metalness={.65} roughness={.3}/></mesh>
   <mesh position={[0,6.2,-15]}><boxGeometry args={[11.7,.3,22.2]}/><meshStandardMaterial color="#536967"/></mesh>
-  {[-4,0,4].map(x=><group key={x}><mesh position={[x,7.65,-15]}><boxGeometry args={[.18,.08,18]}/><meshStandardMaterial color="#fff0c9" emissive="#fff0c9" emissiveIntensity={1.5}/></mesh><pointLight position={[x,6.8,-14]} intensity={18} distance={17} color="#fff0d9"/></group>)}
+  {[-4,0,4].map(x=><group key={x}><mesh position={[x,7.65,-15]}><boxGeometry args={[.18,.08,18]}/><meshStandardMaterial color="#fff0c9" emissive="#fff0c9" emissiveIntensity={1.5}/></mesh></group>)}
  </group>;
 }
 function StoreCustomer({index,activeBasket,isActive}:{index:number;activeBasket:CustomerBasket|null;isActive:boolean}) {
@@ -643,7 +643,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
  const [lookYaw,setLookYaw]=useState(0);
  const lookYawRef=useRef(lookYaw);
  lookYawRef.current=lookYaw;
- const [cameraDistance,setCameraDistance]=useState(8.5);
+ const [cameraDistance,setCameraDistance]=useState(13.5);
  const [mouseCaptured,setMouseCaptured]=useState(false);
  const [isMoving,setIsMoving]=useState(false);
  const pressedKeys=useRef<Set<string>>(new Set());
