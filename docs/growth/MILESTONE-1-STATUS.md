@@ -60,3 +60,20 @@ Shop Empire remains hidden from the public catalogue; its source and assets are 
 - Mobile real-device performance baselines and measured retention data are still outstanding.
 - The game landing pages improve crawlable content and sharing, but search indexing and traffic gains are not guaranteed.
 - No production deployment has been triggered; the site owner must deploy the latest `master` commit manually.
+
+
+## Milestone 4 — discovery and lightweight social loop
+
+- Added a "Recently played" shelf so returning players can jump back into a game without searching the catalogue.
+- Added a "Your favourites" shelf so saved games are surfaced on the homepage.
+- Added a daily challenge share action with the objective, selected game landing page and local challenge date; uses native share where available and clipboard fallback otherwise.
+- Kept all player data local; introduced no accounts, backend or paid services, and did not enable central analytics collection.
+- Expanded portal smoke coverage to check that the daily challenge share action is present.
+- Production build and browser smoke verification are pending the GitHub Actions run for this commit.
+
+## Remaining growth work
+
+- Validate mobile layout and interaction performance on physical devices.
+- Configure privacy-appropriate analytics only after owner approval and required notice/consent decisions.
+- Observe actual traffic and retention before investing in server-backed competition or monetization.
+- Search Console verification and sitemap submission remain owner actions.
