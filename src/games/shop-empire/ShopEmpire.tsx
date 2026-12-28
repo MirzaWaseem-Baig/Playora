@@ -11,7 +11,8 @@ type DailySales = { revenue:number; cogs:number; units:number; missed:number };
 type SaleEvent = { id:number; customer:string; items:string; total:number; time:string; status:'sale'|'missed'|'browsing' };
 type CustomerBasket = { customer:string; productId:string; productName:string; quantity:number; startedAt:number };
 type Employee = { id:'cashier'|'stocker'; name:string; dailyWage:number };
-type SaveData = { day:number; position:Vec2; camera:CameraMode; cash?:number; products?:Product[]; dailySales?:DailySales; reputation?:number; employees?:Employee[] };
+type SupplierOrder = { id:number; supplier:string; productId:string; productName:string; quantity:number; totalCost:number; deliveryDay:number };
+type SaveData = { day:number; position:Vec2; camera:CameraMode; cash?:number; products?:Product[]; dailySales?:DailySales; reputation?:number; employees?:Employee[]; pendingOrders?:SupplierOrder[] };
 
 const SAVE_KEY = 'playora-shop-empire-save-v1';
 const START: Vec2 = { x: 0, z: 8 };
@@ -20,7 +21,7 @@ function readSave(): SaveData {
   try {
     const value = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null') as Partial<SaveData> | null;
     if (value && typeof value.day === 'number' && value.position && typeof value.position.x === 'number' && typeof value.position.z === 'number') {
-      return { day:Math.max(1,value.day), position:value.position, camera:value.camera==='first'?'first':'third', cash:typeof value.cash==='number'?Math.max(0,value.cash):250000, products:Array.isArray(value.products)?value.products:undefined, dailySales:value.dailySales&&typeof value.dailySales.revenue==='number'?{revenue:value.dailySales.revenue,cogs:value.dailySales.cogs??0,units:value.dailySales.units??0,missed:value.dailySales.missed??0}:undefined, reputation:typeof value.reputation==='number'?Math.max(0,Math.min(100,value.reputation)):50, employees:Array.isArray(value.employees)?value.employees:[] };
+      return { day:Math.max(1,value.day), position:value.position, camera:value.camera==='first'?'first':'third', cash:typeof value.cash==='number'?Math.max(0,value.cash):250000, products:Array.isArray(value.products)?value.products:undefined, dailySales:value.dailySales&&typeof value.dailySales.revenue==='number'?{revenue:value.dailySales.revenue,cogs:value.dailySales.cogs??0,units:value.dailySales.units??0,missed:value.dailySales.missed??0}:undefined, reputation:typeof value.reputation==='number'?Math.max(0,Math.min(100,value.reputation)):50, employees:Array.isArray(value.employees)?value.employees:[], pendingOrders:Array.isArray(value.pendingOrders)?value.pendingOrders:[] };
     }
   } catch { /* A fresh game is safer than a broken save. */ }
   return { day: 1, position: START, camera: 'third' };
@@ -519,12 +520,12 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
  useEffect(()=>{
   const timer=window.setTimeout(()=>{
    try{
-    localStorage.setItem(SAVE_KEY,JSON.stringify({day,position,camera:cameraMode,cash,products,dailySales,reputation,employees} satisfies SaveData));
+    localStorage.setItem(SAVE_KEY,JSON.stringify({day,position,camera:cameraMode,cash,products,dailySales,reputation,employees,pendingOrders} satisfies SaveData));
     setSaved(true);window.setTimeout(()=>setSaved(false),1200);
    }catch{setSaved(false);}
   },250);
   return()=>window.clearTimeout(timer);
- },[day,position,cameraMode,cash,products,dailySales,reputation,employees]);
+ },[day,position,cameraMode,cash,products,dailySales,reputation,employees,pendingOrders]);
 
  useEffect(()=>{
   if(!insideShop||showManagement||showSummary)return;
@@ -573,9 +574,14 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
  const releaseStaff=(id:Employee['id'])=>setEmployees(current=>current.filter(employee=>employee.id!==id));
  const orderStock=(id:string)=>{
   const item=products.find(p=>p.id===id);if(!item)return;
-  const qty=Math.min(employees.some(employee=>employee.id==='stocker')?10:5,item.capacity-item.stock);const cost=qty*item.cost;
+  const alreadyOrdered=pendingOrders.filter(order=>order.productId===id).reduce((sum,order)=>sum+order.quantity,0);
+  const qty=Math.min(employees.some(employee=>employee.id==='stocker')?10:5,item.capacity-item.stock-alreadyOrdered);
+  const supplierOptions=[{name:'Central Wholesale',factor:1},{name:'FreshRoute Distributors',factor:item.category==='Bakery'||item.category==='Dairy'?.96:1.06},{name:'Metro Bulk Supply',factor:item.category==='Drinks'||item.category==='Snacks'?.94:1.04}];
+  const supplier=supplierOptions.reduce((best,current)=>current.factor<best.factor?current:best,supplierOptions[0]);
+  const cost=qty*Math.round(item.cost*supplier.factor);
   if(qty<=0||cost>cash)return;
-  setCash(v=>v-cost);setProducts(v=>v.map(p=>p.id===id?{...p,stock:p.stock+qty}:p));
+  orderSequence.current+=1;setCash(v=>v-cost);
+  setPendingOrders(current=>[...current,{id:orderSequence.current,supplier:supplier.name,productId:id,productName:item.name,quantity:qty,totalCost:cost,deliveryDay:day+1}]);
  };
  const adjustPrice=(id:string,delta:number)=>setProducts(v=>v.map(p=>p.id===id?{...p,price:Math.max(p.cost+10,p.price+delta)}:p));
  const endDay=()=>{
@@ -585,7 +591,13 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
   setCash(v=>Math.max(0,v-DAILY_RENT-payroll));
   setReport({day,revenue,cogs,rent:DAILY_RENT,payroll,profit,units,missed,reputation});
   setDailySales({revenue:0,cogs:0,units:0,missed:0});setSaleEvents([]);pendingBasket.current=null;setActiveBasket(null);
-  setDay(v=>v+1);setShowSummary(true);
+  const nextDay=day+1;
+  const arriving=pendingOrders.filter(order=>order.deliveryDay<=nextDay);
+  if(arriving.length){
+   setProducts(current=>current.map(product=>({...product,stock:Math.min(product.capacity,product.stock+arriving.filter(order=>order.productId===product.id).reduce((sum,order)=>sum+order.quantity,0))})));
+   setPendingOrders(current=>current.filter(order=>order.deliveryDay>nextDay));
+  }
+  setDay(nextDay);setShowSummary(true);
  };
 
  return <div className="shop-empire">
@@ -626,12 +638,12 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
     <header><div><span className="se-kicker">FIRST STORE · OPERATIONS</span><h2>Shop management</h2><p>Order stock and set retail prices.</p></div><button className="se-close" onClick={()=>setShowManagement(false)}>×</button></header>
     <div className="se-management-stats"><div><small>AVAILABLE CASH</small><b>{money(cash)}</b></div><div><small>INVENTORY VALUE</small><b>{money(inventoryValue)}</b></div><div><small>UNITS IN STORE</small><b>{totalUnits}</b></div><div><small>TODAY'S SALES</small><b>{money(dailySales.revenue)}</b><em>{dailySales.units} units sold</em></div><div><small>REPUTATION</small><b>{Math.round(reputation)}/100</b><em>{dailySales.missed} missed customers</em></div></div>
     <section className="se-staff-panel"><header><div><b>STORE TEAM</b><small>Hire specialists to improve daily operations.</small></div><span>{employees.length}/2 HIRED</span></header><div className="se-staff-list">{STAFF_OPTIONS.map(option=>{const hired=employees.some(employee=>employee.id===option.id);return <article key={option.id}><div><b>{option.name}</b><small>{option.id==='cashier'?'Shortens customer checkout wait.':'Doubles each manual restock order.'}</small><em>{money(option.dailyWage)} daily wage</em></div><button onClick={()=>hired?releaseStaff(option.id):hireStaff(option.id)}>{hired?'Release':'Hire'}</button></article>;})}</div></section>
-    <div className="se-product-list">{products.map(p=><article className="se-product-row" key={p.id}>
+    {pendingOrders.length>0&&<section className="se-pending-orders"><header><b>INCOMING DELIVERIES</b><span>{pendingOrders.length} ON THE WAY</span></header>{pendingOrders.map(order=><div key={order.id}><span><b>{order.productName}</b><small>{order.supplier} · Day {order.deliveryDay}</small></span><strong>+{order.quantity} units</strong></div>)}</section>}<div className="se-product-list">{products.map(p=><article className="se-product-row" key={p.id}>
      <div className="se-product-info"><span>{p.category}</span><b>{p.name}</b><small>Wholesale {money(p.cost)} · Stock {p.stock}/{p.capacity}</small>{p.stock<=Math.max(2,Math.ceil(p.capacity*.18))&&<em className="se-stock-warning">LOW STOCK · RESTOCK SOON</em>}</div>
      <div className="se-price-control"><small>RETAIL PRICE</small><div><button onClick={()=>adjustPrice(p.id,-25)}>−</button><b>{money(p.price)}</b><button onClick={()=>adjustPrice(p.id,25)}>+</button></div></div>
-     <div className="se-restock-control"><button disabled={p.stock>=p.capacity||cash<p.cost} onClick={()=>orderStock(p.id)}>Restock +5</button><small>Up to {money(Math.min(5,p.capacity-p.stock)*p.cost)}</small></div>
+     <div className="se-restock-control"><button disabled={p.stock>=p.capacity||cash<p.cost} onClick={()=>orderStock(p.id)}>Order stock</button><small>Up to {money(Math.min(5,p.capacity-p.stock)*p.cost)}</small></div>
     </article>)}</div>
-    <footer>Wholesale orders are paid immediately. Daily rent: {money(DAILY_RENT)} · Payroll: {money(employees.reduce((sum,employee)=>sum+employee.dailyWage,0))}/day.<button onClick={()=>setShowManagement(false)}>Done</button></footer>
+    <footer>Supplier orders are paid upfront and delivered at the start of the next business day. Daily rent: {money(DAILY_RENT)} · Payroll: {money(employees.reduce((sum,employee)=>sum+employee.dailyWage,0))}/day.<button onClick={()=>setShowManagement(false)}>Done</button></footer>
    </section></div>}
    {showSummary&&report&&<div className="se-modal-backdrop"><section className="se-summary">
     <span className="se-kicker">METROVALE · DAILY CLOSE</span><h2>Day {report.day} complete</h2><p>{report.units} items sold through customer checkouts during business day {report.day}.</p>
