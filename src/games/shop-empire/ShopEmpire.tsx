@@ -476,12 +476,14 @@ function SupermarketInterior({activeBasket,products}:{activeBasket:CustomerBaske
  </group>;
 }
 function Player({position,cameraMode,lookYaw,cameraDistance,isMoving}:{position:Vec2;cameraMode:CameraMode;lookYaw:number;cameraDistance:number;isMoving:boolean}) {
- const group=useRef<THREE.Group>(null),{camera}=useThree(),current=useRef<Vec2>(position),target=useRef(new THREE.Vector3()),desired=useRef(new THREE.Vector3());
+ const group=useRef<THREE.Group>(null),{camera}=useThree(),current=useRef<Vec2>(position),target=useRef(new THREE.Vector3()),desired=useRef(new THREE.Vector3()),torso=useRef<THREE.Group>(null),head=useRef<THREE.Group>(null);
  const leftArm=useRef<THREE.Group>(null),rightArm=useRef<THREE.Group>(null),leftLeg=useRef<THREE.Group>(null),rightLeg=useRef<THREE.Group>(null);
  useEffect(()=>{current.current=position;},[position.x,position.z]);
  useFrame((state,delta)=>{
   if(group.current){group.current.position.set(current.current.x,0,current.current.z);group.current.rotation.y=lookYaw;}
   const stride=isMoving?Math.sin(state.clock.elapsedTime*10)*0.58:0;
+  if(torso.current)torso.current.rotation.z=isMoving?Math.sin(state.clock.elapsedTime*5)*.025:Math.sin(state.clock.elapsedTime*1.2)*.006;
+  if(head.current)head.current.rotation.x=isMoving?Math.sin(state.clock.elapsedTime*10)*.015:Math.sin(state.clock.elapsedTime*1.5)*.01;
   const armSwing=isMoving?Math.sin(state.clock.elapsedTime*10+Math.PI)*0.42:0;
   if(leftLeg.current)leftLeg.current.rotation.x=stride;
   if(rightLeg.current)rightLeg.current.rotation.x=-stride;
@@ -489,8 +491,8 @@ function Player({position,cameraMode,lookYaw,cameraDistance,isMoving}:{position:
   if(rightArm.current)rightArm.current.rotation.x=-armSwing;
   if(group.current)group.current.position.y=isMoving?Math.abs(Math.sin(state.clock.elapsedTime*10))*.035:0;
   if(cameraMode==='third'){
-   const desired=new THREE.Vector3(current.current.x-Math.sin(lookYaw)*cameraDistance,3.25+cameraDistance*.12,current.current.z+Math.cos(lookYaw)*cameraDistance);
-   camera.position.lerp(desired,1-Math.pow(.001,delta));target.current.set(current.current.x+Math.sin(lookYaw)*1.4,1.25,current.current.z-Math.cos(lookYaw)*1.4);camera.lookAt(target.current);
+   desired.current.set(current.current.x-Math.sin(lookYaw)*cameraDistance,3.25+cameraDistance*.12,current.current.z+Math.cos(lookYaw)*cameraDistance);
+   camera.position.lerp(desired.current,1-Math.pow(.001,delta));target.current.set(current.current.x+Math.sin(lookYaw)*1.4,1.25,current.current.z-Math.cos(lookYaw)*1.4);camera.lookAt(target.current);
   }else{
    desired.current.set(current.current.x,1.68,current.current.z);
     camera.position.lerp(desired.current,1-Math.pow(.001,delta));
@@ -505,7 +507,7 @@ function Player({position,cameraMode,lookYaw,cameraDistance,isMoving}:{position:
   <mesh position={[0,1.16,0]}><cylinderGeometry args={[.2,.22,.18,16]}/><meshStandardMaterial color="#252e34" roughness={.65}/></mesh>
   {/* Neck and head */}
   <mesh position={[0,2.04,0]}><cylinderGeometry args={[.105,.12,.22,16]}/><meshStandardMaterial color={skin}/></mesh>
-  <group position={[0,2.38,0]}>
+  <group ref={head} position={[0,2.38,0]}>
    <mesh castShadow><sphereGeometry args={[.285,32,28]}/><meshStandardMaterial color={skin} roughness={.78}/></mesh>
    {/* ears */}
    {[-1,1].map(v=><group key={v} position={[v*.276,-.005,0]}><mesh><sphereGeometry args={[.075,16,12]}/><meshStandardMaterial color={skin}/></mesh><mesh position={[0,0,-.035]}><sphereGeometry args={[.034,12,10]}/><meshStandardMaterial color="#8f5546"/></mesh></group>)}
@@ -520,6 +522,13 @@ function Player({position,cameraMode,lookYaw,cameraDistance,isMoving}:{position:
    <mesh position={[0,.19,.015]} scale={[1.02,.55,1.02]}><sphereGeometry args={[.282,24,16,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color="#292321" roughness={.92}/></mesh>
    <mesh position={[0,.115,-.238]} rotation={[.18,0,0]}><boxGeometry args={[.32,.09,.09]}/><meshStandardMaterial color="#292321"/></mesh>
    {[-1,1].map(v=><mesh key={v} position={[v*.22,.08,-.12]} rotation={[0,0,-v*.16]}><boxGeometry args={[.09,.2,.12]}/><meshStandardMaterial color="#292321"/></mesh>)}
+  </group>
+  {/* Compact commuter backpack with stitched front pocket and shoulder straps. */}
+  <group position={[0,1.55,.235]}>
+   <mesh castShadow><boxGeometry args={[.43,.58,.2]}/><meshStandardMaterial color="#8a6a4d" roughness={.9}/></mesh>
+   <mesh position={[0,-.11,.108]}><boxGeometry args={[.3,.22,.025]}/><meshStandardMaterial color="#6c5541" roughness={.92}/></mesh>
+   <mesh position={[0,.19,.11]}><boxGeometry args={[.2,.045,.03]}/><meshStandardMaterial color="#c5a36e" metalness={.35}/></mesh>
+   {[-1,1].map(side=><mesh key={side} position={[side*.205,.015,-.005]} rotation={[0,0,-side*.12]}><boxGeometry args={[.055,.58,.075]}/><meshStandardMaterial color="#574b3d" roughness={.9}/></mesh>)}
   </group>
   {/* jacket seams, collar, belt and pockets */}
   <mesh position={[0,1.95,-.194]} rotation={[.2,0,0]}><boxGeometry args={[.12,.22,.035]}/><meshStandardMaterial color="#d8d4c8"/></mesh>
