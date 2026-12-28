@@ -86,7 +86,7 @@ function Pedestrian({index,playerPosition}:{index:number;playerPosition:Vec2}) {
  const reaction=useRef<THREE.Group>(null);
  const lane=index%4<2?-1:1;
  const palette=["#bd795d","#4e7180","#c3a36c","#71866e","#8b718e","#d0d0c7"];
- const routePhase=useRef((index*17)%425),lastElapsed=useRef(0),wasNear=useRef(false);
+ const routePhase=useRef((index*17)%665),lastElapsed=useRef(0),wasNear=useRef(false);
  useFrame(state=>{
   const speed=1.65+(index%4)*.3;
   const elapsed=state.clock.elapsedTime;
@@ -94,17 +94,17 @@ function Pedestrian({index,playerPosition}:{index:number;playerPosition:Vec2}) {
   lastElapsed.current=elapsed;
   const getRoute=()=>{
    const phase=routePhase.current;
-   let travel=-105,walking=true,forward=true;
-   if(phase<2.5){travel=-105;walking=false;}
-   else if(phase<212.5){travel=-105+(phase-2.5);forward=true;}
-   else if(phase<215){travel=105;walking=false;forward=false;}
-   else {travel=105-(phase-215);forward=false;}
+   let travel=-165,walking=true,forward=true;
+   if(phase<2.5){travel=-165;walking=false;}
+   else if(phase<332.5){travel=-165+(phase-2.5);forward=true;}
+   else if(phase<335){travel=165;walking=false;forward=false;}
+   else {travel=165-(phase-335);forward=false;}
    return {travel,walking,forward};
   };
   let route=getRoute();
   const x=lane*8.9,dx=playerPosition.x-x,dz=playerPosition.z-route.travel;
   const near=Math.hypot(dx,dz)<3.6;
-  if(!near)routePhase.current=(routePhase.current+speed*delta)%425;
+  if(!near)routePhase.current=(routePhase.current+speed*delta)%665;
   route=getRoute();
   const travel=route.travel,walking=route.walking&&!near,forward=route.forward;
   if(group.current){
@@ -649,18 +649,18 @@ function RoadDetails() {
  const sidewalk=useRef<THREE.InstancedMesh>(null),crosswalk=useRef<THREE.InstancedMesh>(null),centerLine=useRef<THREE.InstancedMesh>(null),streetPosts=useRef<THREE.InstancedMesh>(null),streetArms=useRef<THREE.InstancedMesh>(null);
  useEffect(()=>{
   const dummy=new THREE.Object3D();
-  for(let i=0;i<96;i++){const side=i%2===0?-1:1,index=Math.floor(i/2);dummy.position.set(side*9,-.012,-116+index*5);dummy.rotation.set(-Math.PI/2,0,0);dummy.scale.set(1,1,1);dummy.updateMatrix();sidewalk.current?.setMatrixAt(i,dummy.matrix);}
+  for(let i=0;i<140;i++){const side=i%2===0?-1:1,index=Math.floor(i/2);dummy.position.set(side*9,-.012,-174+index*5);dummy.rotation.set(-Math.PI/2,0,0);dummy.scale.set(1,1,1);dummy.updateMatrix();sidewalk.current?.setMatrixAt(i,dummy.matrix);}
   for(let i=0;i<60;i++){const stripe=i%12,z=[-76,-42,-2,38,78][Math.floor(i/12)];dummy.position.set(-5.5+stripe,-.018,z-4.1);dummy.rotation.set(-Math.PI/2,0,0);dummy.updateMatrix();crosswalk.current?.setMatrixAt(i,dummy.matrix);}
-  for(let i=0;i<48;i++){dummy.position.set(0,-.025,-116+i*5);dummy.rotation.set(-Math.PI/2,0,0);dummy.updateMatrix();centerLine.current?.setMatrixAt(i,dummy.matrix);}
-  for(let i=0;i<26;i++){const side=i%2===0?-1:1,index=Math.floor(i/2);dummy.position.set(side*10.8,2.3,-105+index*17);dummy.rotation.set(0,0,0);dummy.updateMatrix();streetPosts.current?.setMatrixAt(i,dummy.matrix);dummy.position.set(side*10.8+side*.28,4.45,-105+index*17);dummy.rotation.set(0,0,-side*.35);dummy.updateMatrix();streetArms.current?.setMatrixAt(i,dummy.matrix);}
+  for(let i=0;i<70;i++){dummy.position.set(0,-.025,-174+i*5);dummy.rotation.set(-Math.PI/2,0,0);dummy.updateMatrix();centerLine.current?.setMatrixAt(i,dummy.matrix);}
+  for(let i=0;i<40;i++){const side=i%2===0?-1:1,index=Math.floor(i/2);dummy.position.set(side*10.8,2.3,-160+index*16);dummy.rotation.set(0,0,0);dummy.updateMatrix();streetPosts.current?.setMatrixAt(i,dummy.matrix);dummy.position.set(side*10.8+side*.28,4.45,-160+index*16);dummy.rotation.set(0,0,-side*.35);dummy.updateMatrix();streetArms.current?.setMatrixAt(i,dummy.matrix);}
   [sidewalk,crosswalk,centerLine,streetPosts,streetArms].forEach(ref=>{if(ref.current)ref.current.instanceMatrix.needsUpdate=true;});
  },[]);
  return <>
-  <instancedMesh ref={sidewalk} args={[undefined,undefined,96]}><planeGeometry args={[3.85,.035]}/><meshStandardMaterial color="#a6a398" roughness={1}/></instancedMesh>
+  <instancedMesh ref={sidewalk} args={[undefined,undefined,140]}><planeGeometry args={[3.85,.035]}/><meshStandardMaterial color="#a6a398" roughness={1}/></instancedMesh>
   <instancedMesh ref={crosswalk} args={[undefined,undefined,60]}><planeGeometry args={[.55,2.4]}/><meshStandardMaterial color="#e7e2d4" roughness={.9}/></instancedMesh>
-  <instancedMesh ref={centerLine} args={[undefined,undefined,48]}><planeGeometry args={[.14,2.5]}/><meshStandardMaterial color="#e7dfc8"/></instancedMesh>
-  <instancedMesh ref={streetPosts} args={[undefined,undefined,26]}><cylinderGeometry args={[.07,.11,4.6,8]}/><meshStandardMaterial color="#39464a" metalness={.55}/></instancedMesh>
-  <instancedMesh ref={streetArms} args={[undefined,undefined,26]}><boxGeometry args={[.75,.12,.2]}/><meshStandardMaterial color="#e8d7ae" emissive="#f5dcae" emissiveIntensity={.75}/></instancedMesh>
+  <instancedMesh ref={centerLine} args={[undefined,undefined,70]}><planeGeometry args={[.14,2.5]}/><meshStandardMaterial color="#e7dfc8"/></instancedMesh>
+  <instancedMesh ref={streetPosts} args={[undefined,undefined,40]}><cylinderGeometry args={[.07,.11,4.6,8]}/><meshStandardMaterial color="#39464a" metalness={.55}/></instancedMesh>
+  <instancedMesh ref={streetArms} args={[undefined,undefined,40]}><boxGeometry args={[.75,.12,.2]}/><meshStandardMaterial color="#e8d7ae" emissive="#f5dcae" emissiveIntensity={.75}/></instancedMesh>
  </>;
 }
 
@@ -764,31 +764,33 @@ function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMovi
  return <>
   <AdaptiveResolution/><PerformanceMeter target={fpsNode}/>
   <StaticSkyDome/>
-  <color attach="background" args={['#b9cbd0']}/><fog attach="fog" args={['#b9cbd0',72,178]}/>
+  <color attach="background" args={['#b9cbd0']}/><fog attach="fog" args={['#b9cbd0',92,285]}/>
   <hemisphereLight args={['#d9e9f3','#69715f',1.12]}/>
   <ambientLight intensity={.34}/>
   <directionalLight position={[-40,74,46]} intensity={3.05} castShadow shadow-mapSize={[1024,1024]} shadow-camera-left={-42} shadow-camera-right={42} shadow-camera-top={58} shadow-camera-bottom={-58} shadow-camera-near={1} shadow-camera-far={150} shadow-bias={-0.00018} shadow-normalBias={0.025} shadow-radius={4}/>
   <directionalLight position={[35,22,-40]} intensity={.62} color="#a9c8df"/>
   <mesh position={[-40,55,44]}><sphereGeometry args={[7,24,16]}/><meshBasicMaterial color="#fff0cb" toneMapped={false}/></mesh>
-  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.08,0]} receiveShadow><planeGeometry args={[180,240]}/><meshStandardMaterial color="#858f85" roughness={1} metalness={0}/></mesh>
+  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.08,0]} receiveShadow><planeGeometry args={[220,360]}/><meshStandardMaterial color="#858f85" roughness={1} metalness={0}/></mesh>
   <StaticRoadDetails/>
-  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.045,0]}><planeGeometry args={[14,240]}/><meshStandardMaterial color="#343d42"/></mesh>
+  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.045,0]}><planeGeometry args={[14,360]}/><meshStandardMaterial color="#343d42"/></mesh>
   {[-1,1].map(side=><group key={'sidewalk-'+side}>
-   <mesh rotation={[-Math.PI/2,0,0]} position={[side*9,.005,0]}><planeGeometry args={[4,240]}/><meshStandardMaterial color="#c2bfb3"/></mesh>
-   <mesh rotation={[-Math.PI/2,0,0]} position={[side*11.2,-.025,0]}><planeGeometry args={[.22,240]}/><meshStandardMaterial color="#e9e2cf"/></mesh>
+   <mesh rotation={[-Math.PI/2,0,0]} position={[side*9,.005,0]}><planeGeometry args={[4,360]}/><meshStandardMaterial color="#c2bfb3"/></mesh>
+   <mesh rotation={[-Math.PI/2,0,0]} position={[side*11.2,-.025,0]}><planeGeometry args={[.22,360]}/><meshStandardMaterial color="#e9e2cf"/></mesh>
   </group>)}
   <RoadMarkings/>
   <mesh position={[0,.02,-3.1]}><boxGeometry args={[12.5,.18,3.8]}/><meshStandardMaterial color="#c7c5bd"/></mesh><mesh position={[0,.02,3.4]}><boxGeometry args={[12.5,.18,3.8]}/><meshStandardMaterial color="#c7c5bd"/></mesh>
   <StaticShopBuilding/>
   <StaticDistrictLandmarks/>
   <DistrictFacadeDetails/>
-  {Array.from({length:18},(_,i)=><group key={'district-'+i}>
-   {i%3===0?<Suspense fallback={<MemoBuilding position={[-27,0,-98+i*11]} size={[15,12+(i%4)*3,9]} color="#8e9da0"/>}><MemoAssetModel src="/assets/games/shop-empire/models/apartment-building.glb" position={[-27,.86,-98+i*11]} scale={[7.5,5,4.7]} rotation={i%2?Math.PI:0}/></Suspense>:<MemoBuilding position={[-27,0,-98+i*11]} size={[15,12+(i%4)*3,9]} color={['#8e9da0','#9b9b91','#b0a99c','#87999a'][i%4]}/> }
-   {i%3===1?<Suspense fallback={<MemoBuilding position={[27,0,-98+i*11]} size={[15,13+((i+2)%4)*3,9]} color="#9caaa2"/>}><MemoAssetModel src="/assets/games/shop-empire/models/store-corner.glb" position={[27,.92,-98+i*11]} scale={[6.8,4.8,4.7]} rotation={i%2?Math.PI:0}/></Suspense>:<MemoBuilding position={[27,0,-98+i*11]} size={[15,13+((i+2)%4)*3,9]} color={['#9caaa2','#8e9da0','#a99d8d','#87999a'][i%4]}/> }
+  {Array.from({length:24},(_,i)=><group key={'district-'+i}>
+   {i%3===0?<Suspense fallback={<MemoBuilding position={[-27,0,-160+i*14]} size={[15,12+(i%4)*3,9]} color="#8e9da0"/>}><MemoAssetModel src="/assets/games/shop-empire/models/apartment-building.glb" position={[-27,.86,-160+i*14]} scale={[7.5,5,4.7]} rotation={i%2?Math.PI:0}/></Suspense>:<MemoBuilding position={[-27,0,-160+i*14]} size={[15,12+(i%4)*3,9]} color={['#8e9da0','#9b9b91','#b0a99c','#87999a'][i%4]}/> }
+   {i%3===1?<Suspense fallback={<MemoBuilding position={[27,0,-160+i*14]} size={[15,13+((i+2)%4)*3,9]} color="#9caaa2"/>}><MemoAssetModel src="/assets/games/shop-empire/models/store-corner.glb" position={[27,.92,-160+i*14]} scale={[6.8,4.8,4.7]} rotation={i%2?Math.PI:0}/></Suspense>:<MemoBuilding position={[27,0,-160+i*14]} size={[15,13+((i+2)%4)*3,9]} color={['#9caaa2','#8e9da0','#a99d8d','#87999a'][i%4]}/> }
   </group>)}
-  {[-76,-42,-2,38,78].map((z,i)=><group key={'cross-street-'+z}>
-   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.055,z]}><planeGeometry args={[92,7]}/><meshStandardMaterial color="#3b4448"/></mesh>
-   
+  <OuterDistrictBlocks/>
+  {[-160,-120,-80,-40,0,40,80,120,160].map((z)=><mesh key={'cross-street-'+z} rotation={[-Math.PI/2,0,0]} position={[0,-.055,z]}><planeGeometry args={[200,8]}/><meshStandardMaterial color="#3b4448"/></mesh>)}
+  {[-1,1].map(side=><group key={'outer-avenue-'+side}>
+   <mesh rotation={[-Math.PI/2,0,0]} position={[side*52,-.05,0]}><planeGeometry args={[10,360]}/><meshStandardMaterial color="#3b4448"/></mesh>
+   <mesh rotation={[-Math.PI/2,0,0]} position={[side*62,.005,0]}><planeGeometry args={[4,360]}/><meshStandardMaterial color="#c2bfb3"/></mesh>
   </group>)}
   {Array.from({length:9},(_,i)=><Suspense key={'parked-car-'+i} fallback={null}><MemoAssetModel src="/assets/games/shop-empire/models/city-car.glb" position={[i%2?7.6:-7.6,.23,-88+Math.floor(i/2)*39]} scale={[4.1,2.7,3.8]} rotation={i%2?Math.PI:0}/></Suspense>)}
 
@@ -816,20 +818,24 @@ const STAFF_OPTIONS:Employee[]=[{id:'cashier',name:'Cashier',dailyWage:1800,skil
 const money=(cents:number)=>String.fromCharCode(36)+(cents/100).toFixed(2);
 
 function isWorldBlocked(x:number,z:number,insideShop:boolean) {
- if(x < (insideShop?-5:-55) || x > (insideShop?5:55) || z < (insideShop?-24:-108) || z > (insideShop?-5.2:108)) return true;
+ if(x < (insideShop?-5:-100) || x > (insideShop?5:100) || z < (insideShop?-24:-178) || z > (insideShop?-5.2:178)) return true;
  if(insideShop) return false;
  if(z < -3.7 && z > -26.5 && Math.abs(x) < 5.15) return true;
  for(const p of [{x:-13,z:-42,w:5.1,d:4.2},{x:13,z:52,w:5.1,d:4.2},{x:13,z:-70,w:4.9,d:4.2}]) if(Math.abs(x-p.x)<p.w&&Math.abs(z-p.z)<p.d)return true;
- for(let i=0;i<18;i++) {
-  const buildingZ=-98+i*11;
-  if(Math.abs(z-buildingZ)<5.15 && (Math.abs(x-27)<8.15 || Math.abs(x+27)<8.15)) return true;
+ for(let i=0;i<24;i++) {
+  const buildingZ=-160+i*14;
+  if(Math.abs(z-buildingZ)<6.7 && (Math.abs(x-27)<8.15 || Math.abs(x+27)<8.15)) return true;
+ }
+ for(let i=0;i<14;i++) {
+  const buildingZ=-156+i*24;
+  if(Math.abs(z-buildingZ)<7.2 && (Math.abs(x-77)<8.2 || Math.abs(x+77)<8.2)) return true;
  }
  for(let i=0;i<9;i++) {
   const carZ=-88+Math.floor(i/2)*39,carX=i%2?7.6:-7.6;
   if(Math.abs(x-carX)<1.35 && Math.abs(z-carZ)<2.15) return true;
  }
- for(let i=0;i<11;i++) {
-  const treeZ=-95+i*19;
+ for(let i=0;i<18;i++) {
+  const treeZ=-160+i*19;
   if((Math.abs(x-15)<1.35 || Math.abs(x+15)<1.35) && Math.abs(z-treeZ)<1.35) return true;
  }
  return false;
@@ -1103,7 +1109,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
    </Canvas>
    <aside className="se-map">
     <div className="se-panel-label">METROVALE <span>LIVE MAP</span></div>
-    <div className="se-map-art"><div className="se-map-road se-road-a"/><div className="se-map-road se-road-b"/><div className="se-map-block b1"/><div className="se-map-block b2"/><div className="se-map-block b3"/><div className="se-map-block b4"/><span className="se-map-pin se-pin-shop" title="Your supermarket">⌂</span><span className="se-map-pin se-pin-supplier" title="Wholesale market">▦</span><span className="se-map-pin se-pin-property" title="Property office">⌖</span><span className="se-map-pin se-pin-cafe" title="Café district">☕</span><span className="se-map-player" style={{left:(50+position.x*.36)+'%',top:(50+position.z*.36)+'%'}}>●</span></div>
+    <div className="se-map-art"><div className="se-map-road se-road-a"/><div className="se-map-road se-road-b"/><div className="se-map-block b1"/><div className="se-map-block b2"/><div className="se-map-block b3"/><div className="se-map-block b4"/><span className="se-map-pin se-pin-shop" title="Your supermarket">⌂</span><span className="se-map-pin se-pin-supplier" title="Wholesale market">▦</span><span className="se-map-pin se-pin-property" title="Property office">⌖</span><span className="se-map-pin se-pin-cafe" title="Café district">☕</span><span className="se-map-player" style={{left:(50+position.x*.42)+'%',top:(50+position.z*.24)+'%'}}>●</span></div>
     <div className="se-map-legend"><span><i className="shop-dot"/> Your shop</span><span><i className="supplier-dot"/> Wholesale</span><span><i className="property-dot"/> Property office</span><span><i className="cafe-dot"/> Café</span><span><i className="player-dot"/> You</span></div>
     <div className="se-map-location"><b>{insideShop?'SUPERMARKET':'CENTRAL DISTRICT'}</b><small>{insideShop?'Main store · shopping aisles':'Commercial neighbourhood'}</small></div>
    </aside>
