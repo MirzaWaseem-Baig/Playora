@@ -6,10 +6,11 @@ import './styles/shop-empire.css';
 type CameraMode = 'third' | 'first';
 type Vec2 = { x: number; z: number };
 type Product = { id:string; name:string; category:string; cost:number; price:number; stock:number; capacity:number; demand:number };
-type DailyReport = { day:number; revenue:number; cogs:number; rent:number; profit:number; units:number; missed:number; reputation:number };
+type DailyReport = { day:number; revenue:number; cogs:number; rent:number; payroll:number; profit:number; units:number; missed:number; reputation:number };
 type DailySales = { revenue:number; cogs:number; units:number; missed:number };
 type SaleEvent = { id:number; customer:string; items:string; total:number; time:string; status:'sale'|'missed' };
-type SaveData = { day:number; position:Vec2; camera:CameraMode; cash?:number; products?:Product[]; dailySales?:DailySales; reputation?:number };
+type Employee = { id:'cashier'|'stocker'; name:string; dailyWage:number };
+type SaveData = { day:number; position:Vec2; camera:CameraMode; cash?:number; products?:Product[]; dailySales?:DailySales; reputation?:number; employees?:Employee[] };
 
 const SAVE_KEY = 'playora-shop-empire-save-v1';
 const START: Vec2 = { x: 0, z: 8 };
@@ -18,7 +19,7 @@ function readSave(): SaveData {
   try {
     const value = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null') as Partial<SaveData> | null;
     if (value && typeof value.day === 'number' && value.position && typeof value.position.x === 'number' && typeof value.position.z === 'number') {
-      return { day:Math.max(1,value.day), position:value.position, camera:value.camera==='first'?'first':'third', cash:typeof value.cash==='number'?Math.max(0,value.cash):250000, products:Array.isArray(value.products)?value.products:undefined, dailySales:value.dailySales&&typeof value.dailySales.revenue==='number'?{revenue:value.dailySales.revenue,cogs:value.dailySales.cogs??0,units:value.dailySales.units??0,missed:value.dailySales.missed??0}:undefined, reputation:typeof value.reputation==='number'?Math.max(0,Math.min(100,value.reputation)):50 };
+      return { day:Math.max(1,value.day), position:value.position, camera:value.camera==='first'?'first':'third', cash:typeof value.cash==='number'?Math.max(0,value.cash):250000, products:Array.isArray(value.products)?value.products:undefined, dailySales:value.dailySales&&typeof value.dailySales.revenue==='number'?{revenue:value.dailySales.revenue,cogs:value.dailySales.cogs??0,units:value.dailySales.units??0,missed:value.dailySales.missed??0}:undefined, reputation:typeof value.reputation==='number'?Math.max(0,Math.min(100,value.reputation)):50, employees:Array.isArray(value.employees)?value.employees:[] };
     }
   } catch { /* A fresh game is safer than a broken save. */ }
   return { day: 1, position: START, camera: 'third' };
@@ -388,6 +389,7 @@ const STARTER_PRODUCTS: Product[] = [
  {id:'coffee',name:'Ground coffee',category:'Pantry',cost:320,price:525,stock:6,capacity:24,demand:3},
 ];
 const DAILY_RENT=3500;
+const STAFF_OPTIONS:Employee[]=[{id:'cashier',name:'Cashier',dailyWage:1800},{id:'stocker',name:'Stockroom assistant',dailyWage:1400}];
 const money=(cents:number)=>String.fromCharCode(36)+(cents/100).toFixed(2);
 
 function isWorldBlocked(x:number,z:number,insideShop:boolean) {
@@ -418,6 +420,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
  const [cash,setCash]=useState(initial.cash??250000);
  const [dailySales,setDailySales]=useState<DailySales>(initial.dailySales??{revenue:0,cogs:0,units:0,missed:0});
  const [reputation,setReputation]=useState(initial.reputation??50);
+ const [employees,setEmployees]=useState<Employee[]>(initial.employees??[]);
  const [saleEvents,setSaleEvents]=useState<SaleEvent[]>([]);
  const saleSequence=useRef(0);
  const [products,setProducts]=useState<Product[]>(()=>initial.products?STARTER_PRODUCTS.map(p=>({...p,...(initial.products?.find(x=>x.id===p.id)||{})})):STARTER_PRODUCTS);
@@ -506,10 +509,10 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
 
  useEffect(()=>{
   try{
-   localStorage.setItem(SAVE_KEY,JSON.stringify({day,position,camera:cameraMode,cash,products,dailySales,reputation} satisfies SaveData));
+   localStorage.setItem(SAVE_KEY,JSON.stringify({day,position,camera:cameraMode,cash,products,dailySales,reputation,employees} satisfies SaveData));
    setSaved(true);const timer=window.setTimeout(()=>setSaved(false),1200);return()=>window.clearTimeout(timer);
   }catch{setSaved(false);}
- },[day,position,cameraMode,cash,products,dailySales,reputation]);
+ },[day,position,cameraMode,cash,products,dailySales,reputation,employees]);
 
  useEffect(()=>{
   if(!insideShop||showManagement||showSummary)return;
@@ -542,21 +545,28 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
    const id=saleSequence.current;
    const event:SaleEvent={id,customer:'Customer '+String((id%12)+1).padStart(2,'0'),items:quantity+' × '+item.name,total:revenue,time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),status:'sale'};
    setSaleEvents(events=>[event,...events].slice(0,5));
-  },6500);
+  },Math.max(3200,6500-(employees.some(employee=>employee.id==='cashier')?1400:0)));
   return()=>window.clearInterval(sellInterval);
- },[insideShop,showManagement,showSummary,products]);
+ },[insideShop,showManagement,showSummary,products,employees]);
+ const hireStaff=(id:Employee['id'])=>{
+  const option=STAFF_OPTIONS.find(employee=>employee.id===id);
+  if(!option||employees.some(employee=>employee.id===id))return;
+  setEmployees(current=>[...current,option]);
+ };
+ const releaseStaff=(id:Employee['id'])=>setEmployees(current=>current.filter(employee=>employee.id!==id));
  const orderStock=(id:string)=>{
   const item=products.find(p=>p.id===id);if(!item)return;
-  const qty=Math.min(5,item.capacity-item.stock);const cost=qty*item.cost;
+  const qty=Math.min(employees.some(employee=>employee.id==='stocker')?10:5,item.capacity-item.stock);const cost=qty*item.cost;
   if(qty<=0||cost>cash)return;
   setCash(v=>v-cost);setProducts(v=>v.map(p=>p.id===id?{...p,stock:p.stock+qty}:p));
  };
  const adjustPrice=(id:string,delta:number)=>setProducts(v=>v.map(p=>p.id===id?{...p,price:Math.max(p.cost+10,p.price+delta)}:p));
  const endDay=()=>{
   const {revenue,cogs,units,missed}=dailySales;
-  const profit=revenue-cogs-DAILY_RENT;
-  setCash(v=>Math.max(0,v-DAILY_RENT));
-  setReport({day,revenue,cogs,rent:DAILY_RENT,profit,units,missed,reputation});
+  const payroll=employees.reduce((sum,employee)=>sum+employee.dailyWage,0);
+  const profit=revenue-cogs-DAILY_RENT-payroll;
+  setCash(v=>Math.max(0,v-DAILY_RENT-payroll));
+  setReport({day,revenue,cogs,rent:DAILY_RENT,payroll,profit,units,missed,reputation});
   setDailySales({revenue:0,cogs:0,units:0,missed:0});setSaleEvents([]);
   setDay(v=>v+1);setShowSummary(true);
  };
@@ -598,16 +608,17 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
    {showManagement&&<div className="se-modal-backdrop"><section className="se-management">
     <header><div><span className="se-kicker">FIRST STORE · OPERATIONS</span><h2>Shop management</h2><p>Order stock and set retail prices.</p></div><button className="se-close" onClick={()=>setShowManagement(false)}>×</button></header>
     <div className="se-management-stats"><div><small>AVAILABLE CASH</small><b>{money(cash)}</b></div><div><small>INVENTORY VALUE</small><b>{money(inventoryValue)}</b></div><div><small>UNITS IN STORE</small><b>{totalUnits}</b></div><div><small>TODAY'S SALES</small><b>{money(dailySales.revenue)}</b><em>{dailySales.units} units sold</em></div><div><small>REPUTATION</small><b>{Math.round(reputation)}/100</b><em>{dailySales.missed} missed customers</em></div></div>
+    <section className="se-staff-panel"><header><div><b>STORE TEAM</b><small>Hire specialists to improve daily operations.</small></div><span>{employees.length}/2 HIRED</span></header><div className="se-staff-list">{STAFF_OPTIONS.map(option=>{const hired=employees.some(employee=>employee.id===option.id);return <article key={option.id}><div><b>{option.name}</b><small>{option.id==='cashier'?'Shortens customer checkout wait.':'Doubles each manual restock order.'}</small><em>{money(option.dailyWage)} daily wage</em></div><button onClick={()=>hired?releaseStaff(option.id):hireStaff(option.id)}>{hired?'Release':'Hire'}</button></article>;})}</div></section>
     <div className="se-product-list">{products.map(p=><article className="se-product-row" key={p.id}>
      <div className="se-product-info"><span>{p.category}</span><b>{p.name}</b><small>Wholesale {money(p.cost)} · Stock {p.stock}/{p.capacity}</small>{p.stock<=Math.max(2,Math.ceil(p.capacity*.18))&&<em className="se-stock-warning">LOW STOCK · RESTOCK SOON</em>}</div>
      <div className="se-price-control"><small>RETAIL PRICE</small><div><button onClick={()=>adjustPrice(p.id,-25)}>−</button><b>{money(p.price)}</b><button onClick={()=>adjustPrice(p.id,25)}>+</button></div></div>
      <div className="se-restock-control"><button disabled={p.stock>=p.capacity||cash<p.cost} onClick={()=>orderStock(p.id)}>Restock +5</button><small>Up to {money(Math.min(5,p.capacity-p.stock)*p.cost)}</small></div>
     </article>)}</div>
-    <footer>Wholesale orders are paid immediately. Daily rent: {money(DAILY_RENT)}.<button onClick={()=>setShowManagement(false)}>Done</button></footer>
+    <footer>Wholesale orders are paid immediately. Daily rent: {money(DAILY_RENT)} · Payroll: {money(employees.reduce((sum,employee)=>sum+employee.dailyWage,0))}/day.<button onClick={()=>setShowManagement(false)}>Done</button></footer>
    </section></div>}
    {showSummary&&report&&<div className="se-modal-backdrop"><section className="se-summary">
     <span className="se-kicker">METROVALE · DAILY CLOSE</span><h2>Day {report.day} complete</h2><p>{report.units} items sold through customer checkouts during business day {report.day}.</p>
-    <div className="se-summary-row"><span>Sales revenue</span><b>{money(report.revenue)}</b></div><div className="se-summary-row"><span>Cost of goods sold</span><b>−{money(report.cogs)}</b></div><div className="se-summary-row"><span>Daily shop rent</span><b>−{money(report.rent)}</b></div><div className="se-summary-row se-profit-row"><span>Net operating profit</span><b>{money(report.profit)}</b></div><div className="se-summary-row"><span>Missed customer visits</span><b>{report.missed}</b></div><div className="se-summary-row"><span>Shop reputation</span><b>{Math.round(report.reputation)}/100</b></div><div className="se-summary-row"><span>Available cash</span><b>{money(cash)}</b></div>
+    <div className="se-summary-row"><span>Sales revenue</span><b>{money(report.revenue)}</b></div><div className="se-summary-row"><span>Cost of goods sold</span><b>−{money(report.cogs)}</b></div><div className="se-summary-row"><span>Daily shop rent</span><b>−{money(report.rent)}</b></div><div className="se-summary-row"><span>Staff payroll</span><b>−{money(report.payroll)}</b></div><div className="se-summary-row se-profit-row"><span>Net operating profit</span><b>{money(report.profit)}</b></div><div className="se-summary-row"><span>Missed customer visits</span><b>{report.missed}</b></div><div className="se-summary-row"><span>Shop reputation</span><b>{Math.round(report.reputation)}/100</b></div><div className="se-summary-row"><span>Available cash</span><b>{money(cash)}</b></div>
     <button onClick={()=>setShowSummary(false)}>Continue to day {day} <span>→</span></button>
    </section></div>}
   </div>
