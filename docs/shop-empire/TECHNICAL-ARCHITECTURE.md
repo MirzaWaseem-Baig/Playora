@@ -710,3 +710,10 @@ This targets a confirmed source of avoidable CPU work, but it is not a measured 
 - Added a lightweight in-world performance readout that samples React Three Fiber frame cadence once per second and displays estimated FPS plus the previous rendered frame's draw-call count. It writes directly to a DOM ref and does not trigger React state updates.
 - Consolidated the supermarket ceiling's three local point lights into emissive ceiling panels plus one broader point light. The panels retain a visible warm glow while fewer local light sources need to be evaluated.
 - The readout is intended for comparative before/after profiling on the same device and scene. FPS and draw calls are runtime observations, not CI assertions or a guarantee of a specific frame rate.
+
+
+## 54. First-person store entry composition and render diagnostics correction
+
+- Moved the interior entry spawn from the middle of the supermarket aisle to the front of the store near the entrance, facing down the aisle. This prevents the camera from starting directly behind a shopper at a shelf and gives the player a clear view into the store.
+- Passed the performance HUD DOM ref explicitly into CityScene rather than relying on an out-of-scope parent variable.
+- Disabled automatic renderer-info reset while the diagnostic component is mounted, samples average draw calls per frame over its one-second window, and resets the counters after each sample. The previous-frame-only read could otherwise report zero after the renderer's automatic reset.
