@@ -357,7 +357,7 @@ function Player({position,cameraMode,lookYaw,cameraDistance,isMoving}:{position:
   </group>)}
  </group>}</group>;
 }
-function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMoving,activeBasket}:{position:Vec2;cameraMode:CameraMode;insideShop:boolean;lookYaw:number;cameraDistance:number;isMoving:boolean;activeBasket:CustomerBasket|null}) {
+function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMoving,activeBasket,products}:{position:Vec2;cameraMode:CameraMode;insideShop:boolean;lookYaw:number;cameraDistance:number;isMoving:boolean;activeBasket:CustomerBasket|null;products:Product[]}) {
  return <>
   <color attach="background" args={['#c4d1d0']}/><fog attach="fog" args={['#c4d1d0',42,100]}/>
   <ambientLight intensity={.85}/><directionalLight position={[-15,24,12]} intensity={2.2} castShadow shadow-mapSize={[2048,2048]}/>
@@ -615,7 +615,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
    }
    if(units===0){
     setReputation(value=>Math.max(0,value-1.1));
-    setSaleEvents(events=>[{id,customer:basket.customer,items:'Shopping list unavailable or over budget',total:0,time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),status:'missed'},...events].slice(0,5));
+    setSaleEvents(events=>[{id,customer:basket.customer,items:'Shopping list unavailable or over budget',total:0,time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),status:'missed' as const},...events].slice(0,5));
     setDailySales(current=>({...current,missed:current.missed+1}));return;
    }
    setProducts(current=>current.map(product=>{
@@ -685,7 +685,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
   </div>
   <div className="se-world">
    <Canvas shadows dpr={[1,1.6]} camera={{position:[0,4.2,15],fov:54}} gl={{antialias:true,powerPreference:'high-performance'}}>
-    <CityScene position={position} cameraMode={cameraMode} insideShop={insideShop} lookYaw={lookYaw} cameraDistance={cameraDistance} isMoving={isMoving} activeBasket={activeBasket}/>
+    <CityScene position={position} cameraMode={cameraMode} insideShop={insideShop} lookYaw={lookYaw} cameraDistance={cameraDistance} isMoving={isMoving} activeBasket={activeBasket} products={products}/>
    </Canvas>
    <aside className="se-map">
     <div className="se-panel-label">METROVALE <span>LIVE MAP</span></div>
