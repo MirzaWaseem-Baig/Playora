@@ -461,3 +461,8 @@ The first staff-management loop is now available in the store operations panel:
 - Daily payroll is charged at business close and shown separately from rent in the daily report. Net operating profit includes payroll.
 
 The current roles are deliberately simple, with one hireable slot per role. Employee schedules, skill progression, morale, shift coverage, individual assignments and branch staffing remain future work.
+
+
+## 31. Automated checks and staff test coverage
+
+The browser smoke suite now seeds a deterministic save at the starter shop entrance so it can test keyboard movement and the enter/exit flow without depending on slow software-rendered movement across the entire district. It also checks the cashier hire action and payroll row in the daily report. CI runs are grouped by branch and stale runs are canceled when newer Shop Empire commits arrive, avoiding a queue of redundant builds. The CI build has passed on the employee implementation revision; the newest browser run is still pending.
