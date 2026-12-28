@@ -606,11 +606,11 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
   const profit=totalRevenue-totalCogs-DAILY_RENT-payroll-utilities-marketing-interest-branchOperating;
   setCash(v=>Math.max(0,v-DAILY_RENT-payroll-utilities-marketing-interest-branchOperating)+branchRevenue);
   setLoanBalance(v=>v+interest);
+  const nextDay=day+1;
+  const spoiled=products.reduce((sum,product)=>sum+product.batches.filter(batch=>batch.expiryDay<=nextDay).reduce((n,batch)=>n+batch.quantity,0),0);
   setEmployees(current=>current.map(employee=>({...employee,morale:Math.max(10,Math.min(100,employee.morale+(profit>=0?2:-3)))})));
   setReport({day,revenue:totalRevenue,cogs:totalCogs,rent:DAILY_RENT,payroll,utilities,marketing,interest,branchRevenue,profit,units,missed,reputation,spoiled});
   setDailySales({revenue:0,cogs:0,units:0,missed:0});setSaleEvents([]);pendingBasket.current=null;setActiveBasket(null);
-  const nextDay=day+1;
-  const spoiled=products.reduce((sum,product)=>sum+product.batches.filter(batch=>batch.expiryDay<=nextDay).reduce((n,batch)=>n+batch.quantity,0),0);
   if(spoiled>0)setReputation(value=>Math.max(0,value-Math.min(8,spoiled*.08)));
   const arriving=pendingOrders.filter(order=>order.deliveryDay<=nextDay);
   if(arriving.length||spoiled>0){
