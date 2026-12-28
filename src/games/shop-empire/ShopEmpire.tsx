@@ -6,7 +6,7 @@ import './styles/shop-empire.css';
 type CameraMode = 'third' | 'first';
 type Vec2 = { x: number; z: number };
 type StockBatch = { quantity:number; expiryDay:number };
-type Product = { id:string; name:string; category:string; cost:number; price:number; stock:number; capacity:number; demand:number; expiryDays:number; batches:StockBatch[] };
+type Product = { id:string; name:string; category:string; cost:number; price:number; stock:number; capacity:number; demand:number; expiryDays:number; batches:StockBatch[]; shelfStock:number; warehouseStock:number; shelfCapacity:number };
 type DailyReport = { day:number; revenue:number; cogs:number; rent:number; payroll:number; utilities:number; marketing:number; interest:number; branchRevenue:number; profit:number; units:number; missed:number; reputation:number; spoiled:number };
 type DailySales = { revenue:number; cogs:number; units:number; missed:number };
 type SaleEvent = { id:number; customer:string; items:string; total:number; time:string; status:'sale'|'missed'|'browsing' };
@@ -278,7 +278,7 @@ function SupermarketInterior({activeBasket,products}:{activeBasket:CustomerBaske
   {products.map((product,index)=>{
    const rack=product.category==='Bakery'||product.category==='Dairy'?0:product.category==='Drinks'?1:product.category==='Snacks'||product.category==='Pantry'?2:3;
    const level=[.65,1.25,1.85][index%3];
-   const facings=Math.min(8,Math.ceil(product.stock/2));
+   const facings=Math.min(8,Math.ceil(product.shelfStock/2));
    const shade=['#d66b4f','#e4b84f','#6f9b75','#7094b0','#d9d0b7','#9a78a6'][index%6];
    return <group key={'shelf-stock-'+product.id} position={[xs[rack],0,-15]}>
     {Array.from({length:facings},(_,f)=><mesh key={f} position={[-.31+(f%4)*.2,level+.2,-5.55+Math.floor(f/4)*.42+Math.floor(index/4)*1.15]} castShadow><boxGeometry args={[.17,.32,.34]}/><meshStandardMaterial color={shade} roughness={.72}/></mesh>)}
@@ -459,7 +459,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
  const saleSequence=useRef(0);
  const pendingBasket=useRef<CustomerBasket|null>(null);
  const [activeBasket,setActiveBasket]=useState<CustomerBasket|null>(null);
- const [products,setProducts]=useState<Product[]>(()=>STARTER_PRODUCTS.map(p=>{const saved=initial.products?.find(x=>x.id===p.id);const merged={...p,...(saved||{})};const batches=Array.isArray((saved as Product|undefined)?.batches)?(saved as Product).batches:[{quantity:merged.stock,expiryDay:initial.day+(merged.expiryDays||p.expiryDays)}];return {...merged,expiryDays:merged.expiryDays||p.expiryDays,batches};}));
+ const [products,setProducts]=useState<Product[]>(()=>STARTER_PRODUCTS.map(p=>{const saved=initial.products?.find(x=>x.id===p.id);const merged={...p,...(saved||{})};const batches=Array.isArray((saved as Product|undefined)?.batches)?(saved as Product).batches:[{quantity:merged.stock,expiryDay:initial.day+(merged.expiryDays||p.expiryDays)}];const shelfCapacity=typeof (saved as Product|undefined)?.shelfCapacity==='number'?(saved as Product).shelfCapacity:12;const shelfStock=typeof (saved as Product|undefined)?.shelfStock==='number'?(saved as Product).shelfStock:Math.min(merged.stock,shelfCapacity);const warehouseStock=typeof (saved as Product|undefined)?.warehouseStock==='number'?(saved as Product).warehouseStock:Math.max(0,merged.stock-shelfStock);return {...merged,expiryDays:merged.expiryDays||p.expiryDays,batches,shelfCapacity,shelfStock,warehouseStock,stock:shelfStock+warehouseStock};}));
  const [insideShop,setInsideShop]=useState(false);
  const [showSummary,setShowSummary]=useState(false);
  const [report,setReport]=useState<DailyReport|null>(null);
@@ -477,6 +477,8 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
  const nearDoor=!insideShop&&position.z<0.2&&position.z>-4.8&&Math.abs(position.x)<2.3;
  const nearbyLandmark=!insideShop?([{id:'wholesale' as const,x:-13,z:-42},{id:'property' as const,x:13,z:52},{id:'cafe' as const,x:13,z:-70}].find(p=>Math.hypot(position.x-p.x,position.z-p.z)<7)?.id??null):null;
  const totalUnits=products.reduce((n,p)=>n+p.stock,0);
+ const shelfUnits=products.reduce((n,p)=>n+p.shelfStock,0);
+ const backroomUnits=products.reduce((n,p)=>n+p.warehouseStock,0);
  const inventoryValue=products.reduce((n,p)=>n+p.stock*p.cost,0);
 
  useEffect(()=>{
@@ -566,7 +568,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
   const shopInterval=window.setInterval(()=>{
    // Shoppers browse first and only change inventory/cash when they reach checkout.
    if(!pendingBasket.current){
-    const weighted=products.map(product=>{
+    const weighted=products.filter(product=>product.shelfStock>0).map(product=>{
      const priceRatio=product.price/Math.max(1,product.cost*1.85);
      const priceFactor=Math.max(.2,Math.min(1.35,1.45-Math.max(0,priceRatio-1)*.9));
      return {product,weight:Math.max(1,product.demand)*priceFactor};
@@ -581,11 +583,11 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
     const budget=1800+Math.floor(Math.random()*2701);
     const chosen:BasketLine[]=[{productId:item.id,productName:item.name,quantity:1+(Math.random()<.32?1:0)}];
     let remainingBudget=budget-chosen[0].quantity*item.price;
-    const alternatives=products.filter(product=>product.id!==item.id&&product.stock>0&&product.price<=remainingBudget).sort((a,b)=>(b.category===preference?1:0)-(a.category===preference?1:0));
+    const alternatives=products.filter(product=>product.id!==item.id&&product.shelfStock>0&&product.price<=remainingBudget).sort((a,b)=>(b.category===preference?1:0)-(a.category===preference?1:0));
     for(const candidate of alternatives){
      if(chosen.length>=3||remainingBudget<candidate.price)break;
      if(Math.random()<(candidate.category===preference?.78:.34)){
-      const quantity=Math.min(candidate.stock,remainingBudget>=candidate.price*2&&Math.random()<.25?2:1);
+      const quantity=Math.min(candidate.shelfStock,remainingBudget>=candidate.price*2&&Math.random()<.25?2:1);
       chosen.push({productId:candidate.id,productName:candidate.name,quantity});
       remainingBudget-=candidate.price*quantity;
      }
@@ -603,9 +605,9 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
    const soldById=new Map<string,number>();
    for(const line of basket.items){
     const product=products.find(candidate=>candidate.id===line.productId);
-    if(!product||product.stock<=0){missedLines++;continue;}
+    if(!product||product.shelfStock<=0){missedLines++;continue;}
     const affordable=Math.floor(budgetLeft/Math.max(1,product.price));
-    const quantity=Math.min(line.quantity,product.stock,affordable);
+    const quantity=Math.min(line.quantity,product.shelfStock,affordable);
     if(quantity<=0){missedLines++;continue;}
     const lineRevenue=quantity*product.price,lineCogs=quantity*product.cost;
     revenue+=lineRevenue;cogs+=lineCogs;units+=quantity;budgetLeft-=lineRevenue;
@@ -622,7 +624,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
     const quantity=soldById.get(product.id)??0;if(!quantity)return product;
     let remaining=quantity;
     const batches=[...product.batches].sort((a,b)=>a.expiryDay-b.expiryDay).map(batch=>{const used=Math.min(batch.quantity,remaining);remaining-=used;return {...batch,quantity:batch.quantity-used};}).filter(batch=>batch.quantity>0);
-    return {...product,stock:Math.max(0,product.stock-quantity),batches};
+    return {...product,stock:Math.max(0,product.stock-quantity),shelfStock:Math.max(0,product.shelfStock-quantity),batches};
    }));
    setCash(current=>current+revenue);
    setDailySales(current=>({revenue:current.revenue+revenue,cogs:current.cogs+cogs,units:current.units+units,missed:current.missed+(missedLines>0?1:0)}));
@@ -653,6 +655,12 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
   orderSequence.current+=1;setCash(v=>v-cost);
   setPendingOrders(current=>[...current,{id:orderSequence.current,supplier:supplier.name,productId:id,productName:item.name,quantity:qty,totalCost:cost,deliveryDay:day+1}]);
  };
+ const replenishShelf=(id:string)=>{
+  const item=products.find(product=>product.id===id);if(!item)return;
+  const moved=Math.min(item.warehouseStock,item.shelfCapacity-item.shelfStock);
+  if(moved<=0)return;
+  setProducts(current=>current.map(product=>product.id===id?{...product,shelfStock:product.shelfStock+moved,warehouseStock:product.warehouseStock-moved}:product));
+ };
  const adjustPrice=(id:string,delta:number)=>setProducts(v=>v.map(p=>p.id===id?{...p,price:Math.max(p.cost+10,p.price+delta)}:p));
  const endDay=()=>{
   const {revenue,cogs,units,missed}=dailySales;
@@ -671,7 +679,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
   if(spoiled>0)setReputation(value=>Math.max(0,value-Math.min(8,spoiled*.08)));
   const arriving=pendingOrders.filter(order=>order.deliveryDay<=nextDay);
   if(arriving.length||spoiled>0){
-   setProducts(current=>current.map(product=>{const freshBatches=product.batches.filter(batch=>batch.expiryDay>nextDay);const freshStock=freshBatches.reduce((sum,batch)=>sum+batch.quantity,0);const delivered=arriving.filter(order=>order.productId===product.id).reduce((sum,order)=>sum+order.quantity,0);const accepted=Math.min(delivered,Math.max(0,product.capacity-freshStock));const batches=accepted?[...freshBatches,{quantity:accepted,expiryDay:nextDay+product.expiryDays}]:freshBatches;return {...product,stock:freshStock+accepted,batches};}));
+   setProducts(current=>current.map(product=>{const freshBatches=product.batches.filter(batch=>batch.expiryDay>nextDay);const freshStock=freshBatches.reduce((sum,batch)=>sum+batch.quantity,0);const delivered=arriving.filter(order=>order.productId===product.id).reduce((sum,order)=>sum+order.quantity,0);const accepted=Math.min(delivered,Math.max(0,product.capacity-freshStock));const batches=accepted?[...freshBatches,{quantity:accepted,expiryDay:nextDay+product.expiryDays}]:freshBatches;const expired=product.stock-freshStock;const shelfAfterExpiry=Math.max(0,product.shelfStock-Math.max(0,expired-product.warehouseStock));const warehouseAfterExpiry=Math.max(0,product.warehouseStock-Math.min(expired,product.warehouseStock));return {...product,stock:freshStock+accepted,shelfStock:shelfAfterExpiry,warehouseStock:warehouseAfterExpiry+accepted,batches};}));
    setPendingOrders(current=>current.filter(order=>order.deliveryDay>nextDay));
   }
   setDay(nextDay);setShowSummary(true);
@@ -712,14 +720,14 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
    {insideShop&&<button className="se-interact" onClick={leaveShop}>E&nbsp; Return to the street</button>}
    <div className="se-bottom-bar"><div><small>OWNER</small><b>New Entrepreneur</b></div><div><small>AVAILABLE CASH</small><b>{money(cash)}</b></div><div><small>IN STOCK</small><b>{totalUnits} units</b></div><button onClick={()=>setShowManagement(true)}>Manage shop <span>↗</span></button><button onClick={endDay}>End business day <span>→</span></button></div>
    {showManagement&&<div className="se-modal-backdrop"><section className="se-management">
-    <header><div><span className="se-kicker">FIRST STORE · OPERATIONS</span><h2>Shop management</h2><p>Order stock and set retail prices.</p></div><button className="se-close" onClick={()=>setShowManagement(false)}>×</button></header>
-    <div className="se-management-stats"><div><small>AVAILABLE CASH</small><b>{money(cash)}</b></div><div><small>INVENTORY VALUE</small><b>{money(inventoryValue)}</b></div><div><small>UNITS IN STORE</small><b>{totalUnits}</b></div><div><small>TODAY'S SALES</small><b>{money(dailySales.revenue)}</b><em>{dailySales.units} units sold</em></div><div><small>REPUTATION</small><b>{Math.round(reputation)}/100</b><em>{dailySales.missed} missed customers</em></div><div><small>BRANCHES</small><b>{branches}</b><em>Autonomous outlets</em></div><div><small>LOAN BALANCE</small><b>{money(loanBalance)}</b><em>0.5% daily interest</em></div></div>
+    <header><div><span className="se-kicker">FIRST STORE · OPERATIONS</span><h2>Shop management</h2><p>Manage backroom stock, replenish shelves, order deliveries and set retail prices.</p></div><button className="se-close" onClick={()=>setShowManagement(false)}>×</button></header>
+    <div className="se-management-stats"><div><small>AVAILABLE CASH</small><b>{money(cash)}</b></div><div><small>INVENTORY VALUE</small><b>{money(inventoryValue)}</b></div><div><small>UNITS IN STORE</small><b>{totalUnits}</b><em>{shelfUnits} on shelves · {backroomUnits} backroom</em></div><div><small>TODAY'S SALES</small><b>{money(dailySales.revenue)}</b><em>{dailySales.units} units sold</em></div><div><small>REPUTATION</small><b>{Math.round(reputation)}/100</b><em>{dailySales.missed} missed customers</em></div><div><small>BRANCHES</small><b>{branches}</b><em>Autonomous outlets</em></div><div><small>LOAN BALANCE</small><b>{money(loanBalance)}</b><em>0.5% daily interest</em></div></div>
     <section className="se-staff-panel se-finance-panel"><header><div><b>FINANCE & GROWTH</b><small>Control working capital and local promotion.</small></div><span>OPERATIONS</span></header><div className="se-finance-actions"><button disabled={loanBalance>=150000} onClick={()=>{setCash(v=>v+50000);setLoanBalance(v=>v+50000);}}>Borrow $50,000</button><button disabled={loanBalance<=0||cash<Math.min(10000,loanBalance)} onClick={()=>{const repayment=Math.min(10000,loanBalance);setCash(v=>v-repayment);setLoanBalance(v=>Math.max(0,v-repayment));}}>Repay up to $10,000</button><button onClick={()=>setMarketingLevel(v=>(v+1)%4)}>Marketing: {marketingLevel===0?'Off':'Level '+marketingLevel}</button></div><small>Utilities $850/day · Marketing $500/day per level · Loan interest 0.5%/day.</small></section>
      <section className="se-staff-panel"><header><div><b>STORE TEAM</b><small>Train specialists and keep morale high.</small></div><span>{employees.length}/2 HIRED</span></header><div className="se-staff-list">{STAFF_OPTIONS.map(option=>{const employee=employees.find(person=>person.id===option.id);return <article key={option.id}><div><b>{option.name}</b><small>{option.id==='cashier'?'Skill improves checkout speed.':'Skill increases stock replenishment quantity.'}</small>{employee?<><em>Skill {employee.skill}/5 · Morale {Math.round(employee.morale)}%</em><div className="se-employee-actions"><button disabled={employee.skill>=5||cash<2500} onClick={()=>trainEmployee(option.id)}>Train · $25.00</button><button disabled={employee.morale>=100||cash<600} onClick={()=>improveMorale(option.id)}>Boost morale · $6.00</button><button onClick={()=>releaseStaff(option.id)}>Release</button></div></>:<><em>{money(option.dailyWage)} daily wage · Hiring fee {money(option.id==='cashier'?4500:3500)}</em><button disabled={cash<(option.id==='cashier'?4500:3500)} onClick={()=>hireStaff(option.id)}>Hire</button></>}</div></article>;})}</div><small>Morale rises after profitable days and falls when the business loses money.</small></section>
     {pendingOrders.length>0&&<section className="se-pending-orders"><header><b>INCOMING DELIVERIES</b><span>{pendingOrders.length} ON THE WAY</span></header>{pendingOrders.map(order=><div key={order.id}><span><b>{order.productName}</b><small>{order.supplier} · Day {order.deliveryDay}</small></span><strong>+{order.quantity} units</strong></div>)}</section>}<div className="se-product-list">{products.map(p=><article className="se-product-row" key={p.id}>
-     <div className="se-product-info"><span>{p.category}</span><b>{p.name}</b><small>Wholesale {money(p.cost)} · Stock {p.stock}/{p.capacity} · Shelf life {p.expiryDays} days</small>{p.batches.length>0&&<em className="se-expiry-note">Next expiry: day {Math.min(...p.batches.map(batch=>batch.expiryDay))}</em>}{p.stock<=Math.max(2,Math.ceil(p.capacity*.18))&&<em className="se-stock-warning">LOW STOCK · RESTOCK SOON</em>}</div>
+     <div className="se-product-info"><span>{p.category}</span><b>{p.name}</b><small>On hand {p.stock}/{p.capacity} · Shelf {p.shelfStock}/{p.shelfCapacity} · Backroom {p.warehouseStock} · Unit cost {money(p.cost)}</small>{p.batches.length>0&&<em className="se-expiry-note">Next expiry: day {Math.min(...p.batches.map(batch=>batch.expiryDay))}</em>}{p.stock<=Math.max(2,Math.ceil(p.capacity*.18))&&<em className="se-stock-warning">LOW STOCK · RESTOCK SOON</em>}</div>
      <div className="se-price-control"><small>RETAIL PRICE</small><div><button onClick={()=>adjustPrice(p.id,-25)}>−</button><b>{money(p.price)}</b><button onClick={()=>adjustPrice(p.id,25)}>+</button></div></div>
-     <div className="se-restock-control"><button disabled={p.stock>=p.capacity||cash<p.cost} onClick={()=>orderStock(p.id)}>Order stock</button><small>Up to {money(Math.min(5,p.capacity-p.stock)*p.cost)}</small></div>
+     <div className="se-restock-control"><button disabled={p.shelfStock>=p.shelfCapacity||p.warehouseStock<=0} onClick={()=>replenishShelf(p.id)}>Restock shelf · {Math.min(6,p.warehouseStock,p.shelfCapacity-p.shelfStock)}</button><small>{p.warehouseStock} in backroom</small><button className="se-order-stock" disabled={p.stock+pendingOrders.filter(order=>order.productId===p.id).reduce((sum,order)=>sum+order.quantity,0)>=p.capacity||cash<p.cost} onClick={()=>orderStock(p.id)}>Order delivery</button></div>
     </article>)}</div>
     <footer>Supplier orders are paid upfront and delivered at the start of the next business day. Daily rent: {money(DAILY_RENT)} · Payroll: {money(employees.reduce((sum,employee)=>sum+employee.dailyWage,0))}/day.<button onClick={()=>setShowManagement(false)}>Done</button></footer>
    </section></div>}
