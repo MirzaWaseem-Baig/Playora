@@ -59,19 +59,19 @@ function Pedestrian({index}:{index:number}) {
  const palette=["#bd795d","#4e7180","#c3a36c","#71866e","#8b718e","#d0d0c7"];
  useFrame(state=>{
   const travel=((state.clock.elapsedTime*(1.8+(index%3)*.28)+start+108)%216)-108;
-  if(group.current){group.current.position.set(lane*8.9,.02,travel);group.current.rotation.y=lane<0?Math.PI:0;}
+  if(group.current){group.current.position.set(lane*8.9,0,travel);group.current.rotation.y=lane<0?Math.PI:0;}
   const swing=Math.sin(state.clock.elapsedTime*5.4+index)*.48;
   if(leftLeg.current)leftLeg.current.rotation.x=swing;
   if(rightLeg.current)rightLeg.current.rotation.x=-swing;
  });
  return <group ref={group}>
-  <mesh position={[0,1.05,0]} castShadow><capsuleGeometry args={[.2,.48,5,10]}/><meshStandardMaterial color={palette[index%palette.length]} roughness={.85}/></mesh>
-  <mesh position={[0,1.62,0]} castShadow><sphereGeometry args={[.19,16,14]}/><meshStandardMaterial color={index%3===0?"#9b654d":"#bd896b"} roughness={.8}/></mesh>
-  <mesh position={[0,1.76,-.015]}><sphereGeometry args={[.19,16,8,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color={index%2?"#49372d":"#282724"}/></mesh>
-  <mesh ref={leftLeg} position={[-.105,.53,0]}><capsuleGeometry args={[.075,.48,4,8]}/><meshStandardMaterial color="#34434a"/></mesh>
-  <mesh ref={rightLeg} position={[.105,.53,0]}><capsuleGeometry args={[.075,.48,4,8]}/><meshStandardMaterial color="#34434a"/></mesh>
-  <mesh position={[-.26,1.02,0]} rotation={[0,0,-.12]}><capsuleGeometry args={[.065,.38,4,8]}/><meshStandardMaterial color={palette[(index+1)%palette.length]}/></mesh>
-  <mesh position={[.26,1.02,0]} rotation={[0,0,.12]}><capsuleGeometry args={[.065,.38,4,8]}/><meshStandardMaterial color={palette[(index+1)%palette.length]}/></mesh>
+  <mesh position={[0,.88,0]} castShadow><capsuleGeometry args={[.2,.48,5,10]}/><meshStandardMaterial color={palette[index%palette.length]} roughness={.85}/></mesh>
+  <mesh position={[0,1.42,0]} castShadow><sphereGeometry args={[.19,16,14]}/><meshStandardMaterial color={index%3===0?"#9b654d":"#bd896b"} roughness={.8}/></mesh>
+  <mesh position={[0,1.56,-.015]}><sphereGeometry args={[.19,16,8,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color={index%2?"#49372d":"#282724"}/></mesh>
+  <mesh ref={leftLeg} position={[-.105,.33,0]}><capsuleGeometry args={[.075,.48,4,8]}/><meshStandardMaterial color="#34434a"/></mesh>
+  <mesh ref={rightLeg} position={[.105,.33,0]}><capsuleGeometry args={[.075,.48,4,8]}/><meshStandardMaterial color="#34434a"/></mesh>
+  <mesh position={[-.26,.82,0]} rotation={[0,0,-.12]}><capsuleGeometry args={[.065,.38,4,8]}/><meshStandardMaterial color={palette[(index+1)%palette.length]}/></mesh>
+  <mesh position={[.26,.82,0]} rotation={[0,0,.12]}><capsuleGeometry args={[.065,.38,4,8]}/><meshStandardMaterial color={palette[(index+1)%palette.length]}/></mesh>
  </group>;
 }
 
