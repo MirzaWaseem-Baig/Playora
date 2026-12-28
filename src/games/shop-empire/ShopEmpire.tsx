@@ -222,6 +222,23 @@ function DistrictLandmarks() {
  </>;
 }
 
+function StoreSign() {
+ const texture=useMemo(()=>{
+  const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=160;
+  const ctx=canvas.getContext('2d');
+  if(ctx){
+   ctx.fillStyle='#183d3e';ctx.fillRect(0,0,1024,160);
+   ctx.fillStyle='#d9b878';ctx.fillRect(24,18,8,124);ctx.fillRect(992,18,8,124);
+   ctx.textAlign='center';ctx.textBaseline='middle';
+   ctx.font='900 76px Arial, sans-serif';ctx.fillStyle='#f3e8d2';ctx.fillText('METRO MART',512,70);
+   ctx.font='700 19px Arial, sans-serif';ctx.fillStyle='#d9b878';ctx.fillText('FRESH  •  DAILY  •  LOCAL',512,128);
+  }
+  const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;return map;
+ },[]);
+ useEffect(()=>()=>texture.dispose(),[texture]);
+ return <mesh position={[0,5.15,-3.565]}><planeGeometry args={[7.8,.66]}/><meshBasicMaterial map={texture} toneMapped={false}/></mesh>;
+}
+
 function ShopBuilding() {
  return <group>
   <mesh position={[-5.7,4.1,-15]}><boxGeometry args={[.45,8.2,22]}/><meshStandardMaterial color="#d5d0c4"/></mesh>
@@ -234,6 +251,7 @@ function ShopBuilding() {
   <mesh position={[0,3.68,-3.59]}><boxGeometry args={[10.7,.48,.08]}/><meshStandardMaterial color="#e8d8b8" emissive="#d9b878" emissiveIntensity={.15}/></mesh>
   {/* Distinctive convenience-store frontage: canopy, illuminated fascia, framed glazing and entry details. */}
   <mesh position={[0,4.55,-3.72]} castShadow><boxGeometry args={[12.15,.22,1.05]}/><meshStandardMaterial color="#173c3e" roughness={.55}/></mesh>
+  <StoreSign/>
   <mesh position={[0,5.15,-3.78]}><boxGeometry args={[10.8,.88,.18]}/><meshStandardMaterial color="#e3c58e" emissive="#d4a95d" emissiveIntensity={.28} roughness={.5}/></mesh>
   <mesh position={[0,5.15,-3.66]}><boxGeometry args={[10.45,.11,.04]}/><meshStandardMaterial color="#2b5552" roughness={.6}/></mesh>
   {Array.from({length:13},(_,i)=><mesh key={'fascia-light-'+i} position={[-4.8+i*.8,4.62,-3.17]}><sphereGeometry args={[.045,8,8]}/><meshBasicMaterial color="#ffe7b7" toneMapped={false}/></mesh>)}
