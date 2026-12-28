@@ -489,3 +489,17 @@ Important simulation boundaries:
 Validation:
 - The GitHub Actions workflow is being used for the TypeScript/Vite production build and Chromium browser smoke checks. Results must be read from the latest completed run before describing this milestone as verified.
 - No Render deployment is authorised. Production remains on the last manual deployment until the user chooses to deploy.
+
+
+## 33. Milestone 5L — perishable stock and shelf-life simulation (28 December 2026)
+
+- Product stock is now tracked as inventory batches with quantities and expiry business days.
+- Starter categories have tuned shelf lives: bakery and dairy are short-lived; drinks, snacks, pantry and household products last longer.
+- Existing saves migrate into a single opening inventory batch without losing stock.
+- Supplier receipts create new dated batches and respect remaining shelf capacity after expired inventory is removed.
+- Checkout consumes the earliest-expiring batch first (FEFO), preventing newer stock from being sold ahead of older stock.
+- At business-day rollover, expired units are removed, the report records spoilage and store reputation receives a modest waste penalty.
+- Store management displays each product's shelf life and next expiry; daily close reports spoiled units.
+- Browser smoke checks cover shelf-life visibility and the spoilage report row.
+
+Remaining inventory work: physical shelf capacity and backroom stock separation, product expiry markdowns, damaged goods, automated reorder thresholds, category-level seasonal demand, multiple suppliers chosen by player, supplier contracts, warehouse capacity and truck delivery interactions. Current expiry dates are business-day simulation values, not real calendar timestamps.
