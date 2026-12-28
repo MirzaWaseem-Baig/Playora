@@ -16,7 +16,7 @@ Recommendation: validate demand with the smallest possible instrumentation and d
 - Personal bests, player name, favourites, recent games and streak are stored in localStorage only. They are device/browser-specific and can be cleared.
 - The current streak increments on a daily site visit, not on completing a game. It should be described as a visit streak or later changed to a play-based streak.
 - The daily game is selected from a deterministic time-based rotation; it is not a curated daily challenge with a fixed objective, score target or reward.
-- The profile's "Games tried" count is based on a short recent-games list, not a lifetime count. The "Game explorer" milestone uses that same recent list.
+- The profile's "Games tried" count was initially based on a short recent-games list, not a lifetime count; this has since been corrected to a locally persisted unique-game set.
 - No account, cloud save, cross-device identity, global leaderboard, challenge URL, or server-backed competition exists. Do not promise these features in marketing.
 
 ### Acquisition and SEO
@@ -54,11 +54,11 @@ Success criteria: reliable counts for visitors, game starts, completions, return
 Success criteria: each game has a stable URL that can be opened directly and shared; search/social previews are accurate; indexing can be monitored.
 
 ### P2 — Strengthen the player loop
-1. Make daily challenges real: a dated challenge definition, clear objective, completion state and shareable result. Start with local-only challenges.
-2. Make achievements accurate and persistent: lifetime game starts, completed games, personal-best improvements and play streaks.
-3. Add a simple end-of-game summary with replay, choose another game and share result actions.
-4. Improve keyboard and touch accessibility, reduced-motion support, focus states and screen-reader labels.
-5. Tune mobile layout and loading based on observed usage, not visual guesswork.
+1. [Partially implemented] Daily challenges now have a date-scoped completion state and a clear per-game round objective; shareable challenge results remain to be added.
+2. [Partially implemented] Lifetime game starts, unique games tried, completed rounds and several milestones persist locally. Cross-device sync and personal-best-improvement achievements remain out of scope until a backend is justified.
+3. [Implemented] All three games show an end-of-round summary and a replay action; choose-another-game and share-result actions can be added in a follow-up polish pass.
+4. [Partially implemented] Number Merge supports keyboard arrows; native button keyboard support remains in the other games. Continue improving focus states and screen-reader feedback.
+5. [Not yet measured] Tune mobile layout and loading based on real-device performance data, not visual guesswork.
 
 Success criteria: measurable improvement in completion rate, repeat sessions and shares, without adding accounts or a backend.
 
