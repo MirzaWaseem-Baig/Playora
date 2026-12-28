@@ -54,6 +54,9 @@ Success criteria: reliable counts for visitors, game starts, completions, return
 Success criteria: each game has a stable URL that can be opened directly and shared; search/social previews are accurate; indexing can be monitored.
 
 ### P2 — Strengthen the player loop
+
+- [Implemented] Added homepage shortcuts for recently played games and saved favourites, making return sessions faster without accounts.
+- [Implemented] Added a daily challenge share action with the selected game's landing page and local challenge date, using native sharing or clipboard fallback.
 1. [Partially implemented] Daily challenges now have a date-scoped completion state and a clear per-game round objective; shareable challenge results remain to be added.
 2. [Partially implemented] Lifetime game starts, unique games tried, completed rounds and several milestones persist locally. Cross-device sync and personal-best-improvement achievements remain out of scope until a backend is justified.
 3. [Implemented] All three games show an end-of-round summary with replay, choose-another-game and share-result actions.
