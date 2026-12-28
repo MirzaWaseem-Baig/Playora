@@ -613,7 +613,7 @@ function AdaptiveResolution() {
   const mobile=window.matchMedia('(max-width: 760px)').matches;
   const hardware=navigator as Navigator&{deviceMemory?:number};
   const constrained=mobile||(hardware.deviceMemory!==undefined&&hardware.deviceMemory<=4)||navigator.hardwareConcurrency<=4;
-  base.current=Math.min(window.devicePixelRatio||1,constrained?.9:1.25);
+  base.current=Math.min(window.devicePixelRatio||1,constrained ? 0.9 : 1.25);
   // Real-time shadow maps are expensive on integrated/mobile GPUs; keep them
   // enabled on capable desktop hardware and trade them for smoother play on constrained devices.
   gl.shadowMap.enabled=!constrained;
