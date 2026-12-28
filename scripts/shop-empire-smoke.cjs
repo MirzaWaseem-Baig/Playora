@@ -74,6 +74,8 @@ function check(name, condition, detail = '') {
     }));
     check('3D canvas has a drawing surface', canvasInfo.width > 0 && canvasInfo.height > 0, `${canvasInfo.width}×${canvasInfo.height}`);
     check('Browser created a WebGL context', canvasInfo.webgl);
+    const performanceText = await page.locator('.se-performance-readout').innerText();
+    check('Live performance readout reports FPS and draw calls', /\\d+ FPS · \\d+ draws/.test(performanceText), performanceText);
     await page.waitForTimeout(4500);
     const loadedAssetNames = [...new Set(assetResponses.filter(item => item.status === 200).map(item => new URL(item.url).pathname.split('/').pop()))];
     check('Bundled local GLB models load successfully', loadedAssetNames.length >= 3, JSON.stringify({ loadedAssetNames, assetResponses }));
@@ -124,6 +126,8 @@ function check(name, condition, detail = '') {
     await page.locator('.se-map-location b').getByText('SUPERMARKET').waitFor({ state: 'visible', timeout: 10000 });
     await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keyup', { key: 'e', bubbles: true })));
     check('E interaction enters the shop interior', true);
+    const entryMapStyle = await page.locator('.se-map-player').getAttribute('style');
+    check('Interior entry spawns near the front aisle', /top:\\s*47\\./.test(entryMapStyle || ''), entryMapStyle || 'No map marker style');
     await page.locator('.se-sale-event:visible').first().waitFor({ state: 'visible', timeout: 20000 });
     check('Customer browse event appears in the live feed', await page.locator('.se-sale-event').count() > 0);
     await page.locator('.se-active-basket').waitFor({ state: 'visible', timeout: 15000 });
