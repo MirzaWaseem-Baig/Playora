@@ -754,9 +754,33 @@ function DistrictFacadeDetails() {
   [balcony.current,rail.current,posts.current].forEach(mesh=>{if(mesh)mesh.instanceMatrix.needsUpdate=true;});
  },[]);
  return <>
-  <instancedMesh ref={balcony} args={[new THREE.BoxGeometry(4.4,.14,.9),undefined,48]}><meshStandardMaterial color="#9b9b8e" roughness={.78}/></instancedMesh>
-  <instancedMesh ref={rail} args={[new THREE.BoxGeometry(4.4,.07,.07),undefined,48]}><meshStandardMaterial color="#3d5150" metalness={.45} roughness={.48}/></instancedMesh>
-  <instancedMesh ref={posts} args={[new THREE.BoxGeometry(.065,.52,.065),undefined,240]}><meshStandardMaterial color="#536461" metalness={.35} roughness={.52}/></instancedMesh>
+  <instancedMesh ref={balcony} args={[new THREE.BoxGeometry(4.4,.14,.9),undefined,64]}><meshStandardMaterial color="#9b9b8e" roughness={.78}/></instancedMesh>
+  <instancedMesh ref={rail} args={[new THREE.BoxGeometry(4.4,.07,.07),undefined,64]}><meshStandardMaterial color="#3d5150" metalness={.45} roughness={.48}/></instancedMesh>
+  <instancedMesh ref={posts} args={[new THREE.BoxGeometry(.065,.52,.065),undefined,320]}><meshStandardMaterial color="#536461" metalness={.35} roughness={.52}/></instancedMesh>
+ </>;
+}
+
+function OuterDistrictBlocks() {
+ const buildings=useRef<THREE.InstancedMesh>(null),roofs=useRef<THREE.InstancedMesh>(null),windows=useRef<THREE.InstancedMesh>(null);
+ useEffect(()=>{
+  const dummy=new THREE.Object3D();
+  const palette=['#9baca7','#b4a998','#879b9e','#b8b4a7','#8d9c91','#a68e7e'];
+  let n=0;
+  for(let i=0;i<14;i++)for(const side of [-1,1]){
+   const x=side*77,z=-156+i*24,height=14+((i*3+(side>0?2:0))%5)*5;
+   dummy.position.set(x,height/2,z);dummy.scale.set(1,height,1);dummy.updateMatrix();buildings.current?.setMatrixAt(n,dummy.matrix);
+   dummy.position.set(x,height+.24,z);dummy.scale.set(1,1,1);dummy.updateMatrix();roofs.current?.setMatrixAt(n,dummy.matrix);
+   dummy.position.set(x-side*7.08,height*.54,z);dummy.scale.set(1,height*.72,1);dummy.updateMatrix();windows.current?.setMatrixAt(n,dummy.matrix);
+   buildings.current?.setColorAt(n,new THREE.Color(palette[(i+(side>0?2:0))%palette.length]));
+   n++;
+  }
+  [buildings,roofs,windows].forEach(ref=>{if(ref.current)ref.current.instanceMatrix.needsUpdate=true;});
+  if(buildings.current?.instanceColor)buildings.current.instanceColor.needsUpdate=true;
+ },[]);
+ return <>
+  <instancedMesh ref={buildings} args={[new THREE.BoxGeometry(14,1,12),undefined,28]}><meshStandardMaterial roughness={.84}/></instancedMesh>
+  <instancedMesh ref={roofs} args={[new THREE.BoxGeometry(14.6,.42,12.6),undefined,28]}><meshStandardMaterial color="#596a66" roughness={.78}/></instancedMesh>
+  <instancedMesh ref={windows} args={[new THREE.BoxGeometry(.1,1,8.8),undefined,28]}><meshStandardMaterial color="#a9c8ca" metalness={.18} roughness={.3}/></instancedMesh>
  </>;
 }
 
