@@ -71,3 +71,19 @@
 @keyframes se-city-pulse{50%{opacity:.4;transform:scale(.78)}}
 @media(max-width:900px){.se-city-activity{right:10px;top:108px}}
 @media(max-width:700px){.se-city-activity{top:110px;right:8px;padding:6px 8px;font-size:7px;gap:5px}}
+
+
+/* Milestone 5F — live checkout feed */
+.se-live-sales{position:absolute;right:20px;top:168px;width:258px;padding:12px 13px;background:#17272de8;border:1px solid #60716c;border-radius:11px;box-shadow:0 8px 24px #0004;backdrop-filter:blur(12px);z-index:2}
+.se-live-sales header{display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid #405158}
+.se-live-sales header b{font-size:9px;letter-spacing:1.2px;color:#e6c58f}
+.se-live-sales header span{font-size:9px;font-weight:900;color:#91c69a}
+.se-live-sales p{font-size:10px;color:#b6c3bf;line-height:1.5;margin:10px 0}
+.se-sale-event{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #34464b}
+.se-sale-event span{display:grid;gap:3px;min-width:0}
+.se-sale-event b{font-size:9px;color:#e9eee7}
+.se-sale-event small{font-size:8px;color:#9eafaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.se-sale-event strong{font-size:10px;color:#92c99b;white-space:nowrap}
+.se-live-sales footer{padding-top:8px;font-size:8px;letter-spacing:.7px;color:#a9b8b3;text-transform:uppercase}
+@media(max-width:900px){.se-live-sales{right:10px;top:154px;width:220px}}
+@media(max-width:700px){.se-live-sales{right:8px;top:302px;width:178px;padding:8px}.se-live-sales header b,.se-live-sales header span{font-size:7px}.se-sale-event{padding:5px 0}.se-sale-event b,.se-sale-event strong{font-size:8px}.se-sale-event small,.se-live-sales footer,.se-live-sales p{font-size:7px}}
