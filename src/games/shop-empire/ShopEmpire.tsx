@@ -423,6 +423,11 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
  const [dailySales,setDailySales]=useState<DailySales>(initial.dailySales??{revenue:0,cogs:0,units:0,missed:0});
  const [reputation,setReputation]=useState(initial.reputation??50);
  const [employees,setEmployees]=useState<Employee[]>(initial.employees??[]);
+ const [pendingOrders,setPendingOrders]=useState<SupplierOrder[]>(initial.pendingOrders??[]);
+ const orderSequence=useRef(0);
+ const [loanBalance,setLoanBalance]=useState(initial.loanBalance??0);
+ const [marketingLevel,setMarketingLevel]=useState(initial.marketingLevel??0);
+ const [branches,setBranches]=useState(initial.branches??0);
  const [saleEvents,setSaleEvents]=useState<SaleEvent[]>([]);
  const saleSequence=useRef(0);
  const [products,setProducts]=useState<Product[]>(()=>initial.products?STARTER_PRODUCTS.map(p=>({...p,...(initial.products?.find(x=>x.id===p.id)||{})})):STARTER_PRODUCTS);
