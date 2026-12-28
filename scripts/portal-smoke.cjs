@@ -30,6 +30,10 @@ function check(name, ok, detail = '') {
       } else if (title === 'Reaction Rush') {
         check('Reaction Rush interaction renders', await page.locator('.reaction-zone').isVisible());
         check('Reaction Rush starts from the idle state', (await page.locator('.reaction-zone').innerText()).includes('TAP TO START'));
+        await page.locator('.reaction-zone').click();
+        await page.waitForFunction(() => document.querySelector('.reaction-zone')?.classList.contains('go'), null, { timeout: 7000 });
+        await page.locator('.reaction-zone').click();
+        check('Reaction Rush shows a replay summary after a valid reaction', await page.locator('.round-result').isVisible());
       } else {
         check('Memory Match renders all 16 cards', await page.locator('.memory-grid .memory-card').count() === 16);
         await page.locator('.memory-grid .memory-card').first().click();
