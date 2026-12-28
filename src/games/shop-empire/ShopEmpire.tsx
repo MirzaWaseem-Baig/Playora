@@ -193,6 +193,25 @@ const STARTER_PRODUCTS: Product[] = [
 const DAILY_RENT=3500;
 const money=(cents:number)=>String.fromCharCode(36)+(cents/100).toFixed(2);
 
+function isWorldBlocked(x:number,z:number,insideShop:boolean) {
+ if(x < (insideShop?-5:-55) || x > (insideShop?5:55) || z < (insideShop?-24:-108) || z > (insideShop?-5.2:108)) return true;
+ if(insideShop) return false;
+ if(z < -3.7 && z > -26.5 && Math.abs(x) < 5.15) return true;
+ for(let i=0;i<18;i++) {
+  const buildingZ=-98+i*11;
+  if(Math.abs(z-buildingZ)<5.15 && (Math.abs(x-27)<8.15 || Math.abs(x+27)<8.15)) return true;
+ }
+ for(let i=0;i<9;i++) {
+  const carZ=-88+Math.floor(i/2)*39,carX=i%2?7.6:-7.6;
+  if(Math.abs(x-carX)<1.35 && Math.abs(z-carZ)<2.15) return true;
+ }
+ for(let i=0;i<11;i++) {
+  const treeZ=-95+i*19;
+  if((Math.abs(x-15)<1.35 || Math.abs(x+15)<1.35) && Math.abs(z-treeZ)<1.35) return true;
+ }
+ return false;
+}
+
 export default function ShopEmpire({ onExit }: { onExit: () => void }) {
  const initial=useMemo(readSave,[]);
  const [day,setDay]=useState(initial.day);
@@ -210,28 +229,54 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
  const [cameraDistance,setCameraDistance]=useState(8.5);
  const [mouseCaptured,setMouseCaptured]=useState(false);
  const [isMoving,setIsMoving]=useState(false);
+ const pressedKeys=useRef<Set<string>>(new Set());
  const nearDoor=!insideShop&&position.z<0.2&&position.z>-4.8&&Math.abs(position.x)<2.3;
  const totalUnits=products.reduce((n,p)=>n+p.stock,0);
  const inventoryValue=products.reduce((n,p)=>n+p.stock*p.cost,0);
 
  useEffect(()=>{
-  const move=(event:KeyboardEvent)=>{
-   if(showManagement||showSummary)return;
+  const movementKeys=new Set(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright']);
+  const down=(event:KeyboardEvent)=>{
    const key=event.key.toLowerCase();
-   const directions:Record<string,Vec2>={w:{x:0,z:-1},arrowup:{x:0,z:-1},s:{x:0,z:1},arrowdown:{x:0,z:1},a:{x:-1,z:0},arrowleft:{x:-1,z:0},d:{x:1,z:0},arrowright:{x:1,z:0}};
-   const vector=directions[key];if(!vector)return;event.preventDefault();setIsMoving(true);
-   const fx=Math.sin(lookYaw),fz=-Math.cos(lookYaw),rx=Math.cos(lookYaw),rz=Math.sin(lookYaw);
-   const dx=rx*vector.x+fx*(-vector.z),dz=rz*vector.x+fz*(-vector.z),step=insideShop?0.17:0.2;
-   setPosition(previous=>{
-    const next={x:THREE.MathUtils.clamp(previous.x+dx*step,insideShop?-5: -55,insideShop?5:55),z:THREE.MathUtils.clamp(previous.z+dz*step,insideShop?-24:-108,insideShop?-5.2:108)};
-    if(!insideShop&&next.z< -3.7&&Math.abs(next.x)<5.15)next.z=-3.7;
-    return next;
-   });
+   if(movementKeys.has(key)){event.preventDefault();pressedKeys.current.add(key);}
   };
-  const stop=()=>setIsMoving(false);
-  window.addEventListener('keydown',move);window.addEventListener('keyup',stop);window.addEventListener('blur',stop);return()=>{window.removeEventListener('keydown',move);window.removeEventListener('keyup',stop);window.removeEventListener('blur',stop);};
+  const up=(event:KeyboardEvent)=>pressedKeys.current.delete(event.key.toLowerCase());
+  const clear=()=>{pressedKeys.current.clear();setIsMoving(false);};
+  window.addEventListener('keydown',down);
+  window.addEventListener('keyup',up);
+  window.addEventListener('blur',clear);
+  let frame=0,last=performance.now();
+  const tick=(now:number)=>{
+   const delta=Math.min((now-last)/1000,.05);last=now;
+   const keys=pressedKeys.current;
+   if(!showManagement&&!showSummary&&keys.size){
+    const forward=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0);
+    const sideways=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0);
+    const length=Math.hypot(forward,sideways);
+    if(length>0){
+     const f=Math.sin(lookYaw),fz=-Math.cos(lookYaw),rx=Math.cos(lookYaw),rz=Math.sin(lookYaw);
+     const scale=(insideShop?3.5:5.2)*delta/length;
+     const dx=(rx*sideways+f*forward)*scale,dz=(rz*sideways+fz*forward)*scale;
+     setPosition(previous=>{
+      const nextX=previous.x+dx,nextZ=previous.z+dz;
+      const xBlocked=isWorldBlocked(nextX,previous.z,insideShop);
+      const zBlocked=isWorldBlocked(previous.x,nextZ,insideShop);
+      return {x:xBlocked?previous.x:nextX,z:zBlocked?previous.z:nextZ};
+     });
+     setIsMoving(true);
+    }else setIsMoving(false);
+   }else setIsMoving(false);
+   frame=requestAnimationFrame(tick);
+  };
+  frame=requestAnimationFrame(tick);
+  return()=>{
+   cancelAnimationFrame(frame);
+   window.removeEventListener('keydown',down);
+   window.removeEventListener('keyup',up);
+   window.removeEventListener('blur',clear);
+   pressedKeys.current.clear();
+  };
  },[insideShop,showManagement,showSummary,lookYaw]);
-
  useEffect(()=>{
   const canvas=document.querySelector('.se-world canvas') as HTMLCanvasElement|null;
   const world=document.querySelector('.se-world') as HTMLElement|null;
