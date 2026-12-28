@@ -117,7 +117,7 @@ function check(name, condition, detail = '') {
     await page.locator('.se-map-location b').getByText('SUPERMARKET').waitFor({ state: 'visible', timeout: 10000 });
     await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keyup', { key: 'e', bubbles: true })));
     check('E interaction enters the shop interior', true);
-    await page.locator('.se-sale-event').first().waitFor({ state: 'visible', timeout: 20000 });
+    await page.locator('.se-sale-event:visible').first().waitFor({ state: 'visible', timeout: 20000 });
     check('Customer browse event appears in the live feed', await page.locator('.se-sale-event').count() > 0);
     await page.locator('.se-active-basket').waitFor({ state: 'visible', timeout: 15000 });
     check('Customer basket exposes a spending budget', await page.locator('.se-active-basket').innerText().then(text => text.includes('Budget')));
