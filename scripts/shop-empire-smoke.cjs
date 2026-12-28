@@ -96,8 +96,13 @@ function check(name, condition, detail = '') {
     await page.locator('.se-map-location b').getByText('SUPERMARKET').waitFor({ state: 'visible', timeout: 10000 });
     await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keyup', { key: 'e', bubbles: true })));
     check('E interaction enters the shop interior', true);
-    await page.waitForTimeout(900);
+    await page.waitForSelector('.se-sale-event', { timeout: 12000 });
+    check('Customer checkout creates a live sale event', await page.locator('.se-sale-event').count() > 0);
     await page.screenshot({ path: path.join(outputDir, '03-shop-interior.png'), fullPage: true });
+    await page.getByRole('button', { name: /manage shop/i }).click();
+    await page.getByText("TODAY'S SALES", { exact: true }).waitFor({ state: 'visible', timeout: 5000 });
+    check('Management screen reports live daily sales', await page.locator('.se-management-stats').getByText("TODAY'S SALES").isVisible());
+    await page.getByRole('button', { name: /^done$/i }).click();
 
     await page.getByRole('button', { name: /return to the street/i }).click();
     await page.locator('.se-map-location b').getByText('CENTRAL DISTRICT').waitFor({ state: 'visible', timeout: 10000 });
