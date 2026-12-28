@@ -703,3 +703,10 @@ This targets a confirmed source of avoidable CPU work, but it is not a measured 
 - Constrained devices start at a 0.9 pixel-ratio ceiling and disable real-time shadow-map rendering to protect integrated/mobile GPU frame time. Capable devices retain the existing 1.25 ceiling and soft shadow maps.
 - The existing rolling frame-time controller continues lowering resolution under sustained slow frames and gradually restoring it when performance headroom returns.
 - Device heuristics are conservative hints, not hardware benchmarks; browser/device profiling remains necessary. Visual quality on mobile should be checked after browser verification.
+
+
+## 53. Live render diagnostics and interior lighting budget (28 December 2026)
+
+- Added a lightweight in-world performance readout that samples React Three Fiber frame cadence once per second and displays estimated FPS plus the previous rendered frame's draw-call count. It writes directly to a DOM ref and does not trigger React state updates.
+- Consolidated the supermarket ceiling's three local point lights into emissive ceiling panels plus one broader point light. The panels retain a visible warm glow while fewer local light sources need to be evaluated.
+- The readout is intended for comparative before/after profiling on the same device and scene. FPS and draw calls are runtime observations, not CI assertions or a guarantee of a specific frame rate.
