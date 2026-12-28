@@ -447,7 +447,7 @@ function ShelfStockInstances({products,xs}:{products:Product[];xs:number[]}) {
    const level=[.65,1.25,1.85][index%3],facings=Math.min(8,Math.ceil(product.shelfStock/2));
    const kind:ShelfKind=product.id==='milk'?'milk':product.id==='eggs'?'eggs':product.id==='bread'?'bread':product.id==='water'||product.id==='soda'?'bottle':product.id==='chips'?'chips':'generic';
    for(let f=0;f<facings;f++){
-    const scale:[number,number,number]=kind==='bread'?[.14,.1,.18]:kind==='bottle'?[.075,.14,.075]:kind==='chips'?[.12,.15,.075]:kind==='eggs'?[.22,.1,.18]:kind==='milk'?[.095,.14,.09]:[.09,.13,.065];
+    const scale:[number,number,number]=kind==='bread'?[.14,.1,.18]:kind==='bottle'?[.075,.14,.075]:kind==='chips'?[.12,.15,.075]:kind==='eggs'?[.22,.1,.18]:kind==='milk'?[.19,.28,.18]:[.18,.26,.13];
     result[kind].push({position:[xs[rack]-.31+(f%4)*.2,level+.2,-20.55+Math.floor(f/4)*.42+Math.floor(index/4)*1.15],scale,color:shades[index%shades.length]});
    }
   });
@@ -471,6 +471,25 @@ function ShelfStockInstances({products,xs}:{products:Product[];xs:number[]}) {
  </>;
 }
 
+function StoreFixtureDetails() {
+ const rails=useRef<THREE.InstancedMesh>(null),fridgeDoors=useRef<THREE.InstancedMesh>(null),signs=useRef<THREE.InstancedMesh>(null);
+ useEffect(()=>{
+  const dummy=new THREE.Object3D();let n=0;
+  for(const x of [-4.1,-1.35,1.4,4.15])for(const y of [.65,1.25,1.85]){dummy.position.set(x,y-.08,-15);dummy.updateMatrix();rails.current?.setMatrixAt(n++,dummy.matrix);}
+  if(rails.current){rails.current.count=n;rails.current.instanceMatrix.needsUpdate=true;}
+  for(let i=0;i<4;i++){
+   dummy.position.set(-3.7+i*2.47,1.55,-24.76);dummy.updateMatrix();fridgeDoors.current?.setMatrixAt(i,dummy.matrix);
+   dummy.position.set(-4.1+i*2.73,3.1,-14.4);dummy.updateMatrix();signs.current?.setMatrixAt(i,dummy.matrix);
+  }
+  [fridgeDoors.current,signs.current].forEach(mesh=>{if(mesh)mesh.instanceMatrix.needsUpdate=true;});
+ },[]);
+ return <>
+  <instancedMesh ref={rails} args={[new THREE.BoxGeometry(.92,.055,.045),undefined,12]}><meshStandardMaterial color="#d7bd8e" metalness={.18} roughness={.52}/></instancedMesh>
+  <instancedMesh ref={fridgeDoors} args={[new THREE.BoxGeometry(1.82,2.68,.035),undefined,4]}><meshStandardMaterial color="#a9d1d6" transparent opacity={.28} roughness={.2} metalness={.12}/></instancedMesh>
+  <instancedMesh ref={signs} args={[new THREE.BoxGeometry(1.05,.32,.07),undefined,4]}><meshStandardMaterial color="#244d49" roughness={.68}/></instancedMesh>
+ </>;
+}
+
 function SupermarketInterior({activeBasket,products}:{activeBasket:CustomerBasket|null;products:Product[]}) {
  const xs=[-4.1,-1.35,1.4,4.15];
  return <group>
@@ -483,6 +502,7 @@ function SupermarketInterior({activeBasket,products}:{activeBasket:CustomerBaske
    {[.65,1.25,1.85].map((y,l)=><group key={y}><mesh position={[0,y,0]}><boxGeometry args={[.9,.08,13.3]}/><meshStandardMaterial color="#d6c6a9"/></mesh></group>)}
   </group>)}
   <ShelfStockInstances products={products} xs={xs}/>
+  <StoreFixtureDetails/>
   {activeBasket?.items.map((line,lineIndex)=>{
    const productIndex=products.findIndex(product=>product.id===line.productId);
    const product=products[productIndex];
