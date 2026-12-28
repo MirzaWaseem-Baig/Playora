@@ -1,0 +1,48 @@
+const { chromium } = require('playwright');
+
+const baseURL = (process.env.PLAYORA_URL || 'http://127.0.0.1:4173').replace(/\/$/, '');
+const failures = [];
+const checks = [];
+function check(name, ok, detail = '') {
+  checks.push({ name, passed: Boolean(ok), detail });
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ' — ' + detail : ''}`);
+  if (!ok) failures.push(name);
+}
+
+(async () => {
+  const browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  try {
+    const response = await page.goto(baseURL, { waitUntil: 'networkidle', timeout: 45000 });
+    check('Homepage responds successfully', Boolean(response && response.ok()), response ? String(response.status()) : 'no response');
+    check('Homepage title identifies Playora', /Playora/i.test(await page.title()));
+    for (const title of ['Number Merge', 'Reaction Rush', 'Memory Match']) {
+      const card = page.locator('.game-card').filter({ has: page.getByRole('heading', { name: title }) });
+      check(`${title} is listed in the public catalogue`, await card.count() === 1);
+      await card.getByRole('button', { name: /play game/i }).click();
+      await page.waitForTimeout(250);
+      if (title === 'Number Merge') {
+        check('Number Merge board renders', await page.locator('.merge-board .tile').count() === 16);
+        await page.locator('.direction-pad button').first().click();
+      } else if (title === 'Reaction Rush') {
+        check('Reaction Rush interaction renders', await page.locator('.reaction-zone').isVisible());
+        check('Reaction Rush starts from the idle state', (await page.locator('.reaction-zone').innerText()).includes('TAP TO START'));
+      } else {
+        check('Memory Match renders all 16 cards', await page.locator('.memory-grid .memory-card').count() === 16);
+        await page.locator('.memory-grid .memory-card').first().click();
+      }
+      await page.getByRole('button', { name: /back to games/i }).click();
+      await page.waitForTimeout(100);
+    }
+    check('No uncaught browser page errors', pageErrors.length === 0, pageErrors.join(' | '));
+  } catch (error) {
+    failures.push(String(error));
+    console.error(error);
+  } finally {
+    await browser.close();
+  }
+  console.log(`\n${checks.filter(item => item.passed).length}/${checks.length} checks passed.`);
+  if (failures.length) process.exitCode = 1;
+})();
