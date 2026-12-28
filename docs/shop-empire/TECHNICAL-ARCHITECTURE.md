@@ -734,3 +734,11 @@ This targets a confirmed source of avoidable CPU work, but it is not a measured 
 
 - Replaced the 45 individual floor-tile meshes with one instanced floor batch and converted the four two-part overhead aisle signs into two instanced batches.
 - The supermarket's existing floor pattern and aisle locations are preserved. These changes reduce scene draw submissions without changing the business simulation.
+
+## 58. Metrovale world expansion
+
+The explorable city footprint is now approximately 200 world units wide by 360 units long, compared with the previous roughly 110-by-240 footprint. The central commercial avenue remains the orientation anchor, with 24 longitudinal central building rows, a new outer neighbourhood on both sides, and a wider cross-street grid. The outer avenue corridors and sidewalks connect the inner commercial blocks to the new low-rise/high-rise residential and mixed-use skyline.
+
+The outer neighbourhood uses three instanced mesh batches for building bodies, roof caps and inward-facing window bands to keep its added 28 buildings relatively inexpensive in draw calls. Existing detailed central buildings remain individually composed. Collision boundaries and building footprints cover both neighbourhood bands, while pedestrian routes and roadside lighting extend farther along the main avenue. The ground plane, roads, sidewalks and fog range were enlarged to match.
+
+The minimap now depicts a 12-block street grid. Existing landmark pins are positioned against their world coordinates, and the player marker uses the expanded world bounds. This is still a stylised district map rather than a fully streamed navigation map; there is no separate city loading/streaming system or discoverable district fast-travel yet.
