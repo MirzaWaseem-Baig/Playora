@@ -733,8 +733,8 @@ function DistrictFacadeDetails() {
  const balcony=useRef<THREE.InstancedMesh>(null),rail=useRef<THREE.InstancedMesh>(null),posts=useRef<THREE.InstancedMesh>(null);
  useEffect(()=>{
   const dummy=new THREE.Object3D();let n=0;
-  for(let i=0;i<18;i++)if(i%3===0||i%3===1){
-   const z=-98+i*11;
+  for(let i=0;i<24;i++)if(i%3===0||i%3===1){
+   const z=-160+i*14;
    for(const side of [-1,1])for(const y of [4.1,7.4]){
     const x=side*27;
     dummy.position.set(x,y,z+4.85);dummy.scale.set(1,1,1);dummy.updateMatrix();balcony.current?.setMatrixAt(n,dummy.matrix);
@@ -744,8 +744,8 @@ function DistrictFacadeDetails() {
   if(balcony.current)balcony.current.count=n;
   if(rail.current)rail.current.count=n;
   let p=0;
-  for(let i=0;i<18;i++)if(i%3===0||i%3===1){
-   const z=-98+i*11;
+  for(let i=0;i<24;i++)if(i%3===0||i%3===1){
+   const z=-160+i*14;
    for(const side of [-1,1])for(const y of [4.1,7.4])for(let bar=-2;bar<=2;bar++){
     dummy.position.set(side*27+bar*.82,y+.26,z+5.28);dummy.updateMatrix();posts.current?.setMatrixAt(p++,dummy.matrix);
    }
@@ -1133,7 +1133,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
    </Canvas>
    <aside className="se-map">
     <div className="se-panel-label">METROVALE <span>LIVE MAP</span></div>
-    <div className="se-map-art"><div className="se-map-road se-road-a"/><div className="se-map-road se-road-b"/><div className="se-map-block b1"/><div className="se-map-block b2"/><div className="se-map-block b3"/><div className="se-map-block b4"/><div className="se-map-block b5"/><div className="se-map-block b6"/><div className="se-map-block b7"/><div className="se-map-block b8"/><div className="se-map-block b9"/><div className="se-map-block b10"/><div className="se-map-block b11"/><div className="se-map-block b12"/><span className="se-map-pin se-pin-shop" style={{left:"50%",top:"50%"}} title="Your supermarket">⌂</span><span className="se-map-pin se-pin-supplier" style={{left:"44.5%",top:"39.9%"}} title="Wholesale market">▦</span><span className="se-map-pin se-pin-property" style={{left:"55.5%",top:"62.5%"}} title="Property office">⌖</span><span className="se-map-pin se-pin-cafe" style={{left:"55.5%",top:"33.2%"}} title="Café district">☕</span><span className="se-map-player" style={{left:(50+position.x*.42)+'%',top:(50+position.z*.24)+'%'}}>●</span></div>
+    <div className="se-map-art"><div className="se-map-road se-road-a"/><div className="se-map-road se-road-b"/><div className="se-map-road se-road-c"/><div className="se-map-road se-road-d"/><div className="se-map-road se-road-e"/><div className="se-map-road se-road-f"/><div className="se-map-block b1"/><div className="se-map-block b2"/><div className="se-map-block b3"/><div className="se-map-block b4"/><div className="se-map-block b5"/><div className="se-map-block b6"/><div className="se-map-block b7"/><div className="se-map-block b8"/><div className="se-map-block b9"/><div className="se-map-block b10"/><div className="se-map-block b11"/><div className="se-map-block b12"/><span className="se-map-pin se-pin-shop" style={{left:"50%",top:"50%"}} title="Your supermarket">⌂</span><span className="se-map-pin se-pin-supplier" style={{left:"44.5%",top:"39.9%"}} title="Wholesale market">▦</span><span className="se-map-pin se-pin-property" style={{left:"55.5%",top:"62.5%"}} title="Property office">⌖</span><span className="se-map-pin se-pin-cafe" style={{left:"55.5%",top:"33.2%"}} title="Café district">☕</span><span className="se-map-player" style={{left:(50+position.x*.42)+'%',top:(50+position.z*.24)+'%'}}>●</span></div>
     <div className="se-map-legend"><span><i className="shop-dot"/> Your shop</span><span><i className="supplier-dot"/> Wholesale</span><span><i className="property-dot"/> Property office</span><span><i className="cafe-dot"/> Café</span><span><i className="player-dot"/> You</span></div>
     <div className="se-map-location"><b>{insideShop?'SUPERMARKET':'CENTRAL DISTRICT'}</b><small>{insideShop?'Main store · shopping aisles':'Commercial neighbourhood'}</small></div>
    </aside>
