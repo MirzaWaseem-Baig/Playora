@@ -200,7 +200,7 @@ function ShopBuilding() {
   {[-4,0,4].map(x=><group key={x}><mesh position={[x,7.65,-15]}><boxGeometry args={[.18,.08,18]}/><meshStandardMaterial color="#fff0c9" emissive="#fff0c9" emissiveIntensity={1.5}/></mesh><pointLight position={[x,6.8,-14]} intensity={18} distance={17} color="#fff0d9"/></group>)}
  </group>;
 }
-function StoreCustomer({index}:{index:number}) {
+function StoreCustomer({index,activeBasket,isActive}:{index:number;activeBasket:CustomerBasket|null;isActive:boolean}) {
  const group=useRef<THREE.Group>(null);
  const leftLeg=useRef<THREE.Mesh>(null),rightLeg=useRef<THREE.Mesh>(null);
  const leftArm=useRef<THREE.Mesh>(null),rightArm=useRef<THREE.Mesh>(null);
@@ -226,12 +226,28 @@ function StoreCustomer({index}:{index:number}) {
   const segment=stages[stage];
   const progress=THREE.MathUtils.clamp((cycle-stops[stage])/(stops[stage+1]-stops[stage]),0,1);
   const from=route[segment.from],to=route[segment.to];
-  const moving=segment.walk&&segment.from!==segment.to;
-  if(group.current){
-   group.current.position.lerpVectors(from,to,moving?progress:0);
-   if(moving)group.current.rotation.y=Math.atan2(to.x-from.x,to.z-from.z);
-   else if(stage===6)group.current.rotation.y=Math.PI/2;
+  const ambientMoving=segment.walk&&segment.from!==segment.to;
+  let target=from,moving=ambientMoving,rotation=0;
+  if(isActive&&activeBasket){
+   // The same customer shown in the basket HUD now walks to an aisle, browses,
+   // approaches the till and heads for the exit as the checkout transaction runs.
+   const elapsed=Math.max(0,(Date.now()-activeBasket.startedAt)/1000);
+   const duration=4.8;
+   const aisleX=activeBasket.productId==='milk'||activeBasket.productId==='eggs'?-2.65:
+    activeBasket.productId==='bread'?-4.05:activeBasket.productId==='soap'?4.05:1.35;
+   const shopperRoute=[new THREE.Vector3(0,0,-4.9),new THREE.Vector3(aisleX,0,-13.2),new THREE.Vector3(aisleX,0,-16.1),new THREE.Vector3(.05,0,-18.2),new THREE.Vector3(2.45,0,-8.2-index*1.05)];
+   const phase=THREE.MathUtils.clamp(elapsed/duration,0,1)*4;
+   const leg=Math.min(3,Math.floor(phase)),legProgress=phase-leg;
+   target=shopperRoute[leg].clone().lerp(shopperRoute[leg+1],legProgress);
+   moving=leg===0||leg===1||leg===3;
+   if(moving)rotation=Math.atan2(shopperRoute[leg+1].x-shopperRoute[leg].x,shopperRoute[leg+1].z-shopperRoute[leg].z);
+   else rotation=Math.PI/2;
+  }else{
+   target=from.clone().lerp(to,ambientMoving?progress:0);
+   if(ambientMoving)rotation=Math.atan2(to.x-from.x,to.z-from.z);
+   else if(stage===6)rotation=Math.PI/2;
   }
+  if(group.current){group.current.position.copy(target);group.current.rotation.y=rotation;}
   const swing=moving?Math.sin(state.clock.elapsedTime*5+index)*.42:0;
   if(leftLeg.current)leftLeg.current.rotation.x=swing;
   if(rightLeg.current)rightLeg.current.rotation.x=-swing;
@@ -250,7 +266,7 @@ function StoreCustomer({index}:{index:number}) {
  </group>;
 }
 
-function SupermarketInterior() {
+function SupermarketInterior({activeBasket}:{activeBasket:CustomerBasket|null}) {
  const xs=[-4.1,-1.35,1.4,4.15], colors=['#d66b4f','#e4b84f','#6f9b75','#7094b0','#d9d0b7','#9a78a6'];
  return <group>
   <mesh position={[0,.13,-15]}><boxGeometry args={[10.8,.12,20.5]}/><meshStandardMaterial color="#b7b4a8"/></mesh>
@@ -262,7 +278,7 @@ function SupermarketInterior() {
   <mesh position={[3.85,.62,-7.2]} castShadow><boxGeometry args={[2.25,1.24,1.1]}/><meshStandardMaterial color="#344e4a"/></mesh>
   <mesh position={[3.85,1.28,-7.2]}><boxGeometry args={[2.3,.12,1.15]}/><meshStandardMaterial color="#d6b77f"/></mesh>
   <mesh position={[4.3,1.48,-7.05]}><boxGeometry args={[.42,.26,.32]}/><meshStandardMaterial color="#202b30" metalness={.45}/></mesh>
-  {Array.from({length:3},(_,i)=><StoreCustomer key={'store-customer-'+i} index={i}/>)}
+  {Array.from({length:3},(_,i)=><StoreCustomer key={'store-customer-'+i} index={i} activeBasket={activeBasket} isActive={Boolean(activeBasket&&((Number(activeBasket.customer.match(/\\d+$/)?.[0]??'1')-1)%3===i))}/>)}
   <pointLight position={[0,4.5,-14]} intensity={24} distance={26} color="#fff1d5"/>
  </group>;
 }
@@ -377,7 +393,7 @@ function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMovi
   {Array.from({length:6},(_,i)=><TrafficVehicle key={'traffic-'+i} index={i}/>)}
   <TrafficSignal position={[-8.8,0,-10]}/>
   <TrafficSignal position={[8.8,0,30]}/>
-  {insideShop&&<SupermarketInterior/>}
+  {insideShop&&<SupermarketInterior activeBasket={activeBasket}/>}
   <Player position={position} cameraMode={cameraMode} lookYaw={lookYaw} cameraDistance={cameraDistance} isMoving={isMoving}/>
  </>;
 }
