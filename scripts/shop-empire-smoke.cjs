@@ -125,6 +125,10 @@ function check(name, condition, detail = '') {
     check('Inventory shows shelf life and next expiry', await page.locator('.se-product-row').first().getByText(/Shelf life/).isVisible() && await page.locator('.se-product-row').first().getByText(/Next expiry/).isVisible());
     await page.getByRole('button', { name: /^hire$/i }).first().click();
     check('Cashier can be hired from store management', await page.getByRole('button', { name: /^release$/i }).count() === 1);
+    await page.getByRole('button', { name: /train · \$25\.00/i }).click();
+    check('Employee training increases skill level', await page.getByText('Skill 2/5').isVisible());
+    await page.getByRole('button', { name: /boost morale/i }).click();
+    check('Employee morale can be improved', await page.getByText('Morale 100%', { exact: false }).isVisible());
     await page.getByRole('button', { name: /borrow \$50,000/i }).click();
     check('Business loan adds working capital', await page.locator('.se-management-stats').getByText('LOAN BALANCE').isVisible());
     await page.getByRole('button', { name: /marketing: off/i }).click();
