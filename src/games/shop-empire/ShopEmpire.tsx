@@ -54,7 +54,6 @@ function Building({ position, size, color, windows = true }: { position: [number
 function Pedestrian({index}:{index:number}) {
  const group=useRef<THREE.Group>(null);
  const leftLeg=useRef<THREE.Mesh>(null),rightLeg=useRef<THREE.Mesh>(null);
- const direction=index%2===0?1:-1;
  const lane=index%4<2?-1:1;
  const start=-104+(index*23)%205;
  const palette=["#bd795d","#4e7180","#c3a36c","#71866e","#8b718e","#d0d0c7"];
