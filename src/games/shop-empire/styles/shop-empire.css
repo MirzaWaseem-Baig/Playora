@@ -39,3 +39,15 @@
  .se-controls{right:8px;top:315px;width:142px;padding:9px;font-size:8px;gap:6px}
  .se-controls small{font-size:8px}
 }
+
+
+/* Milestone 4B/4C — discoverable district markers and city-life polish */
+.se-pin-property{left:17%;top:62%;background:#d7a18b;color:#342c2b}
+.se-pin-cafe{right:18%;top:18%;background:#b9c9a2;color:#28362e}
+.se-map-pin[title]{cursor:help}
+.se-map-art:after{content:"N";position:absolute;right:7px;top:6px;z-index:4;color:#f3e4c5;font-size:9px;font-weight:900;text-shadow:0 1px 4px #000}
+.se-map-legend{row-gap:7px}
+@media(max-width:700px){
+ .se-pin-property{left:17%;top:62%}
+ .se-pin-cafe{right:18%;top:18%}
+}
