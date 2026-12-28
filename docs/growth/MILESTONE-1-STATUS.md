@@ -27,6 +27,17 @@ Shop Empire remains hidden from the public catalogue; its source and assets are 
 - Expanded the XML sitemap to include all three game landing pages.
 - Expanded Playwright smoke tests to open each landing page, verify SEO metadata and launch its game.
 
+
+## Milestone 3 — retention and player progress
+
+- Added a real daily completion objective tied to the rotating daily game; the daily challenge is marked complete only when that game's defined round-end condition is reached.
+- Persisted the daily completion for the current local calendar day.
+- Added a lifetime set of unique games tried, replacing the incorrect use of the short recent-games list for the Game Explorer milestone.
+- Added a locally persisted completed-round counter and a five-round achievement.
+- Added a Daily Finisher achievement and kept the visit streak clearly labeled as a visit-based streak.
+- Added keyboard arrow controls and accessible labels to Number Merge's directional buttons.
+- Expanded browser smoke coverage for keyboard play, local lifetime progress and the Game Explorer unlock.
+
 ## Verification
 
 - GitHub Actions run `52284463629` completed successfully: production build, Chromium installation and portal smoke tests passed.
