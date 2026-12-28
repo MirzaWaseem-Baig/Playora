@@ -533,7 +533,7 @@ function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMovi
   <color attach="background" args={['#b9cbd0']}/><fog attach="fog" args={['#b9cbd0',72,178]}/>
   <hemisphereLight args={['#d9e9f3','#69715f',1.12]}/>
   <ambientLight intensity={.34}/>
-  <directionalLight position={[-40,74,46]} intensity={3.05} castShadow shadow-mapSize={[2048,2048]} shadow-camera-left={-72} shadow-camera-right={72} shadow-camera-top={92} shadow-camera-bottom={-92} shadow-camera-near={1} shadow-camera-far={240} shadow-bias={-0.00018} shadow-normalBias={0.025} shadow-radius={4}/>
+  <directionalLight position={[-40,74,46]} intensity={3.05} castShadow shadow-mapSize={[1024,1024]} shadow-camera-left={-42} shadow-camera-right={42} shadow-camera-top={58} shadow-camera-bottom={-58} shadow-camera-near={1} shadow-camera-far={150} shadow-bias={-0.00018} shadow-normalBias={0.025} shadow-radius={4}/>
   <directionalLight position={[35,22,-40]} intensity={.62} color="#a9c8df"/>
   <mesh position={[-40,55,44]}><sphereGeometry args={[7,24,16]}/><meshBasicMaterial color="#fff0cb" toneMapped={false}/></mesh>
   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.08,0]} receiveShadow><planeGeometry args={[180,240]}/><meshStandardMaterial color="#858f85" roughness={1} metalness={0}/></mesh>
@@ -555,7 +555,7 @@ function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMovi
   {Array.from({length:13},(_,i)=>[-1,1].map(side=><group key={side+'-'+i} position={[side*10.8,0,-105+i*17]}>
    <mesh position={[0,2.3,0]}><cylinderGeometry args={[.07,.11,4.6,8]}/><meshStandardMaterial color="#39464a" metalness={.55}/></mesh>
    <mesh position={[side*.28,4.45,0]} rotation={[0,0,-side*.35]}><boxGeometry args={[.75,.12,.2]}/><meshStandardMaterial color="#e8d7ae" emissive="#f5dcae" emissiveIntensity={.75}/></mesh>
-   <pointLight position={[side*.3,4.25,0]} intensity={2.2} distance={8} color="#f7dfb4"/>
+   
   </group>))}
   {Array.from({length:11},(_,i)=>[-1,1].map(side=><Suspense key={'tree-'+side+'-'+i} fallback={null}><AssetModel src="/assets/games/shop-empire/models/tree-cluster.glb" position={[side*15,.9,-95+i*19]} scale={[1.55,3,1.55]}/></Suspense>))}
   <mesh position={[0,.02,-3.1]}><boxGeometry args={[12.5,.18,3.8]}/><meshStandardMaterial color="#c7c5bd"/></mesh><mesh position={[0,.02,3.4]}><boxGeometry args={[12.5,.18,3.8]}/><meshStandardMaterial color="#c7c5bd"/></mesh>
@@ -867,7 +867,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
    <div className="se-day"><span>BUSINESS DAY</span><b>{String(day).padStart(2,'0')}</b></div>
   </div>
   <div className="se-world">
-   <Canvas shadows={{type:THREE.PCFSoftShadowMap}} dpr={[1,2]} camera={{position:[0,4.2,15],fov:54,near:.1,far:420}} gl={{antialias:true,alpha:false,powerPreference:'high-performance',toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.08,outputColorSpace:THREE.SRGBColorSpace}}> 
+   <Canvas shadows={{type:THREE.PCFSoftShadowMap}} dpr={[1,1.25]} camera={{position:[0,4.2,15],fov:54,near:.1,far:280}} gl={{antialias:true,alpha:false,powerPreference:'high-performance',toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.08,outputColorSpace:THREE.SRGBColorSpace}}> 
     <CityScene position={position} cameraMode={cameraMode} insideShop={insideShop} lookYaw={lookYaw} cameraDistance={cameraDistance} isMoving={isMoving} activeBasket={activeBasket} products={products}/>
    </Canvas>
    <aside className="se-map">
