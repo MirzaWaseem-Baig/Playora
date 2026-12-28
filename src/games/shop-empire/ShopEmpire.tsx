@@ -75,6 +75,29 @@ function Pedestrian({index}:{index:number}) {
  </group>;
 }
 
+function DistrictLandmarks() {
+ return <>
+  <group position={[-13,0,-42]}>
+   <mesh position={[0,2.2,0]}><boxGeometry args={[9,4.4,7]}/><meshStandardMaterial color="#778b83"/></mesh>
+   <mesh position={[0,4.55,0]}><boxGeometry args={[9.3,.3,7.3]}/><meshStandardMaterial color="#3d5552"/></mesh>
+   <mesh position={[0,2.5,3.56]}><boxGeometry args={[5.6,2.7,.12]}/><meshStandardMaterial color="#263d3c"/></mesh>
+   <mesh position={[0,3.55,3.64]}><boxGeometry args={[6.8,.65,.16]}/><meshStandardMaterial color="#d7b579"/></mesh>
+  </group>
+  <group position={[13,0,52]}>
+   <mesh position={[0,2.1,0]}><boxGeometry args={[9,4.2,7]}/><meshStandardMaterial color="#b7b9ad"/></mesh>
+   <mesh position={[0,2.05,3.56]}><boxGeometry args={[7.5,3.2,.12]}/><meshStandardMaterial color="#7fa4a5" metalness={.2} roughness={.25}/></mesh>
+   <mesh position={[0,4.3,0]}><boxGeometry args={[9.4,.28,7.4]}/><meshStandardMaterial color="#4d6563"/></mesh>
+   <mesh position={[0,3.65,3.68]}><boxGeometry args={[5.8,.48,.15]}/><meshStandardMaterial color="#d6b579"/></mesh>
+  </group>
+  <group position={[13,0,-70]}>
+   <mesh position={[0,2.1,0]}><boxGeometry args={[8.5,4.2,7]}/><meshStandardMaterial color="#a88770"/></mesh>
+   <mesh position={[0,4.3,0]}><boxGeometry args={[8.8,.28,7.3]}/><meshStandardMaterial color="#4c5750"/></mesh>
+   <mesh position={[0,3.15,3.58]}><boxGeometry args={[6.4,.75,.2]}/><meshStandardMaterial color="#b66d52"/></mesh>
+   <mesh position={[0,1.65,3.62]}><boxGeometry args={[6.8,2.5,.12]}/><meshStandardMaterial color="#8db0ae" transparent opacity={.68}/></mesh>
+  </group>
+ </>;
+}
+
 function ShopBuilding() {
  return <group>
   <mesh position={[-5.7,4.1,-15]}><boxGeometry args={[.45,8.2,22]}/><meshStandardMaterial color="#d5d0c4"/></mesh>
@@ -196,6 +219,7 @@ function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMovi
   </group>))}
   <mesh position={[0,.02,-3.1]}><boxGeometry args={[12.5,.18,3.8]}/><meshStandardMaterial color="#c7c5bd"/></mesh><mesh position={[0,.02,3.4]}><boxGeometry args={[12.5,.18,3.8]}/><meshStandardMaterial color="#c7c5bd"/></mesh>
   <ShopBuilding/>
+  <DistrictLandmarks/>
   {Array.from({length:18},(_,i)=><group key={'district-'+i}>
    <Building position={[-27,0,-98+i*11]} size={[15,12+(i%4)*3,9]} color={['#8e9da0','#9b9b91','#b0a99c','#87999a'][i%4]}/>
    <Building position={[27,0,-98+i*11]} size={[15,13+((i+2)%4)*3,9]} color={['#9caaa2','#8e9da0','#a99d8d','#87999a'][i%4]}/>
@@ -232,6 +256,7 @@ function isWorldBlocked(x:number,z:number,insideShop:boolean) {
  if(x < (insideShop?-5:-55) || x > (insideShop?5:55) || z < (insideShop?-24:-108) || z > (insideShop?-5.2:108)) return true;
  if(insideShop) return false;
  if(z < -3.7 && z > -26.5 && Math.abs(x) < 5.15) return true;
+ for(const p of [{x:-13,z:-42,w:5.1,d:4.2},{x:13,z:52,w:5.1,d:4.2},{x:13,z:-70,w:4.9,d:4.2}]) if(Math.abs(x-p.x)<p.w&&Math.abs(z-p.z)<p.d)return true;
  for(let i=0;i<18;i++) {
   const buildingZ=-98+i*11;
   if(Math.abs(z-buildingZ)<5.15 && (Math.abs(x-27)<8.15 || Math.abs(x+27)<8.15)) return true;
@@ -258,6 +283,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
  const [showSummary,setShowSummary]=useState(false);
  const [report,setReport]=useState<DailyReport|null>(null);
  const [showManagement,setShowManagement]=useState(false);
+ const [selectedLandmark,setSelectedLandmark]=useState<'wholesale'|'property'|'cafe'|null>(null);
  const [saved,setSaved]=useState(false);
  const [help,setHelp]=useState(true);
  const [lookYaw,setLookYaw]=useState(0);
@@ -268,6 +294,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
  const [isMoving,setIsMoving]=useState(false);
  const pressedKeys=useRef<Set<string>>(new Set());
  const nearDoor=!insideShop&&position.z<0.2&&position.z>-4.8&&Math.abs(position.x)<2.3;
+ const nearbyLandmark=!insideShop?([{id:'wholesale' as const,x:-13,z:-42},{id:'property' as const,x:13,z:52},{id:'cafe' as const,x:13,z:-70}].find(p=>Math.hypot(position.x-p.x,position.z-p.z)<7)?.id??null):null;
  const totalUnits=products.reduce((n,p)=>n+p.stock,0);
  const inventoryValue=products.reduce((n,p)=>n+p.stock*p.cost,0);
 
@@ -329,11 +356,11 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
  const leaveShop=()=>{setInsideShop(false);setPosition({x:0,z:-2.2});setLookYaw(0);};
  useEffect(()=>{
   const interact=(event:KeyboardEvent)=>{
-   if(event.key.toLowerCase()!=='e'||showManagement||showSummary)return;
-   if(nearDoor)enterShop();else if(insideShop&&position.z>-7)leaveShop();
+   if(event.key.toLowerCase()!=='e'||showManagement||showSummary||selectedLandmark)return;
+   if(nearDoor)enterShop();else if(insideShop&&position.z>-7)leaveShop();else if(nearbyLandmark)setSelectedLandmark(nearbyLandmark);
   };
   window.addEventListener('keydown',interact);return()=>window.removeEventListener('keydown',interact);
- },[nearDoor,insideShop,showManagement,showSummary,position.z]);
+ },[nearDoor,nearbyLandmark,insideShop,showManagement,showSummary,selectedLandmark,position.z]);
 
  useEffect(()=>{
   try{
@@ -382,6 +409,16 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
    <div className="se-right-tools"><div className="se-camera-switch"><button className={cameraMode==='third'?'active':''} onClick={()=>setCameraMode('third')}>Third person</button><button className={cameraMode==='first'?'active':''} onClick={()=>setCameraMode('first')}>First person</button></div><button onClick={()=>setHelp(v=>!v)}>⌨ Controls</button><button onClick={()=>{const c=document.querySelector('.se-world canvas') as HTMLCanvasElement|null;if(c)void c.requestPointerLock();}}>🖱 Mouse look {mouseCaptured?'· ACTIVE':''}</button></div>
    {help&&<div className="se-controls"><b>MOVE</b><span>W A S D</span><b>LOOK</b><span>Mouse</span><b>ZOOM</b><span>Wheel</span><b>INTERACT</b><span>E</span><small>Click the 3D world to capture your mouse. Press Esc to release it.</small></div>}
    {nearDoor&&<button className="se-interact" onClick={enterShop}>E&nbsp; Enter your shop</button>}
+   {nearbyLandmark&&!nearDoor&&!insideShop&&<button className="se-interact" onClick={()=>setSelectedLandmark(nearbyLandmark)}>E&nbsp; Explore {nearbyLandmark==='wholesale'?'wholesale market':nearbyLandmark==='property'?'property office':'corner café'}</button>}
+   {selectedLandmark&&<div className="se-modal-backdrop"><section className="se-landmark-card">
+    <button className="se-close" onClick={()=>setSelectedLandmark(null)}>×</button>
+    <span className="se-kicker">METROVALE · DISTRICT DISCOVERY</span>
+    <h2>{selectedLandmark==='wholesale'?'Central Wholesale Market':selectedLandmark==='property'?'Metrovale Property Office':'The Corner Café'}</h2>
+    <p>{selectedLandmark==='wholesale'?'Your local supply hub. Browse your store catalogue, replenish shelves and plan purchases before the next business day.':selectedLandmark==='property'?'A place to scout commercial units and future branch locations. Property purchasing and branch ownership are planned for a later business milestone.':'A neighbourhood meeting spot. Customer services and social activities are planned for a later business milestone.'}</p>
+    {selectedLandmark==='wholesale'&&<button className="se-landmark-action" onClick={()=>{setSelectedLandmark(null);setShowManagement(true);}}>Open store supply orders →</button>}
+    <button className="se-landmark-secondary" onClick={()=>setSelectedLandmark(null)}>Back to exploring</button>
+   </section></div>}
+
    {insideShop&&<button className="se-interact" onClick={leaveShop}>E&nbsp; Return to the street</button>}
    <div className="se-bottom-bar"><div><small>OWNER</small><b>New Entrepreneur</b></div><div><small>AVAILABLE CASH</small><b>{money(cash)}</b></div><div><small>IN STOCK</small><b>{totalUnits} units</b></div><button onClick={()=>setShowManagement(true)}>Manage shop <span>↗</span></button><button onClick={endDay}>End business day <span>→</span></button></div>
    {showManagement&&<div className="se-modal-backdrop"><section className="se-management">
@@ -400,6 +437,6 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
     <button onClick={()=>setShowSummary(false)}>Continue to day {day} <span>→</span></button>
    </section></div>}
   </div>
-  <div className="se-footer-note">MILESTONE 04A · EXPLORATION CONTROLS <span>WASD TO MOVE · MANAGE STOCK · SET PRICES · CLOSE DAY</span></div>
+  <div className="se-footer-note">MILESTONE 04D · INTERACTIVE DISTRICT LANDMARKS <span>WASD TO MOVE · MANAGE STOCK · SET PRICES · CLOSE DAY</span></div>
  </div>;
 }
