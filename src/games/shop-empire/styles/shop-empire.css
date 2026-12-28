@@ -87,3 +87,10 @@
 .se-live-sales footer{padding-top:8px;font-size:8px;letter-spacing:.7px;color:#a9b8b3;text-transform:uppercase}
 @media(max-width:900px){.se-live-sales{right:10px;top:154px;width:220px}}
 @media(max-width:700px){.se-live-sales{right:8px;top:302px;width:178px;padding:8px}.se-live-sales header b,.se-live-sales header span{font-size:7px}.se-sale-event{padding:5px 0}.se-sale-event b,.se-sale-event strong{font-size:8px}.se-sale-event small,.se-live-sales footer,.se-live-sales p{font-size:7px}}
+
+
+/* Milestone 5F — operations metrics and inventory alerts */
+.se-management-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.se-management-stats em{font-size:8px;font-style:normal;color:#4f8963;font-weight:800}
+.se-stock-warning{font-size:8px;font-style:normal;color:#b65e45;font-weight:900;letter-spacing:.5px}
+@media(max-width:700px){.se-management-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
