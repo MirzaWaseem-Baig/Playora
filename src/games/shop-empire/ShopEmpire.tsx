@@ -267,14 +267,23 @@ function StoreCustomer({index,activeBasket,isActive}:{index:number;activeBasket:
  </group>;
 }
 
-function SupermarketInterior({activeBasket}:{activeBasket:CustomerBasket|null}) {
+function SupermarketInterior({activeBasket,products}:{activeBasket:CustomerBasket|null;products:Product[]}) {
  const xs=[-4.1,-1.35,1.4,4.15], colors=['#d66b4f','#e4b84f','#6f9b75','#7094b0','#d9d0b7','#9a78a6'];
  return <group>
   <mesh position={[0,.13,-15]}><boxGeometry args={[10.8,.12,20.5]}/><meshStandardMaterial color="#b7b4a8"/></mesh>
   {xs.map((x,k)=><group key={x} position={[x,0,-15]}>
    <mesh position={[0,1.25,0]} castShadow><boxGeometry args={[.16,2.5,13.2]}/><meshStandardMaterial color="#53635e" metalness={.25}/></mesh>
-   {[.65,1.25,1.85].map((y,l)=><group key={y}><mesh position={[0,y,0]}><boxGeometry args={[.9,.08,13.3]}/><meshStandardMaterial color="#d6c6a9"/></mesh>{Array.from({length:12},(_,i)=><mesh key={i} position={[.1,y+.2,-5.7+i*1.02]}><boxGeometry args={[.48,.34,.52]}/><meshStandardMaterial color={colors[(i+l+k)%colors.length]}/></mesh>)}</group>)}
+   {[.65,1.25,1.85].map((y,l)=><group key={y}><mesh position={[0,y,0]}><boxGeometry args={[.9,.08,13.3]}/><meshStandardMaterial color="#d6c6a9"/></mesh></group>)}
   </group>)}
+  {products.map((product,index)=>{
+   const rack=product.category==='Bakery'||product.category==='Dairy'?0:product.category==='Drinks'?1:product.category==='Snacks'||product.category==='Pantry'?2:3;
+   const level=[.65,1.25,1.85][index%3];
+   const facings=Math.min(8,Math.ceil(product.stock/2));
+   const shade=['#d66b4f','#e4b84f','#6f9b75','#7094b0','#d9d0b7','#9a78a6'][index%6];
+   return <group key={'shelf-stock-'+product.id} position={[xs[rack],0,-15]}>
+    {Array.from({length:facings},(_,f)=><mesh key={f} position={[-.31+(f%4)*.2,level+.2,-5.55+Math.floor(f/4)*.42+Math.floor(index/4)*1.15]} castShadow><boxGeometry args={[.17,.32,.34]}/><meshStandardMaterial color={shade} roughness={.72}/></mesh>)}
+   </group>;
+  })}
   {[-3.7,-1.25,1.25,3.7].map(x=><group key={x} position={[x,1.55,-24.1]}><mesh><boxGeometry args={[2.15,3.1,1.25]}/><meshStandardMaterial color="#455c60" metalness={.3}/></mesh><mesh position={[0,0,.64]}><boxGeometry args={[1.85,2.75,.035]}/><meshStandardMaterial color="#a9c9c9" transparent opacity={.32}/></mesh></group>)}
   <mesh position={[3.85,.62,-7.2]} castShadow><boxGeometry args={[2.25,1.24,1.1]}/><meshStandardMaterial color="#344e4a"/></mesh>
   <mesh position={[3.85,1.28,-7.2]}><boxGeometry args={[2.3,.12,1.15]}/><meshStandardMaterial color="#d6b77f"/></mesh>
@@ -394,7 +403,7 @@ function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMovi
   {Array.from({length:6},(_,i)=><TrafficVehicle key={'traffic-'+i} index={i}/>)}
   <TrafficSignal position={[-8.8,0,-10]}/>
   <TrafficSignal position={[8.8,0,30]}/>
-  {insideShop&&<SupermarketInterior activeBasket={activeBasket}/>}
+  {insideShop&&<SupermarketInterior activeBasket={activeBasket} products={products}/>}
   <Player position={position} cameraMode={cameraMode} lookYaw={lookYaw} cameraDistance={cameraDistance} isMoving={isMoving}/>
  </>;
 }
