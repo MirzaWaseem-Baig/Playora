@@ -41,6 +41,8 @@ Shop Empire remains hidden from the public catalogue; its source and assets are 
 - Added a `daily_challenge_complete` event to the vendor-neutral analytics bridge.
 - Directly opened game URLs now count as starts and unique games tried, just like catalogue launches.
 - Expanded browser smoke coverage for keyboard play, direct-link progress, lifetime milestones, Reaction Rush's completion summary and post-round actions.
+- Added CI bundle budgets: JavaScript 300 KiB raw / 100 KiB gzip; CSS 75 KiB raw / 20 KiB gzip. Initial measured build was about 252 KiB JS / 78 KiB gzip and 58 KiB CSS / 12 KiB gzip.
+- Added consistent visible keyboard focus styles across links and controls.
 
 ## Verification
 
