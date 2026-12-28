@@ -66,9 +66,12 @@ function check(name, condition, detail = '') {
     check('Browser created a WebGL context', canvasInfo.webgl);
     await page.screenshot({ path: path.join(outputDir, '01-city-third-person.png'), fullPage: true });
 
-    const cameraButton = page.getByRole('button', { name: /third person|first person/i }).first();
+    const cameraButton = page.getByRole('button', { name: /first person/i });
     await cameraButton.click();
-    await page.getByRole('button', { name: /first person/i }).waitFor({ state: 'visible' });
+    await page.waitForFunction(() => {
+      const active = document.querySelector('.se-camera-switch button.active');
+      return active?.textContent?.toLowerCase().includes('first person');
+    });
     await page.waitForTimeout(900);
     check('Camera switches to first person', true);
     await page.screenshot({ path: path.join(outputDir, '02-city-first-person.png'), fullPage: true });
@@ -90,7 +93,7 @@ function check(name, condition, detail = '') {
     await enterButton.waitFor({ state: 'visible', timeout: 10000 });
     check('Player movement reaches the shop entrance', await enterButton.isVisible());
     await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'e', bubbles: true })));
-    await page.locator('.se-map-location b').getByText('FIRST STORE').waitFor({ state: 'visible', timeout: 10000 });
+    await page.locator('.se-map-location b').getByText('SUPERMARKET').waitFor({ state: 'visible', timeout: 10000 });
     await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keyup', { key: 'e', bubbles: true })));
     check('E interaction enters the shop interior', true);
     await page.waitForTimeout(900);
