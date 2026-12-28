@@ -679,3 +679,12 @@ This targets a confirmed source of avoidable CPU work, but it is not a measured 
 - Added value-aware comparators for procedural building placements and GLB instances. The comparators compare tuple contents rather than array identity because scene placement tuples are authored inline.
 - Moving traffic models still update their animation mixer and transform in the render loop; memoisation only skips unnecessary React component reconciliation when their inputs have not changed.
 - This complements the 50 ms UI position snapshot introduced in the previous pass. Browser CI and real-device profiling are still required to quantify the benefit.
+
+
+## 50. Instanced city road markings (28 December 2026)
+
+- Replaced repeated transverse street markings, curb accents, crosswalk edge lines and cross-street lane dashes with four InstancedMesh batches.
+- The batched geometry preserves the existing road layout and material colours while reducing dozens of separately submitted road-marking meshes to four instanced draw calls.
+- Instance transforms are built once on mount and uploaded once; the road-marking batches do not perform per-frame CPU updates.
+- This optimisation changes only static presentation geometry. Collision, traffic, pedestrian, business and save systems are unchanged.
+- Visual alignment and draw-call/FPS impact still require a passing browser run and inspection on representative devices.
