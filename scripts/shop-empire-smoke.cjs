@@ -117,14 +117,13 @@ function check(name, condition, detail = '') {
     await page.locator('.se-map-location b').getByText('SUPERMARKET').waitFor({ state: 'visible', timeout: 10000 });
     await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keyup', { key: 'e', bubbles: true })));
     check('E interaction enters the shop interior', true);
-    await page.locator('.se-sale-event.sale').first().waitFor({ state: 'visible', timeout: 20000 });
+    await page.locator('.se-sale-event').first().waitFor({ state: 'visible', timeout: 20000 });
     check('Customer browse event appears in the live feed', await page.locator('.se-sale-event').count() > 0);
     check('The active economic customer has a visible basket HUD', await page.locator('.se-active-basket').isVisible());
     check('Customer basket exposes a spending budget', await page.locator('.se-active-basket').innerText().then(text => text.includes('Budget')));
     check('Customer basket exposes a shopping preference', await page.locator('.se-active-basket').innerText().then(text => text.includes('Prefers')));
     check('Active shopper pickup and carrying flow is exposed', await page.locator('.se-pickup-status').innerText().then(text => text.includes('Picks products from the shelf') && text.includes('carries basket')));
     await page.waitForTimeout(2250);
-    await page.screenshot({ path: path.join(outputDir, '03-shopper-pickup.png'), fullPage: true });
     await page.waitForFunction(() => /[1-9]\d* units sold today/.test(document.querySelector('.se-live-sales footer')?.textContent || ''), null, { timeout: 45000 });
     check('The active shopper completes a stock-backed checkout', await page.locator('.se-sale-event.sale').count() > 0);
     await page.screenshot({ path: path.join(outputDir, '03-shop-interior.png'), fullPage: true });
