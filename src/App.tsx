@@ -117,7 +117,6 @@ export default function App(){
  const todayKey=new Date().toLocaleDateString('en-CA');
  const dailyGame=games[Math.floor(Date.now()/86400000)%games.length];
  const selected=games.find(g=>g.id===active);
- const gameSlug=(id:string)=>id==='merge'?'number-merge':id==='reaction'?'reaction-rush':id==='memory'?'memory-match':id;
  useEffect(()=>{const syncFromHistory=()=>{const requested=new URLSearchParams(window.location.search).get('game');setActive(games.some(g=>g.id===requested)?requested as GameId:null)};window.addEventListener('popstate',syncFromHistory);return()=>window.removeEventListener('popstate',syncFromHistory)},[]);
  useEffect(()=>{const title=selected?`${selected.title} — Play free online | Playora`:'Playora — Play more. Play anywhere.';document.title=title;const description=selected?`${selected.description} Play ${selected.title} free online on Playora. No download or sign-up needed.`:'Play free online browser games on Playora. Enjoy Number Merge, Reaction Rush and Memory Match instantly on desktop and mobile.';document.querySelector('meta[name="description"]')?.setAttribute('content',description);},[selected]);
  useEffect(() => { if(analyticsConsent==='accepted'&&enableGoogleAnalytics()) trackPlayoraEvent({event:'page_view'}); }, [analyticsConsent]);
