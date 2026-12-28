@@ -202,9 +202,9 @@ function ShopBuilding() {
  </group>;
 }
 function StoreCustomer({index,activeBasket,isActive}:{index:number;activeBasket:CustomerBasket|null;isActive:boolean}) {
- const group=useRef<THREE.Group>(null);
+ const group=useRef<THREE.Group>(null),carriedBasket=useRef<THREE.Group>(null);
  const leftLeg=useRef<THREE.Mesh>(null),rightLeg=useRef<THREE.Mesh>(null);
- const leftArm=useRef<THREE.Mesh>(null),rightArm=useRef<THREE.Mesh>(null);
+ const leftArm=useRef<THREE.Group>(null),rightArm=useRef<THREE.Group>(null);
  const colors=["#bd795d","#54798a","#8b765f","#71866e"];
  const route=[
   new THREE.Vector3(0,0,-4.9),
@@ -220,6 +220,7 @@ function StoreCustomer({index,activeBasket,isActive}:{index:number;activeBasket:
   {from:4,to:4,walk:false},{from:4,to:5,walk:true}
  ];
  const stops=[0,4,11,16,21,26,32,37,42];
+ const productColors:Record<string,string>={bread:"#d6a05e",milk:"#e9eee8",eggs:"#d9c48c",water:"#6ca9c8",soda:"#b85d48",chips:"#e4b84f",soap:"#8eabc2",coffee:"#80614c"};
  useFrame(state=>{
   const cycle=(state.clock.elapsedTime+index*7)%42;
   let stage=0;
@@ -228,32 +229,45 @@ function StoreCustomer({index,activeBasket,isActive}:{index:number;activeBasket:
   const progress=THREE.MathUtils.clamp((cycle-stops[stage])/(stops[stage+1]-stops[stage]),0,1);
   const from=route[segment.from],to=route[segment.to];
   const ambientMoving=segment.walk&&segment.from!==segment.to;
-  let target=from,moving=ambientMoving,rotation=0;
+  let target=from,moving=ambientMoving,rotation=0,elapsed=0,pickup=0,carrying=false;
   if(isActive&&activeBasket){
-   // The same customer shown in the basket HUD now walks to an aisle, browses,
-   // approaches the till and heads for the exit as the checkout transaction runs.
-   const elapsed=Math.max(0,(Date.now()-activeBasket.startedAt)/1000);
-   const duration=2.2;
-   const aisleX=activeBasket.productId==='milk'||activeBasket.productId==='eggs'?-2.65:
-    activeBasket.productId==='bread'?-4.05:activeBasket.productId==='soap'?4.05:1.35;
-   const shopperRoute=[new THREE.Vector3(0,0,-4.9),new THREE.Vector3(aisleX,0,-13.2),new THREE.Vector3(aisleX,0,-16.1),new THREE.Vector3(.05,0,-18.2),new THREE.Vector3(2.45,0,-8.2-index*1.05)];
-   const phase=THREE.MathUtils.clamp(elapsed/duration,0,1)*4;
-   const leg=Math.min(3,Math.floor(phase)),legProgress=phase-leg;
-   target=shopperRoute[leg].clone().lerp(shopperRoute[leg+1],legProgress);
-   moving=leg===0||leg===1||leg===3;
-   if(moving)rotation=Math.atan2(shopperRoute[leg+1].x-shopperRoute[leg].x,shopperRoute[leg+1].z-shopperRoute[leg].z);
-   else rotation=Math.PI/2;
+   // One shared customer now walks to the selected shelf, reaches for stock,
+   // collects the products into a hand basket, then carries it to the till.
+   elapsed=Math.max(0,(Date.now()-activeBasket.startedAt)/1000);
+   const aisleX=activeBasket.productId==='milk'||activeBasket.productId==='eggs'?-4.1:
+    activeBasket.productId==='bread'?-4.1:activeBasket.productId==='soap'?4.15:
+    activeBasket.productId==='water'||activeBasket.productId==='soda'?-1.35:1.4;
+   const entrance=new THREE.Vector3(0,0,-4.9);
+   const aisleEntry=new THREE.Vector3(aisleX,0,-13.2);
+   const shelf=new THREE.Vector3(aisleX,0,-15.45);
+   const queue=new THREE.Vector3(2.45,0,-8.2-index*1.05);
+   if(elapsed<1.25){
+    const p=THREE.MathUtils.clamp(elapsed/1.25,0,1);target=entrance.clone().lerp(aisleEntry,p);moving=true;
+    rotation=Math.atan2(aisleEntry.x-entrance.x,aisleEntry.z-entrance.z);
+   }else if(elapsed<2.1){
+    const p=THREE.MathUtils.clamp((elapsed-1.25)/.85,0,1);target=aisleEntry.clone().lerp(shelf,p);moving=true;
+    rotation=Math.atan2(shelf.x-aisleEntry.x,shelf.z-aisleEntry.z);
+   }else if(elapsed<2.85){
+    target=shelf;moving=false;rotation=Math.PI;
+    pickup=THREE.MathUtils.clamp((elapsed-2.1)/.75,0,1);
+   }else if(elapsed<4.35){
+    const p=THREE.MathUtils.clamp((elapsed-2.85)/1.5,0,1);target=shelf.clone().lerp(queue,p);moving=true;carrying=true;
+    rotation=Math.atan2(queue.x-shelf.x,queue.z-shelf.z);
+   }else{
+    target=queue;moving=false;carrying=true;rotation=Math.atan2(queue.x-shelf.x,queue.z-shelf.z);
+   }
   }else{
    target=from.clone().lerp(to,ambientMoving?progress:0);
    if(ambientMoving)rotation=Math.atan2(to.x-from.x,to.z-from.z);
    else if(stage===6)rotation=Math.PI/2;
   }
   if(group.current){group.current.position.copy(target);group.current.rotation.y=rotation;}
+  if(carriedBasket.current)carriedBasket.current.visible=carrying;
   const swing=moving?Math.sin(state.clock.elapsedTime*5+index)*.42:0;
   if(leftLeg.current)leftLeg.current.rotation.x=swing;
   if(rightLeg.current)rightLeg.current.rotation.x=-swing;
-  if(leftArm.current)leftArm.current.rotation.x=-swing*.65;
-  if(rightArm.current)rightArm.current.rotation.x=swing*.65;
+  if(leftArm.current){leftArm.current.rotation.x=pickup>0?pickup*1.05:carrying?-.18:-swing*.65;leftArm.current.rotation.z=pickup>0?-.18:carrying?-.12:0;}
+  if(rightArm.current){rightArm.current.rotation.x=pickup>0?pickup*.82:carrying?-.16:swing*.65;rightArm.current.rotation.z=pickup>0?.18:carrying?.12:0;}
  });
  return <group ref={group}>
   <mesh position={[0,.88,0]} castShadow><capsuleGeometry args={[.19,.48,5,10]}/><meshStandardMaterial color={colors[index%colors.length]} roughness={.86}/></mesh>
@@ -262,8 +276,32 @@ function StoreCustomer({index,activeBasket,isActive}:{index:number;activeBasket:
   <mesh position={[0,.34,-.18]}><boxGeometry args={[.32,.28,.22]}/><meshStandardMaterial color="#a98556" roughness={.85}/></mesh>
   <mesh ref={leftLeg} position={[-.1,.33,0]}><capsuleGeometry args={[.07,.46,4,8]}/><meshStandardMaterial color="#34434a"/></mesh>
   <mesh ref={rightLeg} position={[.1,.33,0]}><capsuleGeometry args={[.07,.46,4,8]}/><meshStandardMaterial color="#34434a"/></mesh>
-  <mesh ref={leftArm} position={[-.25,.82,0]}><capsuleGeometry args={[.06,.38,4,8]}/><meshStandardMaterial color={colors[index%colors.length]}/></mesh>
-  <mesh ref={rightArm} position={[.25,.82,0]}><capsuleGeometry args={[.06,.38,4,8]}/><meshStandardMaterial color={colors[index%colors.length]}/></mesh>
+  <group ref={leftArm} position={[-.25,.82,0]}><mesh position={[0,-.18,0]}><capsuleGeometry args={[.06,.38,4,8]}/><meshStandardMaterial color={colors[index%colors.length]}/></mesh><mesh position={[0,-.4,-.015]}><sphereGeometry args={[.065,10,8]}/><meshStandardMaterial color="#b97959"/></mesh></group>
+  <group ref={rightArm} position={[.25,.82,0]}><mesh position={[0,-.18,0]}><capsuleGeometry args={[.06,.38,4,8]}/><meshStandardMaterial color={colors[index%colors.length]}/></mesh><mesh position={[0,-.4,-.015]}><sphereGeometry args={[.065,10,8]}/><meshStandardMaterial color="#b97959"/></mesh></group>
+  <group ref={carriedBasket} position={[.34,.57,-.24]} visible={false}>
+   <mesh position={[0,0,0]}><boxGeometry args={[.42,.12,.32]}/><meshStandardMaterial color="#a77c4c" roughness={.82}/></mesh>
+   {[-.19,.19].map(x=><mesh key={x} position={[x,.12,0]}><boxGeometry args={[.035,.24,.32]}/><meshStandardMaterial color="#b78d59"/></mesh>)}
+   {[-.13,.13].map(z=><mesh key={z} position={[0,.12,z]}><boxGeometry args={[.38,.24,.035]}/><meshStandardMaterial color="#b78d59"/></mesh>)}
+   {activeBasket?.items.flatMap((line,lineIndex)=>Array.from({length:Math.min(2,line.quantity)},(_,unit)=><mesh key={line.productId+'-'+unit} position={[-.1+(lineIndex%2)*.2,.2+Math.floor(unit/2)*.1,-.08+(lineIndex%2)*.1]}><boxGeometry args={[.13,.2,.13]}/><meshStandardMaterial color={productColors[line.productId]??"#9a9b8d"}/></mesh>))}
+  </group>
+ </group>;
+}
+
+function PickupProduct({startedAt,from,to,color,index}:{startedAt:number;from:[number,number,number];to:[number,number,number];color:string;index:number}) {
+ const group=useRef<THREE.Group>(null);
+ const start=new THREE.Vector3(...from),finish=new THREE.Vector3(...to);
+ useFrame(()=>{
+  if(!group.current)return;
+  const elapsed=(Date.now()-startedAt)/1000;
+  const progress=THREE.MathUtils.clamp((elapsed-2.1-index*.08)/.72,0,1);
+  const eased=progress*progress*(3-2*progress);
+  group.current.position.lerpVectors(start,finish,eased);
+  group.current.rotation.z=Math.sin(progress*Math.PI)*.28;
+  group.current.visible=elapsed>=2.1+index*.08&&elapsed<=2.88+index*.08;
+ });
+ return <group ref={group} position={from} visible={false}>
+  <mesh castShadow><boxGeometry args={[.2,.3,.2]}/><meshStandardMaterial color={color} roughness={.66}/></mesh>
+  <mesh position={[0,.17,0]}><boxGeometry args={[.11,.035,.11]}/><meshStandardMaterial color="#e9dfc7"/></mesh>
  </group>;
 }
 
@@ -309,6 +347,15 @@ function SupermarketInterior({activeBasket,products}:{activeBasket:CustomerBaske
    return <group key={'shelf-stock-'+product.id} position={[xs[rack],0,-15]}>
     {Array.from({length:facings},(_,f)=><mesh key={f} position={[-.31+(f%4)*.2,level+.2,-5.55+Math.floor(f/4)*.42+Math.floor(index/4)*1.15]} castShadow><boxGeometry args={[.17,.32,.34]}/><meshStandardMaterial color={shade} roughness={.72}/></mesh>)}
    </group>;
+  })}
+  {activeBasket?.items.map((line,lineIndex)=>{
+   const productIndex=products.findIndex(product=>product.id===line.productId);
+   const product=products[productIndex];
+   if(!product||productIndex<0)return null;
+   const rack=product.category==='Bakery'||product.category==='Dairy'?0:product.category==='Drinks'?1:product.category==='Snacks'||product.category==='Pantry'?2:3;
+   const aisleX=activeBasket.productId==='milk'||activeBasket.productId==='eggs'||activeBasket.productId==='bread'?-4.1:
+    activeBasket.productId==='soap'?4.15:activeBasket.productId==='water'||activeBasket.productId==='soda'?-1.35:1.4;
+   return Array.from({length:Math.min(2,line.quantity)},(_,unit)=><PickupProduct key={'pickup-'+line.productId+'-'+unit} startedAt={activeBasket.startedAt} from={[xs[rack],([.65,1.25,1.85][productIndex%3])+.42,-20.55+Math.floor(productIndex/4)*1.15]} to={[aisleX+.34+lineIndex*.12,1.12,-15.62]} color={['#d66b4f','#e4b84f','#6f9b75','#7094b0','#d9d0b7','#9a78a6'][productIndex%6]} index={lineIndex*2+unit}/>);
   })}
   {[-3.7,-1.25,1.25,3.7].map(x=><group key={x} position={[x,1.55,-24.1]}><mesh><boxGeometry args={[2.15,3.1,1.25]}/><meshStandardMaterial color="#455c60" metalness={.3}/></mesh><mesh position={[0,0,.64]}><boxGeometry args={[1.85,2.75,.035]}/><meshStandardMaterial color="#a9c9c9" transparent opacity={.32}/></mesh></group>)}
   {/* Physical checkout lane, conveyor belt, scanner and point-of-sale display. */}
@@ -738,7 +785,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
    </aside>
    <div className="se-world-status"><span className="se-status-dot"/> WORLD ACTIVE <span>·</span> {saved?'SAVED':'AUTO-SAVE ON'}</div>
    <div className="se-city-activity"><i/> {insideShop?'STORE ACTIVE · BASKETS & LIVE CHECKOUT':'CITY LIFE · 6 VEHICLES · 8 PEDESTRIANS'}</div>
-   {insideShop&&<div className="se-live-sales"><header><b>LIVE SHOPPING & CHECKOUT</b><span>DAILY {money(dailySales.revenue)}</span></header>{activeBasket&&<div className="se-active-basket"><b>{activeBasket.customer} · BASKET</b><span>{activeBasket.items.map(line=>line.quantity+' × '+line.productName).join(' · ')}</span><small>Budget {money(activeBasket.budget)} · Prefers {activeBasket.preference} · Browsing before checkout…</small></div>}{saleEvents.length?saleEvents.slice(0,3).map(event=><div className={'se-sale-event '+event.status} key={event.id}><span><b>{event.customer}</b><small>{event.items} · {event.time}</small></span><strong>{event.status==='sale'?'+'+money(event.total):'MISSED'}</strong></div>):<p>Customers are browsing. First sale is on its way…</p>}<footer>{dailySales.units} units sold today</footer></div>}
+   {insideShop&&<div className="se-live-sales"><header><b>LIVE SHOPPING & CHECKOUT</b><span>DAILY {money(dailySales.revenue)}</span></header>{activeBasket&&<div className="se-active-basket"><b>{activeBasket.customer} · BASKET</b><span>{activeBasket.items.map(line=>line.quantity+' × '+line.productName).join(' · ')}</span><small className="se-pickup-status">Budget {money(activeBasket.budget)} · Prefers {activeBasket.preference} · Picks products from the shelf, carries basket to checkout…</small></div>}{saleEvents.length?saleEvents.slice(0,3).map(event=><div className={'se-sale-event '+event.status} key={event.id}><span><b>{event.customer}</b><small>{event.items} · {event.time}</small></span><strong>{event.status==='sale'?'+'+money(event.total):'MISSED'}</strong></div>):<p>Customers are browsing. First sale is on its way…</p>}<footer>{dailySales.units} units sold today</footer></div>}
    <div className="se-right-tools"><div className="se-camera-switch"><button className={cameraMode==='third'?'active':''} onClick={()=>setCameraMode('third')}>Third person</button><button className={cameraMode==='first'?'active':''} onClick={()=>setCameraMode('first')}>First person</button></div><button onClick={()=>setHelp(v=>!v)}>⌨ Controls</button><button onClick={()=>{const c=document.querySelector('.se-world canvas') as HTMLCanvasElement|null;if(c)void c.requestPointerLock();}}>🖱 Mouse look {mouseCaptured?'· ACTIVE':''}</button></div>
    {help&&<div className="se-controls"><b>MOVE</b><span>W A S D</span><b>LOOK</b><span>Mouse</span><b>ZOOM</b><span>Wheel</span><b>INTERACT</b><span>E</span><small>Click the 3D world to capture your mouse. Press Esc to release it.</small></div>}
    {nearDoor&&<button className="se-interact" onClick={enterShop}>E&nbsp; Enter your shop</button>}
