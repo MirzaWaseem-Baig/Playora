@@ -114,7 +114,7 @@ export default function App(){
  const recordGameStart=(id:GameId)=>{setRecent(old=>[id,...old.filter(x=>x!==id)].slice(0,4));setPlayedGames(old=>old.includes(id)?old:[...old,id]);setGamesStarted(count=>{const next=count+1;try{localStorage.setItem('playora-games-started',String(next))}catch{}return next});trackPlayoraEvent({event:'game_start',game_id:id});};
  const playGame=(id:GameId)=>{window.history.pushState({playoraGame:id},'',`/?game=${id}`);tone();recordGameStart(id);setActive(id);};
  useEffect(()=>{if(active&&!initialGameStartHandled.current){initialGameStartHandled.current=true;recordGameStart(active)}},[]);
- const completeGame=(id:GameId)=>{trackPlayoraEvent({event:'game_complete',game_id:id});setGamesCompleted(count=>{const next=count+1;try{localStorage.setItem('playora-games-completed',String(next))}catch{}return next});if(id===dailyGame.id&&!dailyChallengeDone){setDailyChallengeDone(true);try{localStorage.setItem('playora-daily-complete',todayKey)}catch{}}};
+ const completeGame=(id:GameId)=>{trackPlayoraEvent({event:'game_complete',game_id:id});setGamesCompleted(count=>{const next=count+1;try{localStorage.setItem('playora-games-completed',String(next))}catch{}return next});if(id===dailyGame.id&&!dailyChallengeDone){setDailyChallengeDone(true);trackPlayoraEvent({event:'daily_challenge_complete',game_id:id});try{localStorage.setItem('playora-daily-complete',todayKey)}catch{}}};
  const restartGame=(id:GameId)=>trackPlayoraEvent({event:'game_restart',game_id:id});
  const toggleFavorite=(id:GameId)=>{tone(680);setFavorites(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);};
  const randomGame=()=>playGame(games[Math.floor(Math.random()*games.length)].id);
