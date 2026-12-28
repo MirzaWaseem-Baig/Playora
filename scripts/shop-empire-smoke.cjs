@@ -27,7 +27,7 @@ function check(name, condition, detail = '') {
   await page.addInitScript(() => {
     window.localStorage.setItem('playora-shop-empire-save-v1', JSON.stringify({
       day: 1,
-      position: { x: 0, z: -2.0 },
+      position: { x: 0, z: 8 },
       camera: 'third',
       cash: 250000
     }));
@@ -94,6 +94,20 @@ function check(name, condition, detail = '') {
     const inputHits = await page.evaluate(() => window.__playoraKeyListenerHits || []);
     check('Browser delivered W key events to game listeners', inputHits.some(hit => hit.type === 'keydown' && hit.key.toLowerCase() === 'w'), JSON.stringify(inputHits));
     check('W key changes the player position', beforeMove !== afterMove, `before: ${beforeMove}; after: ${afterMove}`);
+
+    // Reposition through the saved game checkpoint so entrance/customer checks
+    // are deterministic and independent of headless movement speed.
+    await page.evaluate(() => {
+      const saved = JSON.parse(window.localStorage.getItem('playora-shop-empire-save-v1') || '{}');
+      window.localStorage.setItem('playora-shop-empire-save-v1', JSON.stringify({
+        ...saved, day: 1, position: { x: 0, z: -2 }, camera: 'first'
+      }));
+    });
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.getByRole('link', { name: /games/i }).first().click();
+    await page.getByRole('heading', { name: 'Shop Empire' }).waitFor({ state: 'visible', timeout: 15000 });
+    await page.getByRole('button', { name: /play game/i }).last().click();
+    await page.locator('.shop-empire').waitFor({ state: 'visible', timeout: 20000 });
 
     const enterButton = page.getByRole('button', { name: /enter your shop/i });
     await enterButton.waitFor({ state: 'visible', timeout: 10000 });
