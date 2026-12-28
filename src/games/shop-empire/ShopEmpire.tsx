@@ -457,7 +457,8 @@ function SkyDome() {
   }} vertexShader={`varying vec3 vWorldPosition;
    void main(){vec4 worldPosition=modelMatrix*vec4(position,1.0);vWorldPosition=worldPosition.xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`}
   fragmentShader={`uniform vec3 topColor;uniform vec3 horizonColor;uniform vec3 sunDirection;varying vec3 vWorldPosition;
-   void main(){vec3 direction=normalize(vWorldPosition);float h=max(direction.y,0.0);vec3 sky=mix(horizonColor,topColor,pow(h,.72));float sun=max(dot(direction,normalize(sunDirection)),0.0);float glow=pow(sun,24.0)*.13+pow(sun,420.0)*1.15;sky+=vec3(1.0,.76,.49)*glow;gl_FragColor=vec4(sky,1.0);#include <tonemapping_fragment>
+   void main(){vec3 direction=normalize(vWorldPosition);float h=max(direction.y,0.0);vec3 sky=mix(horizonColor,topColor,pow(h,.72));float sun=max(dot(direction,normalize(sunDirection)),0.0);float glow=pow(sun,24.0)*.13+pow(sun,420.0)*1.15;sky+=vec3(1.0,.76,.49)*glow;gl_FragColor=vec4(sky,1.0);
+   #include <tonemapping_fragment>
    #include <colorspace_fragment>}`}/>
  </mesh>;
 }
