@@ -120,7 +120,6 @@ function check(name, condition, detail = '') {
     await page.locator('.se-sale-event').first().waitFor({ state: 'visible', timeout: 20000 });
     check('Customer browse event appears in the live feed', await page.locator('.se-sale-event').count() > 0);
     await page.locator('.se-active-basket').waitFor({ state: 'visible', timeout: 15000 });
-    check('The active economic customer has a basket HUD', await page.locator('.se-active-basket').count() > 0);
     check('Customer basket exposes a spending budget', await page.locator('.se-active-basket').innerText().then(text => text.includes('Budget')));
     check('Customer basket exposes a shopping preference', await page.locator('.se-active-basket').innerText().then(text => text.includes('Prefers')));
     check('Active shopper pickup and carrying flow is exposed', await page.locator('.se-pickup-status').innerText().then(text => text.includes('Picks products from the shelf') && text.includes('carries basket')));
