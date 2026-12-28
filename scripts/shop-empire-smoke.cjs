@@ -124,6 +124,12 @@ function check(name, condition, detail = '') {
     check('Management screen reports live daily sales', await page.locator('.se-management-stats').getByText("TODAY'S SALES").isVisible());
     await page.getByRole('button', { name: /^hire$/i }).first().click();
     check('Cashier can be hired from store management', await page.getByRole('button', { name: /^release$/i }).count() === 1);
+    await page.getByRole('button', { name: /borrow \$50,000/i }).click();
+    check('Business loan adds working capital', await page.locator('.se-management-stats').getByText('LOAN BALANCE').isVisible());
+    await page.getByRole('button', { name: /marketing: off/i }).click();
+    check('Marketing level can be changed', await page.getByRole('button', { name: /marketing: level 1/i }).isVisible());
+    await page.getByRole('button', { name: /order stock/i }).first().click();
+    check('Supplier order is queued for delivery', await page.getByText('INCOMING DELIVERIES').isVisible());
     await page.locator('.se-management .se-close').click();
 
     await page.getByRole('button', { name: /return to the street/i }).click();
@@ -135,9 +141,14 @@ function check(name, condition, detail = '') {
     check('End-day flow opens the daily summary', true);
     check('Daily summary includes completed customer sales', await page.locator('.se-summary p').innerText().then(text => /[1-9][0-9]* items sold/.test(text)));
     check('Daily summary includes employee payroll', await page.locator('.se-summary').getByText('Staff payroll', { exact: true }).isVisible());
+    check('Daily summary includes utility and marketing costs', await page.locator('.se-summary').getByText('Utilities', { exact: true }).isVisible() && await page.locator('.se-summary').getByText('Marketing', { exact: true }).isVisible());
+    check('Daily summary includes loan interest', await page.locator('.se-summary').getByText('Loan interest', { exact: true }).isVisible());
     await page.getByRole('button', { name: /continue to day 2/i }).click();
     await page.getByText('02', { exact: true }).waitFor({ state: 'visible' });
     check('Daily summary advances to business day 2', true);
+    await page.getByRole('button', { name: /manage shop/i }).click();
+    check('Next-day supplier delivery is received and cleared', await page.getByText('INCOMING DELIVERIES').count() === 0);
+    await page.locator('.se-management .se-close').click();
 
     await page.screenshot({ path: path.join(outputDir, '04-day-two.png'), fullPage: true });
     check('No uncaught JavaScript page errors', pageErrors.length === 0, pageErrors.join(' | '));
