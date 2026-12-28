@@ -516,10 +516,13 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
  },[nearDoor,nearbyLandmark,insideShop,showManagement,showSummary,selectedLandmark,position.z]);
 
  useEffect(()=>{
-  try{
-   localStorage.setItem(SAVE_KEY,JSON.stringify({day,position,camera:cameraMode,cash,products,dailySales,reputation,employees} satisfies SaveData));
-   setSaved(true);const timer=window.setTimeout(()=>setSaved(false),1200);return()=>window.clearTimeout(timer);
-  }catch{setSaved(false);}
+  const timer=window.setTimeout(()=>{
+   try{
+    localStorage.setItem(SAVE_KEY,JSON.stringify({day,position,camera:cameraMode,cash,products,dailySales,reputation,employees} satisfies SaveData));
+    setSaved(true);window.setTimeout(()=>setSaved(false),1200);
+   }catch{setSaved(false);}
+  },250);
+  return()=>window.clearTimeout(timer);
  },[day,position,cameraMode,cash,products,dailySales,reputation,employees]);
 
  useEffect(()=>{
