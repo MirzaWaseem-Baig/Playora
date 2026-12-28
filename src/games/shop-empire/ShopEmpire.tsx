@@ -256,6 +256,7 @@ function SupermarketInterior() {
   <mesh position={[3.85,.62,-7.2]} castShadow><boxGeometry args={[2.25,1.24,1.1]}/><meshStandardMaterial color="#344e4a"/></mesh>
   <mesh position={[3.85,1.28,-7.2]}><boxGeometry args={[2.3,.12,1.15]}/><meshStandardMaterial color="#d6b77f"/></mesh>
   <mesh position={[4.3,1.48,-7.05]}><boxGeometry args={[.42,.26,.32]}/><meshStandardMaterial color="#202b30" metalness={.45}/></mesh>
+  {Array.from({length:3},(_,i)=><StoreCustomer key={'store-customer-'+i} index={i}/>)}
   <pointLight position={[0,4.5,-14]} intensity={24} distance={26} color="#fff1d5"/>
  </group>;
 }
