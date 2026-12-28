@@ -503,3 +503,16 @@ Validation:
 - Browser smoke checks cover shelf-life visibility and the spoilage report row.
 
 Remaining inventory work: physical shelf capacity and backroom stock separation, product expiry markdowns, damaged goods, automated reorder thresholds, category-level seasonal demand, multiple suppliers chosen by player, supplier contracts, warehouse capacity and truck delivery interactions. Current expiry dates are business-day simulation values, not real calendar timestamps.
+
+
+## 34. Milestone 5M — employee progression and morale
+
+- Existing saves migrate employees to baseline skill and morale values.
+- Hiring now charges a one-time role-specific fee in addition to daily payroll.
+- Staff can be trained with a cash investment, increasing skill up to level 5.
+- Staff morale can be improved through a paid morale boost; profitable business days improve morale slightly and loss-making days reduce it.
+- Cashier skill and morale influence checkout throughput; stockroom assistant skill and morale influence replenishment quantities.
+- The management panel shows employee skill/morale and exposes training, morale and release controls.
+- Browser smoke coverage verifies hiring, skill progression and morale controls.
+
+Still future work: multiple employee slots, named worker roster, shift schedules, breaks, absenteeism, experience progression from tasks, role transfers, manager delegation, department-level assignments and genuinely animated employee work routines. The prototype currently models one cashier and one stockroom assistant, and their effects are numerical rather than fully embodied NPC behaviour.
