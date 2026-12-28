@@ -63,3 +63,11 @@
 .se-landmark-action,.se-landmark-secondary{width:100%;border:0;border-radius:8px;padding:12px 14px;font-size:11px;font-weight:900;cursor:pointer}
 .se-landmark-action{background:#d8b579;color:#1c2a2e}
 .se-landmark-secondary{margin-top:8px;background:#e5e1d7;color:#39484a}
+
+
+/* Milestone 5A — living city activity indicator */
+.se-city-activity{position:absolute;right:20px;top:119px;z-index:1;display:flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid #53655e;border-radius:9px;background:#172a30df;color:#dce5dc;font-size:8px;font-weight:900;letter-spacing:.8px;box-shadow:0 5px 18px #0003}
+.se-city-activity i{width:7px;height:7px;border-radius:50%;background:#88c99b;box-shadow:0 0 9px #88c99b;animation:se-city-pulse 1.8s ease-in-out infinite}
+@keyframes se-city-pulse{50%{opacity:.4;transform:scale(.78)}}
+@media(max-width:900px){.se-city-activity{right:10px;top:108px}}
+@media(max-width:700px){.se-city-activity{top:110px;right:8px;padding:6px 8px;font-size:7px;gap:5px}}
