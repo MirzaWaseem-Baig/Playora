@@ -37,6 +37,7 @@ Shop Empire remains hidden from the public catalogue; its source and assets are 
 - Added a Daily Finisher achievement and kept the visit streak clearly labeled as a visit-based streak.
 - Added keyboard arrow controls and accessible labels to Number Merge's directional buttons.
 - Added clear end-of-round summaries and replay actions to all three games.
+- Added a `daily_challenge_complete` event to the vendor-neutral analytics bridge.
 - Directly opened game URLs now count as starts and unique games tried, just like catalogue launches.
 - Expanded browser smoke coverage for keyboard play, direct-link progress, lifetime milestones and Reaction Rush's completion summary.
 
