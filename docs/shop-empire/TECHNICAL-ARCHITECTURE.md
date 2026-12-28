@@ -625,3 +625,16 @@ The moving city traffic now uses the locally bundled `city-car.glb` through the 
 The city-car GLB includes a wheel-cycle animation clip. The shared `AssetModel` loader can now optionally create a Three.js `AnimationMixer`; moving traffic enables the clip while parked cars remain static. Mixer updates are delta-time based and capped per frame, and actions are stopped/uncached on component cleanup.
 
 The starter supermarket exterior now has a layered entrance canopy, illuminated fascia detailing, vertical facade columns, glazed-door mullions and metallic door hardware. These details build on the existing procedural shell and preserve the current entrance coordinates, collision layout and interaction prompt. This remains a stylised low-poly storefront; branded typography, a fully custom GLB storefront and rigged character assets remain future graphics work.
+
+
+## 44. Graphics performance and frame-time optimisation (28 December 2026)
+
+The city rendering defaults now favour stable frame time on a wider range of hardware while retaining the stylised lighting direction:
+- Capped the default renderer pixel ratio at 1.25 instead of allowing 2x device-pixel rendering. This substantially reduces fragment workload on high-density displays while preserving crisp desktop output.
+- Reduced the directional shadow atlas from 2048² to 1024² and tightened its camera frustum around the playable city area to avoid spending shadow-map resolution on distant empty space.
+- Bundled GLB scenery instances no longer cast or receive real-time shadows. Their authored materials and baked model shading remain visible; the player and key procedural scene elements continue to anchor the scene with dynamic shadows.
+- Removed the 26 per-streetlight point-light sources. Street lamps retain emissive fixtures, while the directional sun, hemisphere fill and ambient lighting continue to light the city. This avoids many additional per-fragment light calculations.
+- Reduced the camera far plane to 280 to avoid processing unnecessary distant geometry.
+- Updated the browser smoke test to activate the visible Playora exit control through its DOM click handler after keyboard movement, avoiding Playwright's 30-second animation-stability wait on a continuously rendered WebGL scene.
+
+This is a performance-oriented baseline, not a guarantee of a particular FPS on every device. The next profiling step is to measure actual frame time on low-end mobile and desktop hardware, then introduce device-tier quality presets and instanced rendering for repeated city props. No gameplay systems or save data are changed, and no production deployment is triggered.
