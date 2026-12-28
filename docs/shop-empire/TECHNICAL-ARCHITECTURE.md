@@ -554,3 +554,17 @@ Boundaries:
 - Customer shopping lists are currently generated procedurally; persistent individual customer profiles, explicit customer budgets over time, brand preferences, and household-level repeat buying remain future work.
 - Shelf facings are visual stock indicators, not individually pickable physics objects. There is not yet a separate backroom stock pool, shelf replenishment interaction, or shelf capacity accounting.
 - The physical checkout lane and animated cashier remain a later milestone.
+
+
+## 39. Milestone 5R — physical checkout lane and animated cashier (28 December 2026)
+
+- Replaced the generic counter block with a recognisable checkout station: conveyor surface, scanning zone, register display and a checkout queue lane.
+- Added visible floor queue markers aligned with the three shopper positions.
+- Added a procedural cashier character behind the counter. The cashier performs a repeating scan motion while an economic customer basket is active.
+- The active shopper's existing route terminates at the checkout queue positions, visually connecting the shared customer identity to the checkout area.
+- Existing checkout accounting remains the source of truth for payments, inventory, revenue and COGS; the cashier animation is presentation feedback tied to the active basket.
+
+Boundaries:
+- There is still one active economic basket at a time. Queue markers represent physical queue positions, but additional customers are not yet separate concurrent basket/checkout jobs.
+- Product scanning is currently an animated visual cue, not yet a per-item scan event or barcode interaction. Multiple checkout lanes, self-checkout, payment methods, cashier shift coverage and wait-time satisfaction remain future work.
+- The cashier is procedural geometry rather than a rigged character asset.
