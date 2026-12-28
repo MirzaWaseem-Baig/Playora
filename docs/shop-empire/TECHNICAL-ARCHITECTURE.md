@@ -432,10 +432,10 @@ The supermarket's customer loop now connects to the business economy rather than
 
 Simulation boundaries:
 - Purchases are lightweight time-based events, not yet linked to the exact animation stage or physical basket of a specific rendered customer.
-- Customer choice is currently product-level and price-sensitive; customer profiles, product preferences, queues, service speed, returns, taxes, supplier deliveries and reputation are future systems.
+- Customer choice is currently product-level and price-sensitive; customer profiles, individual product preferences, queues, service speed, returns, taxes, supplier deliveries and a deeper loyalty model remain future systems.
 - If the store is closed, customer checkout events pause. The current model intentionally does not run an offline/away-time simulation.
 
-Validation status: code changes are committed. A local TypeScript build and browser test have not yet been run against this revision. Do not deploy until the build and in-game checkout flow are verified.
+Validation status: GitHub Actions passed the production TypeScript/Vite build and the Chromium browser smoke suite on the current implementation. The suite verified keyboard movement, camera switching, shop entry/exit, live checkout, management sales metrics, cashier hiring, payroll accounting, daily close and day advancement. It reported no uncaught page errors, console errors or failed network requests. This tested the freshly built local preview, not the Render production deployment.
 
 
 ## 28. Automated verification for Shop Empire changes
@@ -465,4 +465,4 @@ The current roles are deliberately simple, with one hireable slot per role. Empl
 
 ## 31. Automated checks and staff test coverage
 
-The browser smoke suite now seeds a deterministic save at the starter shop entrance so it can test keyboard movement and the enter/exit flow without depending on slow software-rendered movement across the entire district. It also checks the cashier hire action and payroll row in the daily report. CI runs are grouped by branch and stale runs are canceled when newer Shop Empire commits arrive, avoiding a queue of redundant builds. The CI build has passed on the employee implementation revision; the newest browser run is still pending.
+The browser smoke suite now seeds a deterministic save at the starter shop entrance so it can test keyboard movement and the enter/exit flow without depending on slow software-rendered movement across the entire district. It also checks the cashier hire action and payroll row in the daily report. CI runs are grouped by branch and stale runs are canceled when newer Shop Empire commits arrive, avoiding a queue of redundant builds. The production build and full browser smoke suite passed on commit 506174346ebc5d85207bf9f794ab26315973ee69. The workflow tests a local production preview and does not deploy to Render.
