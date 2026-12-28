@@ -322,7 +322,7 @@ Implemented in the current procedural prototype:
 - City building facades now include framed glass, window mullions, ground-floor doors and glazing, storefront sign bands, facade trim and roof parapets.
 - Added eight lightweight ambient pedestrian characters on the two pavement lanes. Their movement is deterministic and animated locally with simple limb swings; they are ambient scenery, not customer AI and do not yet interact with the player or stores.
 - Added map symbols and legend labels for the wholesale supplier, property office and café district, alongside the starter store and player marker.
-- Updated the browser smoke workflow to run `npm run build` before its deployed-site Playwright checks, so a manually dispatched run validates the current source build as well as the selected deployed URL.
+- Updated the browser smoke workflow to run `npm run build` and, by default, launch the freshly built Vite preview for Playwright checks. Supplying an optional target URL still allows a manually dispatched run to test a chosen deployed site.
 
 Current limitations:
 - The new map landmarks are navigation placeholders only. The property office and café are not yet enterable world locations, and the wholesale supplier is not yet connected to a delivery or purchase mission.
