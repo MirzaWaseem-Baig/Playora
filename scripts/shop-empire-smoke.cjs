@@ -133,7 +133,10 @@ function check(name, condition, detail = '') {
     const beforeRestock = await firstProductRow.innerText();
     await firstProductRow.getByRole('button', { name: /restock shelf/i }).click();
     const afterRestock = await firstProductRow.innerText();
-    check('Manual replenishment moves units from backroom to shelf', beforeRestock !== afterRestock && afterRestock.includes('Shelf 12/12') && afterRestock.includes('Backroom 2'));
+    const beforeLevels = beforeRestock.match(/Shelf (\d+)\/(\d+) · Backroom (\d+)/);
+    const afterLevels = afterRestock.match(/Shelf (\d+)\/(\d+) · Backroom (\d+)/);
+    check('Manual replenishment moves units from backroom to shelf', Boolean(beforeLevels && afterLevels && Number(afterLevels[1]) > Number(beforeLevels[1]) && Number(afterLevels[3]) < Number(beforeLevels[3]) && Number(afterLevels[1]) + Number(afterLevels[3]) === Number(beforeLevels[1]) + Number(beforeLevels[3])));
+
     await page.getByRole('button', { name: /^hire$/i }).first().click();
     check('Cashier can be hired from store management', await page.getByRole('button', { name: /^release$/i }).count() === 1);
     await page.getByRole('button', { name: /train · \$25\.00/i }).click();
