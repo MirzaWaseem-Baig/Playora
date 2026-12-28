@@ -408,14 +408,14 @@ function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMovi
  </>;
 }
 const STARTER_PRODUCTS: Product[] = [
- {id:'bread',name:'Fresh bread',category:'Bakery',cost:125,price:225,stock:14,capacity:40,demand:7,expiryDays:3,batches:[{quantity:14,expiryDay:4}]},
- {id:'milk',name:'Whole milk',category:'Dairy',cost:160,price:275,stock:12,capacity:40,demand:6,expiryDays:5,batches:[{quantity:12,expiryDay:6}]},
- {id:'eggs',name:'Farm eggs',category:'Dairy',cost:210,price:350,stock:10,capacity:36,demand:5,expiryDays:7,batches:[{quantity:10,expiryDay:8}]},
- {id:'water',name:'Mineral water',category:'Drinks',cost:55,price:125,stock:22,capacity:60,demand:9,expiryDays:45,batches:[{quantity:22,expiryDay:46}]},
- {id:'soda',name:'Cola',category:'Drinks',cost:85,price:175,stock:18,capacity:50,demand:8,expiryDays:90,batches:[{quantity:18,expiryDay:91}]},
- {id:'chips',name:'Potato chips',category:'Snacks',cost:95,price:195,stock:16,capacity:45,demand:7,expiryDays:60,batches:[{quantity:16,expiryDay:61}]},
- {id:'soap',name:'Hand soap',category:'Household',cost:140,price:260,stock:8,capacity:30,demand:3,expiryDays:365,batches:[{quantity:8,expiryDay:366}]},
- {id:'coffee',name:'Ground coffee',category:'Pantry',cost:320,price:525,stock:6,capacity:24,demand:3,expiryDays:180,batches:[{quantity:6,expiryDay:181}]},
+ {id:'bread',name:'Fresh bread',category:'Bakery',cost:125,price:225,stock:14,capacity:40,demand:7,expiryDays:3,batches:[{quantity:14,expiryDay:4}],shelfStock:8,warehouseStock:6,shelfCapacity:12},
+ {id:'milk',name:'Whole milk',category:'Dairy',cost:160,price:275,stock:12,capacity:40,demand:6,expiryDays:5,batches:[{quantity:12,expiryDay:6}],shelfStock:8,warehouseStock:4,shelfCapacity:12},
+ {id:'eggs',name:'Farm eggs',category:'Dairy',cost:210,price:350,stock:10,capacity:36,demand:5,expiryDays:7,batches:[{quantity:10,expiryDay:8}],shelfStock:8,warehouseStock:2,shelfCapacity:12},
+ {id:'water',name:'Mineral water',category:'Drinks',cost:55,price:125,stock:22,capacity:60,demand:9,expiryDays:45,batches:[{quantity:22,expiryDay:46}],shelfStock:8,warehouseStock:14,shelfCapacity:12},
+ {id:'soda',name:'Cola',category:'Drinks',cost:85,price:175,stock:18,capacity:50,demand:8,expiryDays:90,batches:[{quantity:18,expiryDay:91}],shelfStock:8,warehouseStock:10,shelfCapacity:12},
+ {id:'chips',name:'Potato chips',category:'Snacks',cost:95,price:195,stock:16,capacity:45,demand:7,expiryDays:60,batches:[{quantity:16,expiryDay:61}],shelfStock:8,warehouseStock:8,shelfCapacity:12},
+ {id:'soap',name:'Hand soap',category:'Household',cost:140,price:260,stock:8,capacity:30,demand:3,expiryDays:365,batches:[{quantity:8,expiryDay:366}],shelfStock:8,warehouseStock:0,shelfCapacity:12},
+ {id:'coffee',name:'Ground coffee',category:'Pantry',cost:320,price:525,stock:6,capacity:24,demand:3,expiryDays:180,batches:[{quantity:6,expiryDay:181}],shelfStock:6,warehouseStock:0,shelfCapacity:12},
 ];
 const DAILY_RENT=3500;
 const STAFF_OPTIONS:Employee[]=[{id:'cashier',name:'Cashier',dailyWage:1800,skill:1,morale:80},{id:'stocker',name:'Stockroom assistant',dailyWage:1400,skill:1,morale:80}];
@@ -568,8 +568,9 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
   const shopInterval=window.setInterval(()=>{
    // Shoppers browse first and only change inventory/cash when they reach checkout.
    if(!pendingBasket.current){
-    const weighted=products.filter(product=>product.shelfStock>0).map(product=>{
-    if(products.every(product=>product.shelfStock<=0))return;
+    const availableProducts=products.filter(product=>product.shelfStock>0);
+    if(availableProducts.length===0)return;
+    const weighted=availableProducts.map(product=>{
      const priceRatio=product.price/Math.max(1,product.cost*1.85);
      const priceFactor=Math.max(.2,Math.min(1.35,1.45-Math.max(0,priceRatio-1)*.9));
      return {product,weight:Math.max(1,product.demand)*priceFactor};
