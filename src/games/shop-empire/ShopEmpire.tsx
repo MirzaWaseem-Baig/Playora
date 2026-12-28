@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as THREE from 'three';
 import './styles/shop-empire.css';
 
@@ -172,6 +173,22 @@ function TrafficSignal({position}:{position:[number,number,number]}) {
   <mesh ref={amber} position={[0,3.55,.205]}><sphereGeometry args={[.105,14,12]}/><meshStandardMaterial color="#e7b84f" emissive="#e7b84f" emissiveIntensity={.04}/></mesh>
   <mesh ref={green} position={[0,3.2,.205]}><sphereGeometry args={[.105,14,12]}/><meshStandardMaterial color="#69bd7d" emissive="#69bd7d" emissiveIntensity={1.8}/></mesh>
  </group>;
+}
+
+function AssetModel({src,position,scale,rotation=0}:{src:string;position:[number,number,number];scale:[number,number,number];rotation?:number}) {
+ const gltf=useLoader(GLTFLoader,src);
+ const scene=useMemo(()=>{
+  const clone=gltf.scene.clone(true);
+  clone.traverse(object=>{
+   if((object as THREE.Mesh).isMesh){
+    const mesh=object as THREE.Mesh;
+    mesh.castShadow=true;
+    mesh.receiveShadow=true;
+   }
+  });
+  return clone;
+ },[gltf.scene]);
+ return <primitive object={scene} position={position} scale={scale} rotation={[0,rotation,0]}/>;
 }
 
 function DistrictLandmarks() {
@@ -524,41 +541,20 @@ function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMovi
    <mesh position={[side*.28,4.45,0]} rotation={[0,0,-side*.35]}><boxGeometry args={[.75,.12,.2]}/><meshStandardMaterial color="#e8d7ae" emissive="#f5dcae" emissiveIntensity={.75}/></mesh>
    <pointLight position={[side*.3,4.25,0]} intensity={2.2} distance={8} color="#f7dfb4"/>
   </group>))}
-  {Array.from({length:11},(_,i)=>[-1,1].map(side=><group key={'tree-'+side+'-'+i} position={[side*15,0,-95+i*19]}>
-   <mesh position={[0,.12,0]} rotation={[-Math.PI/2,0,0]}><cylinderGeometry args={[1.05,1.05,.16,18]}/><meshStandardMaterial color="#69745c" roughness={1}/></mesh>
-   <mesh position={[0,1.28,0]} castShadow><cylinderGeometry args={[.2,.31,2.55,10]}/><meshStandardMaterial color="#65503e" roughness={.96}/></mesh>
-   <mesh position={[-.34,2.28,0]} rotation={[0,0,-.55]}><cylinderGeometry args={[.085,.13,1.35,8]}/><meshStandardMaterial color="#65503e" roughness={.96}/></mesh>
-   <mesh position={[.34,2.38,.04]} rotation={[0,0,.55]}><cylinderGeometry args={[.08,.12,1.25,8]}/><meshStandardMaterial color="#65503e" roughness={.96}/></mesh>
-   {[[0,3.2,0],[.72,3.05,.05],[-.68,3.08,-.12],[.12,3.65,.28],[-.28,3.55,.42]].map((p,k)=><mesh key={k} position={p as [number,number,number]} castShadow><dodecahedronGeometry args={[k===0?1.12:.72,2]}/><meshStandardMaterial color={['#496e53','#5c805b','#557a58','#6c895f','#4d7254'][k]} roughness={.94}/></mesh>)}
-  </group>))}
+  {Array.from({length:11},(_,i)=>[-1,1].map(side=><Suspense key={'tree-'+side+'-'+i} fallback={null}><AssetModel src="/assets/games/shop-empire/models/tree-cluster.glb" position={[side*15,.9,-95+i*19]} scale={[1.55,3,1.55]}/></Suspense>))}
   <mesh position={[0,.02,-3.1]}><boxGeometry args={[12.5,.18,3.8]}/><meshStandardMaterial color="#c7c5bd"/></mesh><mesh position={[0,.02,3.4]}><boxGeometry args={[12.5,.18,3.8]}/><meshStandardMaterial color="#c7c5bd"/></mesh>
   <ShopBuilding/>
   <DistrictLandmarks/>
   {Array.from({length:18},(_,i)=><group key={'district-'+i}>
-   <Building position={[-27,0,-98+i*11]} size={[15,12+(i%4)*3,9]} color={['#8e9da0','#9b9b91','#b0a99c','#87999a'][i%4]}/>
-   <Building position={[27,0,-98+i*11]} size={[15,13+((i+2)%4)*3,9]} color={['#9caaa2','#8e9da0','#a99d8d','#87999a'][i%4]}/>
+   {i%3===0?<Suspense fallback={<Building position={[-27,0,-98+i*11]} size={[15,12+(i%4)*3,9]} color="#8e9da0"/>}><AssetModel src="/assets/games/shop-empire/models/apartment-building.glb" position={[-27,.86,-98+i*11]} scale={[7.5,5,4.7]} rotation={i%2?Math.PI:0}/></Suspense>:<Building position={[-27,0,-98+i*11]} size={[15,12+(i%4)*3,9]} color={['#8e9da0','#9b9b91','#b0a99c','#87999a'][i%4]}/> }
+   {i%3===1?<Suspense fallback={<Building position={[27,0,-98+i*11]} size={[15,13+((i+2)%4)*3,9]} color="#9caaa2"/>}><AssetModel src="/assets/games/shop-empire/models/store-corner.glb" position={[27,.92,-98+i*11]} scale={[6.8,4.8,4.7]} rotation={i%2?Math.PI:0}/></Suspense>:<Building position={[27,0,-98+i*11]} size={[15,13+((i+2)%4)*3,9]} color={['#9caaa2','#8e9da0','#a99d8d','#87999a'][i%4]}/> }
   </group>)}
   {[-76,-42,-2,38,78].map((z,i)=><group key={'cross-street-'+z}>
    <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.055,z]}><planeGeometry args={[92,7]}/><meshStandardMaterial color="#3b4448"/></mesh>
    {Array.from({length:13},(_,n)=><mesh key={n} rotation={[-Math.PI/2,0,0]} position={[-42+n*7,-.025,z]}><planeGeometry args={[3,.12]}/><meshStandardMaterial color="#e8dfc8"/></mesh>)}
   </group>)}
-  {Array.from({length:9},(_,i)=><group key={'car-'+i} position={[i%2?7.6:-7.6,.0,-88+Math.floor(i/2)*39]} rotation={[0,i%2?Math.PI:0,0]}>
-   <mesh position={[0,.58,0]} castShadow receiveShadow><boxGeometry args={[1.78,.68,3.5]}/><meshStandardMaterial color={['#a94f42','#c7a15d','#52717a','#d7d5ca'][i%4]} metalness={.42} roughness={.31}/></mesh>
-   <mesh position={[0,.98,-.12]} castShadow><boxGeometry args={[1.42,.5,1.68]}/><meshStandardMaterial color="#52717a" metalness={.48} roughness={.16}/></mesh>
-   <mesh position={[0,1.01,-.12]}><boxGeometry args={[1.28,.38,1.5]}/><meshStandardMaterial color="#a8c8d0" metalness={.3} roughness={.12} transparent opacity={.42}/></mesh>
-   <mesh position={[0,.3,1.73]}><boxGeometry args={[1.72,.18,.12]}/><meshStandardMaterial color="#333a3b" metalness={.55}/></mesh>
-   <mesh position={[0,.3,-1.73]}><boxGeometry args={[1.72,.18,.12]}/><meshStandardMaterial color="#333a3b" metalness={.55}/></mesh>
-   {[-1,1].map(side=><group key={side}>
-    <mesh position={[side*.78,.75,1.77]}><boxGeometry args={[.28,.13,.045]}/><meshStandardMaterial color="#fff0c8" emissive="#fff0c8" emissiveIntensity={1.25}/></mesh>
-    <mesh position={[side*.78,.75,-1.77]}><boxGeometry args={[.28,.13,.045]}/><meshStandardMaterial color="#c4483e" emissive="#a32c25" emissiveIntensity={.65}/></mesh>
-    <mesh position={[side*.94,1.04,-.52]}><boxGeometry args={[.24,.13,.36]}/><meshStandardMaterial color="#36464a" metalness={.5}/></mesh>
-    {[-1,1].map(ax=><group key={ax} position={[side*.91,.34,ax*1.08]}>
-     <mesh rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.28,.28,.15,20]}/><meshStandardMaterial color="#1d2325" roughness={.94}/></mesh>
-     <mesh rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.145,.145,.158,16]}/><meshStandardMaterial color="#a8aaa4" metalness={.78} roughness={.26}/></mesh>
-     <mesh rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.055,.055,.162,12]}/><meshStandardMaterial color="#414a4b" metalness={.55}/></mesh>
-    </group>)}
-   </group>)}
-  </group>)}
+  {Array.from({length:9},(_,i)=><Suspense key={'parked-car-'+i} fallback={null}><AssetModel src="/assets/games/shop-empire/models/city-car.glb" position={[i%2?7.6:-7.6,.23,-88+Math.floor(i/2)*39]} scale={[4.1,2.7,3.8]} rotation={i%2?Math.PI:0}/></Suspense>))}
+
   {[-7,7].map(x=><group key={x} position={[x,0,2]}><mesh position={[0,1.15,0]}><cylinderGeometry args={[.11,.16,2.3,10]}/><meshStandardMaterial color="#4a5550"/></mesh><mesh position={[0,2.45,0]}><sphereGeometry args={[.68,16,12]}/><meshStandardMaterial color="#67856d"/></mesh></group>)}
   {Array.from({length:8},(_,i)=><Pedestrian key={'pedestrian-'+i} index={i} playerPosition={insideShop?{x:1000,z:1000}:position}/>)}
   {Array.from({length:6},(_,i)=><TrafficVehicle key={'traffic-'+i} index={i}/>)}
