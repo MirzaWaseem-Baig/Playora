@@ -89,6 +89,7 @@ export default function App(){
  const [installPrompt,setInstallPrompt]=useState<InstallPromptEvent|null>(null);
  const [isFullscreen,setIsFullscreen]=useState(false);
  const gameStageRef=useRef<HTMLDivElement>(null);
+ const initialGameStartHandled=useRef(false);
  const todayKey=new Date().toLocaleDateString('en-CA');
  const dailyGame=games[Math.floor(Date.now()/86400000)%games.length];
  const selected=games.find(g=>g.id===active);
@@ -106,7 +107,9 @@ export default function App(){
  useEffect(() => { if(import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{}); const handle=(e:Event)=>{e.preventDefault();setInstallPrompt(e as InstallPromptEvent)};window.addEventListener('beforeinstallprompt',handle);const full=()=>setIsFullscreen(Boolean(document.fullscreenElement));document.addEventListener('fullscreenchange',full);return()=>{window.removeEventListener('beforeinstallprompt',handle);document.removeEventListener('fullscreenchange',full)};},[]);
  const tone=(frequency=540)=>{if(!sound)return;try{const Ctx=window.AudioContext||(window as typeof window & {webkitAudioContext?:typeof AudioContext}).webkitAudioContext;if(!Ctx)return;const ctx=new Ctx();const osc=ctx.createOscillator();const gain=ctx.createGain();osc.frequency.value=frequency;osc.type='sine';gain.gain.setValueAtTime(.045,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.12);osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.12);osc.onended=()=>ctx.close()}catch{}};
  const closeGame=()=>{window.history.replaceState({},'', '/');setActive(null)};
- const playGame=(id:GameId)=>{window.history.pushState({playoraGame:id},'',`/?game=${id}`);tone();setRecent(old=>[id,...old.filter(x=>x!==id)].slice(0,4));setPlayedGames(old=>old.includes(id)?old:[...old,id]);setGamesStarted(count=>{const next=count+1;try{localStorage.setItem('playora-games-started',String(next))}catch{}return next});trackPlayoraEvent({event:'game_start',game_id:id});setActive(id);};
+ const recordGameStart=(id:GameId)=>{setRecent(old=>[id,...old.filter(x=>x!==id)].slice(0,4));setPlayedGames(old=>old.includes(id)?old:[...old,id]);setGamesStarted(count=>{const next=count+1;try{localStorage.setItem('playora-games-started',String(next))}catch{}return next});trackPlayoraEvent({event:'game_start',game_id:id});};
+ const playGame=(id:GameId)=>{window.history.pushState({playoraGame:id},'',`/?game=${id}`);tone();recordGameStart(id);setActive(id);};
+ useEffect(()=>{if(active&&!initialGameStartHandled.current){initialGameStartHandled.current=true;recordGameStart(active)}},[]);
  const completeGame=(id:GameId)=>{trackPlayoraEvent({event:'game_complete',game_id:id});setGamesCompleted(count=>{const next=count+1;try{localStorage.setItem('playora-games-completed',String(next))}catch{}return next});if(id===dailyGame.id&&!dailyChallengeDone){setDailyChallengeDone(true);try{localStorage.setItem('playora-daily-complete',todayKey)}catch{}}};
  const restartGame=(id:GameId)=>trackPlayoraEvent({event:'game_restart',game_id:id});
  const toggleFavorite=(id:GameId)=>{tone(680);setFavorites(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);};
