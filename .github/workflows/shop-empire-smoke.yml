@@ -1,6 +1,15 @@
 name: Shop Empire browser smoke test
 
 on:
+  push:
+    branches: [master]
+    paths:
+      - 'src/games/shop-empire/**'
+      - 'scripts/shop-empire-smoke.cjs'
+      - 'docs/shop-empire/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/shop-empire-smoke.yml'
   workflow_dispatch:
     inputs:
       target_url:
