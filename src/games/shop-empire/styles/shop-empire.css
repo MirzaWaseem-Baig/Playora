@@ -151,3 +151,6 @@
 .se-property-offer>b{font-size:9px;letter-spacing:1px;color:#8e7046}
 .se-property-offer p{margin:7px 0 10px;font-size:10px;line-height:1.6;color:#687477}
 .se-property-offer button:disabled{opacity:.4}
+
+/* Perishable inventory visibility */
+.se-expiry-note{display:block;margin-top:3px;color:#a16c3c;font-size:8px;font-style:normal;font-weight:800;letter-spacing:.2px}
