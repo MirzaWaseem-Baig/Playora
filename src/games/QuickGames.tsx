@@ -6,7 +6,6 @@ const titles: Record<string,string> = {
   'emoji-quiz':'Emoji Quiz','number-hunt':'Number Hunt','word-scramble':'Word Scramble','higher-lower':'Higher or Lower',
   'shape-sort':'Shape Sort','memory-sequence':'Memory Sequence'
 };
-const wordSets = [['PLANET','PLENAT'],['GARDEN','GADREN'],['POCKET','POC KET'],['BRIGHT','BRGIHT'],['STREAM','STREMA']];
 const makeQuestion = (id:string, round:number) => {
  const n=(round*7+3)%9+2;
  if(id==='math-blitz'){const a=n+round,b=(round%4)+2;return {prompt:`What is ${a} × ${b}?`,choices:[String(a*b),String(a*b+2),String(a*b-1),String(a+b)],answer:String(a*b)}}
@@ -28,4 +27,3 @@ export function QuickGame({gameId,onComplete,onRestart,onExit}:Props){
  if(gameId==='tap-sprint')return <div className="game-panel"><div className="game-stats"><span>Taps <b>{taps}/20</b></span><span>Goal <b>20 taps</b></span></div>{!done?<button className="reaction-zone go" onClick={()=>{const next=taps+1;setTaps(next);if(next>=20){setDone(true);onComplete()}}}>TAP! ⚡</button>:<div className="round-result"><b>Sprint complete!</b><span>You landed 20 taps. Great speed!</span><button className="small-btn" onClick={restart}>↻ Play again</button><button className="small-btn" onClick={onExit}>Choose another game</button></div>}<p className="hint">Tap the big button 20 times as quickly as you can.</p></div>;
  return <div className="game-panel"><div className="game-stats"><span>Round <b>{Math.min(round+1,5)}/5</b></span><span>Score <b>{score}</b></span><button className="small-btn" onClick={restart}>↻ Restart</button></div>{!done?<><h2 style={{textAlign:'center',margin:'28px 0',fontSize:22}}>{question.prompt}</h2><div className="direction-pad" style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:10}}>{question.choices.map((choice,i)=><button key={i} style={{minHeight:58,borderRadius:12}} onClick={()=>choose(choice)}>{choice}</button>)}</div><p className="hint">Choose the correct answer to score a point. Complete five rounds!</p></>:<div className="round-result"><b>{score}/5 — {score===5?'Perfect run!':score>=3?'Great playing!':'Nice try!'}</b><span>You finished {titles[gameId]||'the game'}. Play again to beat your score.</span><button className="small-btn" onClick={restart}>↻ Play again</button><button className="small-btn" onClick={onExit}>Choose another game</button></div>}</div>;
 }
-export const quickGameTitles=titles;
