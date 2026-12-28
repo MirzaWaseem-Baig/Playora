@@ -423,7 +423,7 @@ Validation: changes are committed, but no local TypeScript build or browser test
 The supermarket's customer loop now connects to the business economy rather than remaining visual-only:
 
 - While the supermarket is open and the management/day-close overlays are not active, a customer checkout is simulated at a short interval.
-- Each checkout chooses an in-stock product. Retail pricing influences purchase likelihood; each purchase contains a small quantity constrained by available stock.
+- Each checkout chooses an in-stock product using its demand value as a weight. Retail pricing modifies that weight, so high-demand and sensibly priced products are more likely to sell; each purchase contains a small quantity constrained by available stock.
 - Completed checkouts deduct units from inventory, add the sale total to available cash, and accumulate revenue, cost of goods sold and units sold for the current business day.
 - A live checkout feed shows recent customer purchases and sale totals while inside the supermarket.
 - The management screen exposes today's sales and sold-unit count, and flags products at low stock.
