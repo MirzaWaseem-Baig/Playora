@@ -54,9 +54,9 @@ function check(name, condition, detail = '') {
     console.log(`Testing Playora at ${baseURL}`);
     const response = await page.goto(baseURL, { waitUntil: 'networkidle', timeout: 60000 });
     check('Playora preview responds successfully', Boolean(response && response.ok()), response ? `HTTP ${response.status()}` : 'No response');
-    await page.getByRole('link', { name: /games/i }).first().click();
+    await page.getByRole('link', { name: /games/i }).first().click({ noWaitAfter: true });
     await page.getByRole('heading', { name: 'Shop Empire' }).waitFor({ state: 'visible', timeout: 15000 });
-    await page.getByRole('button', { name: /play game/i }).last().click();
+    await page.getByRole('button', { name: /play game/i }).last().click({ noWaitAfter: true });
     await page.locator('.shop-empire').waitFor({ state: 'visible', timeout: 20000 });
     check('Shop Empire launches from the Playora catalogue', await page.locator('.shop-empire').isVisible());
 
@@ -73,7 +73,7 @@ function check(name, condition, detail = '') {
     await page.screenshot({ path: path.join(outputDir, '01-city-third-person.png'), fullPage: true });
 
     const cameraButton = page.getByRole('button', { name: /first person/i });
-    await cameraButton.click();
+    await cameraButton.click({ noWaitAfter: true });
     await page.waitForFunction(() => {
       const active = document.querySelector('.se-camera-switch button.active');
       return active?.textContent?.toLowerCase().includes('first person');
@@ -98,16 +98,16 @@ function check(name, condition, detail = '') {
 
     // Reposition through the saved game checkpoint so entrance/customer checks
     // are deterministic and independent of headless movement speed.
-    await page.getByRole('button', { name: /playora/i }).click();
+    await page.getByRole('button', { name: /playora/i }).click({ noWaitAfter: true });
     await page.evaluate(() => {
       const saved = JSON.parse(window.localStorage.getItem('playora-shop-empire-save-v1') || '{}');
       window.localStorage.setItem('playora-shop-empire-save-v1', JSON.stringify({
         ...saved, day: 1, position: { x: 0, z: 0 }, camera: 'first'
       }));
     });
-    await page.getByRole('link', { name: /games/i }).first().click();
+    await page.getByRole('link', { name: /games/i }).first().click({ noWaitAfter: true });
     await page.getByRole('heading', { name: 'Shop Empire' }).waitFor({ state: 'visible', timeout: 15000 });
-    await page.getByRole('button', { name: /play game/i }).last().click();
+    await page.getByRole('button', { name: /play game/i }).last().click({ noWaitAfter: true });
     await page.locator('.shop-empire').waitFor({ state: 'visible', timeout: 20000 });
 
     const enterButton = page.getByRole('button', { name: /enter your shop/i });
@@ -135,31 +135,31 @@ function check(name, condition, detail = '') {
     check('Inventory is split between shelves and backroom', await page.locator('.se-product-row').first().innerText().then(text => text.includes('Shelf') && text.includes('Backroom')));
     const firstProductRow = page.locator('.se-product-row').first();
     const beforeRestock = await firstProductRow.innerText();
-    await firstProductRow.getByRole('button', { name: /restock shelf/i }).click();
+    await firstProductRow.getByRole('button', { name: /restock shelf/i }).click({ noWaitAfter: true });
     const afterRestock = await firstProductRow.innerText();
     const beforeLevels = beforeRestock.match(/Shelf (\d+)\/(\d+) · Backroom (\d+)/);
     const afterLevels = afterRestock.match(/Shelf (\d+)\/(\d+) · Backroom (\d+)/);
     check('Manual replenishment moves units from backroom to shelf', Boolean(beforeLevels && afterLevels && Number(afterLevels[1]) > Number(beforeLevels[1]) && Number(afterLevels[3]) < Number(beforeLevels[3]) && Number(afterLevels[1]) + Number(afterLevels[3]) === Number(beforeLevels[1]) + Number(beforeLevels[3])));
 
-    await page.getByRole('button', { name: /^hire$/i }).first().click();
+    await page.getByRole('button', { name: /^hire$/i }).first().click({ noWaitAfter: true });
     check('Cashier can be hired from store management', await page.getByRole('button', { name: /^release$/i }).count() === 1);
-    await page.getByRole('button', { name: /train · \$25\.00/i }).click();
+    await page.getByRole('button', { name: /train · \$25\.00/i }).click({ noWaitAfter: true });
     check('Employee training increases skill level', await page.getByText('Skill 2/5').isVisible());
-    await page.getByRole('button', { name: /boost morale/i }).click();
+    await page.getByRole('button', { name: /boost morale/i }).click({ noWaitAfter: true });
     check('Employee morale can be improved', await page.getByText('Morale 100%', { exact: false }).isVisible());
-    await page.getByRole('button', { name: /borrow \$50,000/i }).click();
+    await page.getByRole('button', { name: /borrow \$50,000/i }).click({ noWaitAfter: true });
     check('Business loan adds working capital', await page.locator('.se-management-stats').getByText('LOAN BALANCE').isVisible());
-    await page.getByRole('button', { name: /marketing: off/i }).click();
+    await page.getByRole('button', { name: /marketing: off/i }).click({ noWaitAfter: true });
     check('Marketing level can be changed', await page.getByRole('button', { name: /marketing: level 1/i }).isVisible());
-    await page.getByRole('button', { name: /order delivery/i }).first().click();
+    await page.getByRole('button', { name: /order delivery/i }).first().click({ noWaitAfter: true });
     check('Supplier order is queued for delivery', await page.getByText('INCOMING DELIVERIES').isVisible());
-    await page.locator('.se-management .se-close').click();
+    await page.locator('.se-management .se-close').click({ noWaitAfter: true });
 
-    await page.getByRole('button', { name: /return to the street/i }).click();
+    await page.getByRole('button', { name: /return to the street/i }).click({ noWaitAfter: true });
     await page.locator('.se-map-location b').getByText('CENTRAL DISTRICT').waitFor({ state: 'visible', timeout: 10000 });
     check('Shop exit returns the player to the street', true);
 
-    await page.getByRole('button', { name: /end business day/i }).click();
+    await page.getByRole('button', { name: /end business day/i }).click({ noWaitAfter: true });
     await page.getByRole('heading', { name: /day 1 complete/i }).waitFor({ state: 'visible', timeout: 10000 });
     check('End-day flow opens the daily summary', true);
     check('Daily summary includes completed customer sales', await page.locator('.se-summary p').innerText().then(text => /[1-9][0-9]* items sold/.test(text)));
@@ -167,12 +167,12 @@ function check(name, condition, detail = '') {
     check('Daily summary includes utility and marketing costs', await page.locator('.se-summary').getByText('Utilities', { exact: true }).isVisible() && await page.locator('.se-summary').getByText('Marketing', { exact: true }).isVisible());
     check('Daily summary includes loan interest', await page.locator('.se-summary').getByText('Loan interest', { exact: true }).isVisible());
     check('Daily summary reports expired stock', await page.locator('.se-summary').getByText('Expired / spoiled units', { exact: true }).isVisible());
-    await page.getByRole('button', { name: /continue to day 2/i }).click();
+    await page.getByRole('button', { name: /continue to day 2/i }).click({ noWaitAfter: true });
     await page.getByText('02', { exact: true }).waitFor({ state: 'visible' });
     check('Daily summary advances to business day 2', true);
-    await page.getByRole('button', { name: /manage shop/i }).click();
+    await page.getByRole('button', { name: /manage shop/i }).click({ noWaitAfter: true });
     check('Next-day supplier delivery is received and cleared', await page.getByText('INCOMING DELIVERIES').count() === 0);
-    await page.locator('.se-management .se-close').click();
+    await page.locator('.se-management .se-close').click({ noWaitAfter: true });
 
     await page.screenshot({ path: path.join(outputDir, '04-day-two.png'), fullPage: true });
     check('No uncaught JavaScript page errors', pageErrors.length === 0, pageErrors.join(' | '));
