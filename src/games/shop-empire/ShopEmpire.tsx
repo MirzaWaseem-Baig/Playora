@@ -58,21 +58,27 @@ function Pedestrian({index,playerPosition}:{index:number;playerPosition:Vec2}) {
  const reaction=useRef<THREE.Group>(null);
  const lane=index%4<2?-1:1;
  const palette=["#bd795d","#4e7180","#c3a36c","#71866e","#8b718e","#d0d0c7"];
- const heldTravel=useRef(-105),wasNear=useRef(false);
+ const routePhase=useRef((index*17)%425),lastElapsed=useRef(0),wasNear=useRef(false);
  useFrame(state=>{
   const speed=1.65+(index%4)*.3;
-  const phase=(state.clock.elapsedTime*speed+index*17)%425;
-  let travel=-105,walking=true,forward=true;
-  if(phase<2.5){travel=-105;walking=false;}
-  else if(phase<212.5){travel=-105+(phase-2.5);forward=true;}
-  else if(phase<215){travel=105;walking=false;forward=false;}
-  else {travel=105-(phase-215);forward=false;}
-  const x=lane*8.9,dx=playerPosition.x-x,dz=playerPosition.z-travel;
+  const elapsed=state.clock.elapsedTime;
+  const delta=Math.min(Math.max(elapsed-lastElapsed.current,0),.05);
+  lastElapsed.current=elapsed;
+  const getRoute=()=>{
+   const phase=routePhase.current;
+   let travel=-105,walking=true,forward=true;
+   if(phase<2.5){travel=-105;walking=false;}
+   else if(phase<212.5){travel=-105+(phase-2.5);forward=true;}
+   else if(phase<215){travel=105;walking=false;forward=false;}
+   else {travel=105-(phase-215);forward=false;}
+   return {travel,walking,forward};
+  };
+  let route=getRoute();
+  const x=lane*8.9,dx=playerPosition.x-x,dz=playerPosition.z-route.travel;
   const near=Math.hypot(dx,dz)<3.6;
-  if(near&&!wasNear.current)heldTravel.current=travel;
-  if(near){travel=heldTravel.current;walking=false;}
-  else heldTravel.current=travel;
-  wasNear.current=near;
+  if(!near)routePhase.current=(routePhase.current+speed*delta)%425;
+  route=getRoute();
+  const travel=route.travel,walking=route.walking&&!near,forward=route.forward;
   if(group.current){
    group.current.position.set(x,0,travel);
    group.current.rotation.y=near?Math.atan2(-dx,-dz):(lane<0?Math.PI:0)+(forward?0:Math.PI);
