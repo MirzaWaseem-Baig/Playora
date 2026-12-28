@@ -338,3 +338,14 @@ Next acceptance checks:
 5. Only after these checks, consider integrating original/licensed 3D assets and making the map locations physically explorable.
 
 No Render deployment is authorised.
+
+
+## 21. Milestone 4D — interactive district landmarks
+
+The exploration district now contains three physical landmark structures: Central Wholesale Market, Metrovale Property Office, and The Corner Café. Each has a proximity-based interaction prompt and can be opened with the interaction key.
+
+- **Wholesale Market:** opens the existing store-management interface so the player can replenish inventory and review retail prices.
+- **Property Office:** introduces the future property/branch system and clearly identifies it as planned rather than pretending purchases are implemented.
+- **Corner Café:** establishes a neighbourhood destination; social and player-rest features remain future work.
+- Landmark footprints are included in the outdoor collision checks.
+- This milestone adds discoverable destinations and interaction feedback, not full property ownership, café services, NPC dialogue, or a complete supplier transaction system.
