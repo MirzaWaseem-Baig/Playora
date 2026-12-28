@@ -1,4 +1,4 @@
-export type PlayoraEventName = 'page_view' | 'game_start' | 'game_complete' | 'game_restart' | 'share_click' | 'install_prompt' | 'install_result';
+export type PlayoraEventName = 'page_view' | 'game_start' | 'game_complete' | 'game_restart' | 'share_click' | 'install_prompt' | 'install_result' | 'daily_challenge_complete';
 
 type PlayoraEvent = {
   event: PlayoraEventName;
