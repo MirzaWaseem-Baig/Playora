@@ -641,14 +641,14 @@ function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMovi
   <StaticShopBuilding/>
   <StaticDistrictLandmarks/>
   {Array.from({length:18},(_,i)=><group key={'district-'+i}>
-   {i%3===0?<Suspense fallback={<MemoBuilding position={[-27,0,-98+i*11]} size={[15,12+(i%4)*3,9]} color="#8e9da0"/>}><AssetModel src="/assets/games/shop-empire/models/apartment-building.glb" position={[-27,.86,-98+i*11]} scale={[7.5,5,4.7]} rotation={i%2?Math.PI:0}/></Suspense>:<Building position={[-27,0,-98+i*11]} size={[15,12+(i%4)*3,9]} color={['#8e9da0','#9b9b91','#b0a99c','#87999a'][i%4]}/> }
-   {i%3===1?<Suspense fallback={<Building position={[27,0,-98+i*11]} size={[15,13+((i+2)%4)*3,9]} color="#9caaa2"/>}><AssetModel src="/assets/games/shop-empire/models/store-corner.glb" position={[27,.92,-98+i*11]} scale={[6.8,4.8,4.7]} rotation={i%2?Math.PI:0}/></Suspense>:<Building position={[27,0,-98+i*11]} size={[15,13+((i+2)%4)*3,9]} color={['#9caaa2','#8e9da0','#a99d8d','#87999a'][i%4]}/> }
+   {i%3===0?<Suspense fallback={<MemoBuilding position={[-27,0,-98+i*11]} size={[15,12+(i%4)*3,9]} color="#8e9da0"/>}><MemoAssetModel src="/assets/games/shop-empire/models/apartment-building.glb" position={[-27,.86,-98+i*11]} scale={[7.5,5,4.7]} rotation={i%2?Math.PI:0}/></Suspense>:<MemoBuilding position={[-27,0,-98+i*11]} size={[15,12+(i%4)*3,9]} color={['#8e9da0','#9b9b91','#b0a99c','#87999a'][i%4]}/> }
+   {i%3===1?<Suspense fallback={<MemoBuilding position={[27,0,-98+i*11]} size={[15,13+((i+2)%4)*3,9]} color="#9caaa2"/>}><MemoAssetModel src="/assets/games/shop-empire/models/store-corner.glb" position={[27,.92,-98+i*11]} scale={[6.8,4.8,4.7]} rotation={i%2?Math.PI:0}/></Suspense>:<MemoBuilding position={[27,0,-98+i*11]} size={[15,13+((i+2)%4)*3,9]} color={['#9caaa2','#8e9da0','#a99d8d','#87999a'][i%4]}/> }
   </group>)}
   {[-76,-42,-2,38,78].map((z,i)=><group key={'cross-street-'+z}>
    <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.055,z]}><planeGeometry args={[92,7]}/><meshStandardMaterial color="#3b4448"/></mesh>
    {Array.from({length:13},(_,n)=><mesh key={n} rotation={[-Math.PI/2,0,0]} position={[-42+n*7,-.025,z]}><planeGeometry args={[3,.12]}/><meshStandardMaterial color="#e8dfc8"/></mesh>)}
   </group>)}
-  {Array.from({length:9},(_,i)=><Suspense key={'parked-car-'+i} fallback={null}><AssetModel src="/assets/games/shop-empire/models/city-car.glb" position={[i%2?7.6:-7.6,.23,-88+Math.floor(i/2)*39]} scale={[4.1,2.7,3.8]} rotation={i%2?Math.PI:0}/></Suspense>)}
+  {Array.from({length:9},(_,i)=><Suspense key={'parked-car-'+i} fallback={null}><MemoAssetModel src="/assets/games/shop-empire/models/city-car.glb" position={[i%2?7.6:-7.6,.23,-88+Math.floor(i/2)*39]} scale={[4.1,2.7,3.8]} rotation={i%2?Math.PI:0}/></Suspense>)}
 
   {[-7,7].map(x=><group key={x} position={[x,0,2]}><mesh position={[0,1.15,0]}><cylinderGeometry args={[.11,.16,2.3,10]}/><meshStandardMaterial color="#4a5550"/></mesh><mesh position={[0,2.45,0]}><sphereGeometry args={[.68,16,12]}/><meshStandardMaterial color="#67856d"/></mesh></group>)}
   {Array.from({length:8},(_,i)=><Pedestrian key={'pedestrian-'+i} index={i} playerPosition={insideShop?{x:1000,z:1000}:position}/>)}
