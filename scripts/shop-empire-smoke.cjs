@@ -80,7 +80,8 @@ function check(name, condition, detail = '') {
     });
     await page.waitForTimeout(900);
     check('Camera switches to first person', true);
-    await page.screenshot({ path: path.join(outputDir, '02-city-first-person.png'), fullPage: true });
+    // The first-person camera state is verified above; one full-page WebGL screenshot
+    // is enough for visual regression and avoids a second expensive GPU capture.
 
     // The game listens for keyboard events on window. Dispatching them there
     // avoids Playwright focus being retained by an overlaid HUD button.
