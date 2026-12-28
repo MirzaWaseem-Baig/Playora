@@ -40,12 +40,22 @@ function Building({ position, size, color, windows = true }: { position: [number
     </mesh>
     <mesh position={[0,.28,facadeZ+.015]}><boxGeometry args={[size[0]+.12,.42,.12]}/><meshStandardMaterial color="#6c7772" roughness={.8}/></mesh>
     <mesh position={[0,size[1]+.12,0]} castShadow><boxGeometry args={[size[0]+.42,.24,size[2]+.42]}/><meshStandardMaterial color="#596967" roughness={.75}/></mesh>
+    <mesh position={[0,size[1]+.29,0]}><boxGeometry args={[size[0]+.3,.12,size[2]+.3]}/><meshStandardMaterial color="#89938a" roughness={.82}/></mesh>
+    <group position={[size[0]*.22,size[1]+.48,-size[2]*.18]}>
+     <mesh castShadow><boxGeometry args={[1.35,.34,1.05]}/><meshStandardMaterial color="#687775" metalness={.25} roughness={.62}/></mesh>
+     <mesh position={[0,.19,0]}><boxGeometry args={[1.05,.08,.78]}/><meshStandardMaterial color="#aab2aa" metalness={.38} roughness={.5}/></mesh>
+     {[-.32,.32].map(x=><mesh key={x} position={[x,.27,0]}><cylinderGeometry args={[.055,.055,.12,10]}/><meshStandardMaterial color="#424f50" metalness={.45}/></mesh>)}
+    </group>
+    <mesh position={[0,.72,facadeZ+.045]}><boxGeometry args={[size[0]+.08,.12,.12]}/><meshStandardMaterial color="#465653" roughness={.78}/></mesh>
+    {[-1,1].map(side=><mesh key={'pilaster-'+side} position={[side*(size[0]/2-.16),size[1]/2,facadeZ+.045]}><boxGeometry args={[.22,size[1]-.5,.16]}/><meshStandardMaterial color="#c4c0b2" roughness={.72}/></mesh>)}
     {windows && Array.from({length:rows*cols},(_,i)=>{
       const x=(i%cols-(cols-1)/2)*1.45;
       const y=2.05+Math.floor(i/cols)*1.65;
       return <group key={i} position={[x,y,facadeZ]}>
         <mesh><boxGeometry args={[.98,1.08,.12]}/><meshStandardMaterial color="#586a6b" roughness={.7}/></mesh>
-        <mesh position={[0,0,.07]}><boxGeometry args={[.78,.86,.035]}/><meshStandardMaterial color={i%4===0?"#e7cda0":"#9fc2d0"} metalness={.28} roughness={.26} emissive={i%4===0?"#6c5230":"#000000"} emissiveIntensity={.12}/></mesh>
+        <mesh position={[0,0,.07]}><boxGeometry args={[.78,.86,.035]}/><meshStandardMaterial color={i%4===0?"#e7cda0":"#9fc2d0"} metalness={.28} roughness={.18} emissive={i%4===0?"#8d6840":"#182a32"} emissiveIntensity={i%4===0?.32:.08}/></mesh>
+        <mesh position={[0,-.52,.09]}><boxGeometry args={[1.02,.09,.2]}/><meshStandardMaterial color="#b8b3a6" roughness={.72}/></mesh>
+        {i%3===0&&<group position={[0,-.61,.2]}><mesh><boxGeometry args={[1.02,.055,.48]}/><meshStandardMaterial color="#4c625f" roughness={.7}/></mesh><mesh position={[0,.12,-.19]}><boxGeometry args={[.045,.24,.045]}/><meshStandardMaterial color="#52645e"/></mesh></group>}
         <mesh position={[0,0,.095]}><boxGeometry args={[.035,.88,.025]}/><meshStandardMaterial color="#536365"/></mesh>
         <mesh position={[0,0,.095]}><boxGeometry args={[.8,.035,.025]}/><meshStandardMaterial color="#536365"/></mesh>
       </group>;
@@ -437,11 +447,35 @@ function Player({position,cameraMode,lookYaw,cameraDistance,isMoving}:{position:
   </group>)}
  </group>}</group>;
 }
+function SkyDome() {
+ return <mesh frustumCulled={false}>
+  <sphereGeometry args={[220,48,24]}/>
+  <shaderMaterial side={THREE.BackSide} depthWrite={false} uniforms={{
+   topColor:{value:new THREE.Color('#5484a5')},
+   horizonColor:{value:new THREE.Color('#d7cbb3')},
+   sunDirection:{value:new THREE.Vector3(-.42,.78,.46).normalize()}
+  }} vertexShader={`varying vec3 vWorldPosition;
+   void main(){vec4 worldPosition=modelMatrix*vec4(position,1.0);vWorldPosition=worldPosition.xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`}
+  fragmentShader={`uniform vec3 topColor;uniform vec3 horizonColor;uniform vec3 sunDirection;varying vec3 vWorldPosition;
+   void main(){vec3 direction=normalize(vWorldPosition);float h=max(direction.y,0.0);vec3 sky=mix(horizonColor,topColor,pow(h,.72));float sun=max(dot(direction,normalize(sunDirection)),0.0);float glow=pow(sun,24.0)*.13+pow(sun,420.0)*1.15;sky+=vec3(1.0,.76,.49)*glow;gl_FragColor=vec4(sky,1.0);#include <tonemapping_fragment>
+   #include <colorspace_fragment>}`}/>
+ </mesh>;
+}
 function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMoving,activeBasket,products}:{position:Vec2;cameraMode:CameraMode;insideShop:boolean;lookYaw:number;cameraDistance:number;isMoving:boolean;activeBasket:CustomerBasket|null;products:Product[]}) {
  return <>
-  <color attach="background" args={['#c4d1d0']}/><fog attach="fog" args={['#c4d1d0',42,100]}/>
-  <ambientLight intensity={.85}/><directionalLight position={[-15,24,12]} intensity={2.2} castShadow shadow-mapSize={[2048,2048]}/>
-  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.08,0]} receiveShadow><planeGeometry args={[180,240]}/><meshStandardMaterial color="#8e9991"/></mesh>
+  <SkyDome/>
+  <color attach="background" args={['#b9cbd0']}/><fog attach="fog" args={['#b9cbd0',72,178]}/>
+  <hemisphereLight args={['#d9e9f3','#69715f',1.12]}/>
+  <ambientLight intensity={.34}/>
+  <directionalLight position={[-40,74,46]} intensity={3.05} castShadow shadow-mapSize={[2048,2048]} shadow-camera-left={-72} shadow-camera-right={72} shadow-camera-top={92} shadow-camera-bottom={-92} shadow-camera-near={1} shadow-camera-far={240} shadow-bias={-0.00018} shadow-normalBias={0.025} shadow-radius={4}/>
+  <directionalLight position={[35,22,-40]} intensity={.62} color="#a9c8df"/>
+  <mesh position={[-40,55,44]}><sphereGeometry args={[7,24,16]}/><meshBasicMaterial color="#fff0cb" toneMapped={false}/></mesh>
+  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.08,0]} receiveShadow><planeGeometry args={[180,240]}/><meshStandardMaterial color="#858f85" roughness={1} metalness={0}/></mesh>
+  {Array.from({length:48},(_,i)=><group key={'sidewalk-joints-'+i}>{[-1,1].map(side=><mesh key={side} rotation={[-Math.PI/2,0,0]} position={[side*9,-.012,-116+i*5]}><planeGeometry args={[3.85,.035]}/><meshStandardMaterial color="#a6a398" roughness={1}/></mesh>)}</group>)}
+  {[-76,-42,-2,38,78].map((z,i)=><group key={'crosswalk-'+z}>
+   {Array.from({length:12},(_,n)=><mesh key={n} rotation={[-Math.PI/2,0,0]} position={[-5.5+n, -.018,z-4.1]}><planeGeometry args={[.55,2.4]}/><meshStandardMaterial color="#e7e2d4" roughness={.9}/></mesh>)}
+   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.02,z+4.2]}><planeGeometry args={[14,.16]}/><meshStandardMaterial color="#d0c8b4"/></mesh>
+  </group>)}
   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.045,0]}><planeGeometry args={[14,240]}/><meshStandardMaterial color="#343d42"/></mesh>
   {Array.from({length:48},(_,i)=><mesh key={i} rotation={[-Math.PI/2,0,0]} position={[0,-.025,-116+i*5]}><planeGeometry args={[.14,2.5]}/><meshStandardMaterial color="#e7dfc8"/></mesh>)}
   {[-1,1].map(side=><group key={side}>
@@ -458,9 +492,11 @@ function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMovi
    <pointLight position={[side*.3,4.25,0]} intensity={2.2} distance={8} color="#f7dfb4"/>
   </group>))}
   {Array.from({length:11},(_,i)=>[-1,1].map(side=><group key={'tree-'+side+'-'+i} position={[side*15,0,-95+i*19]}>
-   <mesh position={[0,1.25,0]}><cylinderGeometry args={[.18,.26,2.5,9]}/><meshStandardMaterial color="#655344"/></mesh>
-   <mesh position={[0,3,0]}><sphereGeometry args={[1.15,14,12]}/><meshStandardMaterial color={i%2?'#55785d':'#668665'}/></mesh>
-   <mesh position={[.45,3.35,.1]}><sphereGeometry args={[.65,12,10]}/><meshStandardMaterial color="#78936d"/></mesh>
+   <mesh position={[0,.12,0]} rotation={[-Math.PI/2,0,0]}><cylinderGeometry args={[1.05,1.05,.16,18]}/><meshStandardMaterial color="#69745c" roughness={1}/></mesh>
+   <mesh position={[0,1.28,0]} castShadow><cylinderGeometry args={[.2,.31,2.55,10]}/><meshStandardMaterial color="#65503e" roughness={.96}/></mesh>
+   <mesh position={[-.34,2.28,0]} rotation={[0,0,-.55]}><cylinderGeometry args={[.085,.13,1.35,8]}/><meshStandardMaterial color="#65503e" roughness={.96}/></mesh>
+   <mesh position={[.34,2.38,.04]} rotation={[0,0,.55]}><cylinderGeometry args={[.08,.12,1.25,8]}/><meshStandardMaterial color="#65503e" roughness={.96}/></mesh>
+   {[[0,3.2,0],[.72,3.05,.05],[-.68,3.08,-.12],[.12,3.65,.28],[-.28,3.55,.42]].map((p,k)=><mesh key={k} position={p as [number,number,number]} castShadow><dodecahedronGeometry args={[k===0?1.12:.72,2]}/><meshStandardMaterial color={['#496e53','#5c805b','#557a58','#6c895f','#4d7254'][k]} roughness={.94}/></mesh>)}
   </group>))}
   <mesh position={[0,.02,-3.1]}><boxGeometry args={[12.5,.18,3.8]}/><meshStandardMaterial color="#c7c5bd"/></mesh><mesh position={[0,.02,3.4]}><boxGeometry args={[12.5,.18,3.8]}/><meshStandardMaterial color="#c7c5bd"/></mesh>
   <ShopBuilding/>
@@ -474,9 +510,21 @@ function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMovi
    {Array.from({length:13},(_,n)=><mesh key={n} rotation={[-Math.PI/2,0,0]} position={[-42+n*7,-.025,z]}><planeGeometry args={[3,.12]}/><meshStandardMaterial color="#e8dfc8"/></mesh>)}
   </group>)}
   {Array.from({length:9},(_,i)=><group key={'car-'+i} position={[i%2?7.6:-7.6,.0,-88+Math.floor(i/2)*39]} rotation={[0,i%2?Math.PI:0,0]}>
-   <mesh position={[0,.62,0]} castShadow><boxGeometry args={[1.8,.72,3.5]}/><meshStandardMaterial color={['#a94f42','#d0b16e','#52717a','#d7d5ca'][i%4]} metalness={.28} roughness={.48}/></mesh>
-   <mesh position={[0,1.12,-.12]}><boxGeometry args={[1.48,.48,1.65]}/><meshStandardMaterial color="#8eafb4" metalness={.35} roughness={.25}/></mesh>
-   {[-1,1].map(side=>[-1,1].map(ax=><mesh key={side+'-'+ax} position={[side*.94,.35,ax*1.08]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.27,.27,.14,14]}/><meshStandardMaterial color="#22282a"/></mesh>))}
+   <mesh position={[0,.58,0]} castShadow receiveShadow><boxGeometry args={[1.78,.68,3.5]}/><meshStandardMaterial color={['#a94f42','#c7a15d','#52717a','#d7d5ca'][i%4]} metalness={.42} roughness={.31}/></mesh>
+   <mesh position={[0,.98,-.12]} castShadow><boxGeometry args={[1.42,.5,1.68]}/><meshStandardMaterial color="#52717a" metalness={.48} roughness={.16}/></mesh>
+   <mesh position={[0,1.01,-.12]}><boxGeometry args={[1.28,.38,1.5]}/><meshStandardMaterial color="#a8c8d0" metalness={.3} roughness={.12} transparent opacity={.42}/></mesh>
+   <mesh position={[0,.3,1.73]}><boxGeometry args={[1.72,.18,.12]}/><meshStandardMaterial color="#333a3b" metalness={.55}/></mesh>
+   <mesh position={[0,.3,-1.73]}><boxGeometry args={[1.72,.18,.12]}/><meshStandardMaterial color="#333a3b" metalness={.55}/></mesh>
+   {[-1,1].map(side=><group key={side}>
+    <mesh position={[side*.78,.75,1.77]}><boxGeometry args={[.28,.13,.045]}/><meshStandardMaterial color="#fff0c8" emissive="#fff0c8" emissiveIntensity={1.25}/></mesh>
+    <mesh position={[side*.78,.75,-1.77]}><boxGeometry args={[.28,.13,.045]}/><meshStandardMaterial color="#c4483e" emissive="#a32c25" emissiveIntensity={.65}/></mesh>
+    <mesh position={[side*.94,1.04,-.52]}><boxGeometry args={[.24,.13,.36]}/><meshStandardMaterial color="#36464a" metalness={.5}/></mesh>
+    {[-1,1].map(ax=><group key={ax} position={[side*.91,.34,ax*1.08]}>
+     <mesh rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.28,.28,.15,20]}/><meshStandardMaterial color="#1d2325" roughness={.94}/></mesh>
+     <mesh rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.145,.145,.158,16]}/><meshStandardMaterial color="#a8aaa4" metalness={.78} roughness={.26}/></mesh>
+     <mesh rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.055,.055,.162,12]}/><meshStandardMaterial color="#414a4b" metalness={.55}/></mesh>
+    </group>)}
+   </group>)}
   </group>)}
   {[-7,7].map(x=><group key={x} position={[x,0,2]}><mesh position={[0,1.15,0]}><cylinderGeometry args={[.11,.16,2.3,10]}/><meshStandardMaterial color="#4a5550"/></mesh><mesh position={[0,2.45,0]}><sphereGeometry args={[.68,16,12]}/><meshStandardMaterial color="#67856d"/></mesh></group>)}
   {Array.from({length:8},(_,i)=><Pedestrian key={'pedestrian-'+i} index={i} playerPosition={insideShop?{x:1000,z:1000}:position}/>)}
@@ -774,7 +822,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
    <div className="se-day"><span>BUSINESS DAY</span><b>{String(day).padStart(2,'0')}</b></div>
   </div>
   <div className="se-world">
-   <Canvas shadows dpr={[1,1.6]} camera={{position:[0,4.2,15],fov:54}} gl={{antialias:true,powerPreference:'high-performance'}}>
+   <Canvas shadows={{type:THREE.PCFSoftShadowMap}} dpr={[1,2]} camera={{position:[0,4.2,15],fov:54,near:.1,far:420}} gl={{antialias:true,alpha:false,powerPreference:'high-performance',toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.08,outputColorSpace:THREE.SRGBColorSpace}}> 
     <CityScene position={position} cameraMode={cameraMode} insideShop={insideShop} lookYaw={lookYaw} cameraDistance={cameraDistance} isMoving={isMoving} activeBasket={activeBasket} products={products}/>
    </Canvas>
    <aside className="se-map">
