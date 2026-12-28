@@ -97,13 +97,13 @@ function check(name, condition, detail = '') {
 
     // Reposition through the saved game checkpoint so entrance/customer checks
     // are deterministic and independent of headless movement speed.
+    await page.getByRole('button', { name: /playora/i }).click();
     await page.evaluate(() => {
       const saved = JSON.parse(window.localStorage.getItem('playora-shop-empire-save-v1') || '{}');
       window.localStorage.setItem('playora-shop-empire-save-v1', JSON.stringify({
         ...saved, day: 1, position: { x: 0, z: 0 }, camera: 'first'
       }));
     });
-    await page.reload({ waitUntil: 'networkidle' });
     await page.getByRole('link', { name: /games/i }).first().click();
     await page.getByRole('heading', { name: 'Shop Empire' }).waitFor({ state: 'visible', timeout: 15000 });
     await page.getByRole('button', { name: /play game/i }).last().click();
