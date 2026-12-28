@@ -523,3 +523,18 @@ Still future work: multiple employee slots, named worker roster, shift schedules
 - Marketing now increases simulated customer visit frequency rather than acting only as a daily expense.
 - Branch operating cash flow now deducts the branch cost of goods as well as its operating expense, keeping cash movement aligned with the branch profit calculation.
 - Partial loan repayment now pays the lesser of the requested amount and outstanding principal, preventing accidental overpayment.
+
+
+
+## 36. Milestone 5O — shared shopper identity and physical store route (28 December 2026)
+
+- The currently active economic customer is now assigned to one of the three rendered supermarket shoppers using the same customer identity shown in the live basket HUD.
+- That shopper follows a store route from the entrance to a product-category aisle, browses, approaches the checkout counter and exits; the other shoppers continue their ambient routines.
+- The selected aisle route responds to the product in the active basket, so the visual shopping trip is no longer wholly independent of the transaction state.
+- Browser smoke coverage now checks the live basket HUD and waits for a completed stock-backed sale rather than treating the initial browsing event as proof of checkout.
+
+Scope and validation boundaries:
+- This is the first shared identity/visual route milestone, not yet a fully physical inventory interaction. Product units are still reserved/consumed by the transaction logic at checkout, not by a shopper hand reaching to a specific shelf mesh.
+- Only one active economic basket is simulated at a time. Multi-item shopping lists, budgets, customer profiles, shelf depletion visuals, abandoned carts, a physical queue and cashier animation remain subsequent milestones.
+- The route is a lightweight procedural animation; it does not yet use a skeletal character rig or production character assets.
+- GitHub Actions is responsible for validating the production build and Chromium smoke suite. Check the latest run before treating this milestone as verified. No Render deployment is authorised.
