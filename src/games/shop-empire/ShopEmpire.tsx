@@ -464,7 +464,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
    const key=event.key.toLowerCase();
    if(!movementKeys.has(key))return;
    event.preventDefault();
-   if(!pressedKeys.current.has(key)){
+   if(!showManagement&&!showSummary&&!pressedKeys.current.has(key)){
     const forward=key==='w'||key==='arrowup'?1:key==='s'||key==='arrowdown'?-1:0;
     const sideways=key==='d'||key==='arrowright'?1:key==='a'||key==='arrowleft'?-1:0;
     move(forward,sideways,.06);
