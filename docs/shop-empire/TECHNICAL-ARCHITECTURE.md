@@ -284,3 +284,33 @@ Validation caveats:
 - This remains a procedural Three.js prototype, not a photorealistic asset build. Character and shop fixtures are geometric stand-ins; production-quality GLB/GLTF models and authored textures can replace them later.
 - Interior movement currently uses bounds rather than shelf-by-shelf collision; customers, cashier NPCs, animated doors and live checkout are not included in this visual/navigation slice.
 - Local TypeScript build and interactive browser verification are pending. Do not deploy until local build and playtest pass.
+
+
+## 19. Updated creative direction and Milestone 4 plan (28 December 2026)
+
+The product direction is now explicitly:
+- Visual style: hybrid 3D. The city, architecture, storefronts, interiors and vehicles should have grounded realistic proportions/materials; characters should use a polished, expressive game-art style.
+- Gameplay priority: open-world exploration first, business management second. Business progression remains the long-term goal, but the player should have meaningful reasons to explore the neighbourhood, discover locations and meet people.
+- Keep the existing first-/third-person camera choice and day-based business calendar.
+
+Milestone 4 — Exploration and living city:
+- 4A: stabilise player movement, input lifecycle and collision against district buildings, parked vehicles and trees. Preserve the shop entrance interaction and current business systems.
+- 4B: improve the district environment and replace high-visibility primitive stand-ins with original or properly licensed optimised GLB/GLTF assets. Do not treat flat generated images as 3D models.
+- 4C: add a small number of lightweight ambient pedestrian NPCs with simple walk/idle routines. Avoid expensive full AI simulation in the first pass.
+- 4D: add discoverable landmarks, exploration objectives and a map that reflects discovered/important locations.
+
+Implementation note for the current 4A code:
+- Keyboard movement is now frame-rate independent while a movement key is held, with diagonal normalisation and separate indoor/outdoor movement speeds.
+- Basic axis-resolved collision checks prevent walking through the current district building footprints, parked cars and tree placements.
+- The movement loop reads the latest mouse-look yaw without tearing down and recreating its input listeners on every mouse movement.
+- This is still lightweight prototype collision, not a full physics engine. Shop fixture collision, slopes, steps, doors, vehicle physics and robust character-controller behaviour remain out of scope until the current controls are locally validated.
+
+Acceptance gates before moving to 4B:
+1. `npm run build` completes with no TypeScript or Vite errors.
+2. Holding WASD moves continuously and smoothly; diagonal speed is not faster than straight-line speed.
+3. Releasing keys or switching browser tabs stops movement cleanly.
+4. Mouse-look continues working while movement keys are held.
+5. Player cannot walk through district buildings, parked cars or trees, and can still reach and enter the starter shop.
+6. First-person and third-person camera switching, the shop management panel, day close and existing saves remain functional.
+
+No Render deployment is authorised. User should pull, build and playtest locally before the next pass.
