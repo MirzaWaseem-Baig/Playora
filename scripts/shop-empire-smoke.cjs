@@ -49,6 +49,9 @@ function check(name, condition, detail = '') {
     if (message.type() === 'error') consoleErrors.push(message.text());
   });
   page.on('requestfailed', request => failedRequests.push({ url: request.url(), error: request.failure()?.errorText }));
+  page.on('response', response => {
+    if (/\\/assets\\/games\\/shop-empire\\/models\\/.*\\.glb(?:$|\\?)/i.test(response.url())) assetResponses.push({ url: response.url(), status: response.status() });
+  });
 
   try {
     console.log(`Testing Playora at ${baseURL}`);
@@ -70,6 +73,8 @@ function check(name, condition, detail = '') {
     }));
     check('3D canvas has a drawing surface', canvasInfo.width > 0 && canvasInfo.height > 0, `${canvasInfo.width}×${canvasInfo.height}`);
     check('Browser created a WebGL context', canvasInfo.webgl);
+    await page.waitForFunction(() => performance.getEntriesByType('resource').filter(entry => /\\/assets\\/games\\/shop-empire\\/models\\/.*\\.glb(?:$|\\?)/i.test(entry.name)).length >= 4, null, { timeout: 20000 });
+    check('All four bundled CC0 GLB assets load locally', assetResponses.filter(item => item.status === 200).length === 4, JSON.stringify(assetResponses));
     await page.screenshot({ path: path.join(outputDir, '01-city-third-person.png'), fullPage: true });
 
     const cameraButton = page.getByRole('button', { name: /first person/i });
