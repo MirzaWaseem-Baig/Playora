@@ -717,3 +717,20 @@ This targets a confirmed source of avoidable CPU work, but it is not a measured 
 - Moved the interior entry spawn from the middle of the supermarket aisle to the front of the store near the entrance, facing down the aisle. This prevents the camera from starting directly behind a shopper at a shelf and gives the player a clear view into the store.
 - Passed the performance HUD DOM ref explicitly into CityScene rather than relying on an out-of-scope parent variable.
 - Disabled automatic renderer-info reset while the diagnostic component is mounted, samples average draw calls per frame over its one-second window, and resets the counters after each sample. The previous-frame-only read could otherwise report zero after the renderer's automatic reset.
+
+
+## 55. Instanced supermarket inventory display and fixture pass (28 December 2026)
+
+- Replaced per-unit shelf product meshes with six shared instanced product batches (cartons, egg packs, bread, bottles, snack packs and generic packaged goods). Instance transforms and per-product tint are prepared when stock changes rather than creating several meshes for every facing.
+- Added instanced shelf-edge price rails, refrigerator glass panels and overhead aisle sign panels. These improve retail readability while keeping fixture draw calls bounded.
+- Product quantities and positions remain driven by the existing shelf-stock values. The visual batching does not change inventory, checkout, expiry or save data.
+
+## 56. City facade architecture and character expression details
+
+- Added instanced balcony slabs, rails and vertical balusters across selected mid-rise city blocks. The details are grouped into three instanced batches rather than repeated mesh trees per building.
+- Added simple low-cost facial and clothing accents to pedestrian and in-store shopper characters to improve readability at normal gameplay distance. The current characters remain procedural rather than skeletal GLB characters; rigged, varied production character assets remain a separate asset-integration milestone.
+
+## 57. Supermarket floor and signage batching
+
+- Replaced the 45 individual floor-tile meshes with one instanced floor batch and converted the four two-part overhead aisle signs into two instanced batches.
+- The supermarket's existing floor pattern and aisle locations are preserved. These changes reduce scene draw submissions without changing the business simulation.
