@@ -574,8 +574,30 @@ function RoadDetails() {
  </>;
 }
 
+function AdaptiveResolution() {
+ const setDpr=useThree(state=>state.setDpr);
+ const base=useRef(1.25),level=useRef(1.25),elapsed=useRef(0),frames=useRef(0),total=useRef(0);
+ useEffect(()=>{
+  const mobile=window.matchMedia('(max-width: 760px)').matches;
+  base.current=Math.min(window.devicePixelRatio||1,mobile?1:1.25);
+  level.current=base.current;setDpr(level.current);
+ },[setDpr]);
+ useFrame((_,delta)=>{
+  elapsed.current+=delta;frames.current++;total.current+=delta;
+  if(elapsed.current<2.5)return;
+  const average=total.current/Math.max(1,frames.current);
+  let next=level.current;
+  if(average>.028)next=Math.max(.75,level.current-.1);
+  else if(average<.019)next=Math.min(base.current,level.current+.05);
+  if(Math.abs(next-level.current)>.001){level.current=next;setDpr(next);}
+  elapsed.current=0;frames.current=0;total.current=0;
+ });
+ return null;
+}
+
 function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMoving,activeBasket,products}:{position:Vec2;cameraMode:CameraMode;insideShop:boolean;lookYaw:number;cameraDistance:number;isMoving:boolean;activeBasket:CustomerBasket|null;products:Product[]}) {
  return <>
+  <AdaptiveResolution/>
   <SkyDome/>
   <color attach="background" args={['#b9cbd0']}/><fog attach="fog" args={['#b9cbd0',72,178]}/>
   <hemisphereLight args={['#d9e9f3','#69715f',1.12]}/>
