@@ -21,8 +21,8 @@ Recommendation: validate demand with the smallest possible instrumentation and d
 
 ### Acquisition and SEO
 - The document title and meta description exist in index.html.
-- Canonical URL, Open Graph metadata, Twitter/social preview metadata, robots.txt and sitemap.xml were not found at the repository paths checked.
-- The app is a Vite single-page React app. Game selection happens in client state rather than distinct crawlable game URLs; search engines and shared links do not get dedicated game landing pages.
+- Canonical URLs, Open Graph/Twitter metadata, robots.txt and sitemap.xml have since been added. Dedicated static game landing pages and structured data now provide crawlable content for each public game.
+- The playable shell is a Vite single-page React app, supported by static, crawlable game landing pages under /games/<slug>/.
 - No analytics SDK or first-party event collection was found in the app code inspected.
 - There is no evidence in the repository audit that Search Console or other webmaster verification has been completed. Verify ownership and indexing manually before assuming organic search traffic is being tracked.
 
@@ -45,11 +45,11 @@ Recommendation: validate demand with the smallest possible instrumentation and d
 Success criteria: reliable counts for visitors, game starts, completions, returning visitors and game-level engagement; repeatable CI smoke test; no new paid service required for the first baseline.
 
 ### P1 — Improve search discovery and shareability
-1. Add robots.txt and a sitemap containing only real public URLs.
-2. Add canonical, Open Graph and social-card metadata using the confirmed public domain.
-3. Give each game a stable, shareable URL and dedicated descriptive landing metadata/content. Preserve browser back/forward navigation and direct-link refresh behaviour.
-4. Add concise, original game instructions, controls, accessibility notes and FAQs to each game landing page.
-5. Verify the domain in Google Search Console and submit the sitemap; inspect indexing and search queries over time.
+- [Implemented] robots.txt and sitemap cover only the homepage, three public games and privacy policy; sitemap entries include last-modified dates.
+- [Implemented] Homepage and game landing pages have canonical URLs, index directives and social metadata.
+- [Implemented] Each game has a stable landing URL with original instructions, FAQs, platform/control guidance, VideoGame and breadcrumb structured data.
+- [Implemented] Homepage publishes WebSite structured data; CI validates SEO metadata, schema, FAQs, sitemap and robots availability.
+- [Manual] Verify the public site in Google Search Console, submit the sitemap and monitor indexing/search queries after deployment. See docs/growth/SEARCH-CONSOLE-CHECKLIST.md.
 
 Success criteria: each game has a stable URL that can be opened directly and shared; search/social previews are accurate; indexing can be monitored.
 
