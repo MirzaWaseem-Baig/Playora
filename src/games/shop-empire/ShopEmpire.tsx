@@ -8,7 +8,8 @@ type Vec2 = { x: number; z: number };
 type Product = { id:string; name:string; category:string; cost:number; price:number; stock:number; capacity:number; demand:number };
 type DailyReport = { day:number; revenue:number; cogs:number; rent:number; payroll:number; profit:number; units:number; missed:number; reputation:number };
 type DailySales = { revenue:number; cogs:number; units:number; missed:number };
-type SaleEvent = { id:number; customer:string; items:string; total:number; time:string; status:'sale'|'missed' };
+type SaleEvent = { id:number; customer:string; items:string; total:number; time:string; status:'sale'|'missed'|'browsing' };
+type CustomerBasket = { customer:string; productId:string; productName:string; quantity:number; startedAt:number };
 type Employee = { id:'cashier'|'stocker'; name:string; dailyWage:number };
 type SaveData = { day:number; position:Vec2; camera:CameraMode; cash?:number; products?:Product[]; dailySales?:DailySales; reputation?:number; employees?:Employee[] };
 
@@ -527,37 +528,42 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
 
  useEffect(()=>{
   if(!insideShop||showManagement||showSummary)return;
-  const sellInterval=window.setInterval(()=>{
-   const weighted=products.map(product=>{
-    const priceRatio=product.price/Math.max(1,product.cost*1.85);
-    const priceFactor=Math.max(.2,Math.min(1.35,1.45-Math.max(0,priceRatio-1)*.9));
-    return {product,weight:Math.max(1,product.demand)*priceFactor};
-   });
-   const weightTotal=weighted.reduce((sum,entry)=>sum+entry.weight,0);
-   let roll=Math.random()*weightTotal;
-   let item=weighted[weighted.length-1].product;
-   for(const entry of weighted){roll-=entry.weight;if(roll<=0){item=entry.product;break;}}
-   if(item.stock<=0){
-    setReputation(value=>Math.max(0,value-1.1));
-    saleSequence.current+=1;
-    const missedEvent:SaleEvent={id:saleSequence.current,customer:'Customer '+String((saleSequence.current%12)+1).padStart(2,'0'),items:item.name+' unavailable',total:0,time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),status:'missed'};
-    setSaleEvents(events=>[missedEvent,...events].slice(0,5));
-    setDailySales(current=>({...current,missed:current.missed+1}));
+  const shopInterval=window.setInterval(()=>{
+   // Shoppers browse first and only change inventory/cash when they reach checkout.
+   if(!pendingBasket.current){
+    const weighted=products.map(product=>{
+     const priceRatio=product.price/Math.max(1,product.cost*1.85);
+     const priceFactor=Math.max(.2,Math.min(1.35,1.45-Math.max(0,priceRatio-1)*.9));
+     return {product,weight:Math.max(1,product.demand)*priceFactor};
+    });
+    const weightTotal=weighted.reduce((sum,entry)=>sum+entry.weight,0);
+    let roll=Math.random()*weightTotal;
+    let item=weighted[weighted.length-1].product;
+    for(const entry of weighted){roll-=entry.weight;if(roll<=0){item=entry.product;break;}}
+    const id=saleSequence.current+1;
+    const basket:CustomerBasket={customer:'Customer '+String((id%12)+1).padStart(2,'0'),productId:item.id,productName:item.name,quantity:1+(Math.random()<.32?1:0)+(Math.random()<.1?1:0),startedAt:Date.now()};
+    pendingBasket.current=basket;setActiveBasket(basket);
+    setSaleEvents(events=>[{id,customer:basket.customer,items:'Browsing · '+basket.quantity+' × '+item.name,total:0,time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),status:'browsing'},...events].slice(0,5));
     return;
    }
-   const quantity=Math.min(item.stock,1+(Math.random()<.32?1:0)+(Math.random()<.1?1:0));
-   const revenue=quantity*item.price,cogs=quantity*item.cost;
+   const basket=pendingBasket.current;pendingBasket.current=null;setActiveBasket(null);
+   const item=products.find(product=>product.id===basket.productId);if(!item)return;
+   saleSequence.current+=1;const id=saleSequence.current;
+   if(item.stock<=0){
+    setReputation(value=>Math.max(0,value-1.1));
+    const missedEvent:SaleEvent={id,customer:basket.customer,items:basket.productName+' unavailable at checkout',total:0,time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),status:'missed'};
+    setSaleEvents(events=>[missedEvent,...events].slice(0,5));setDailySales(current=>({...current,missed:current.missed+1}));return;
+   }
+   const quantity=Math.min(item.stock,basket.quantity),revenue=quantity*item.price,cogs=quantity*item.cost;
    const priceRatio=item.price/Math.max(1,item.cost*1.85);
    setReputation(value=>Math.min(100,value+(priceRatio<=2.1?.12:-.3)));
    setProducts(current=>current.map(p=>p.id===item.id?{...p,stock:Math.max(0,p.stock-quantity)}:p));
    setCash(current=>current+revenue);
    setDailySales(current=>({revenue:current.revenue+revenue,cogs:current.cogs+cogs,units:current.units+quantity,missed:current.missed}));
-   saleSequence.current+=1;
-   const id=saleSequence.current;
-   const event:SaleEvent={id,customer:'Customer '+String((id%12)+1).padStart(2,'0'),items:quantity+' × '+item.name,total:revenue,time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),status:'sale'};
+   const event:SaleEvent={id,customer:basket.customer,items:quantity+' × '+item.name,total:revenue,time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),status:'sale'};
    setSaleEvents(events=>[event,...events].slice(0,5));
   },Math.max(2600,5000-(employees.some(employee=>employee.id==='cashier')?1200:0)));
-  return()=>window.clearInterval(sellInterval);
+  return()=>window.clearInterval(shopInterval);
  },[insideShop,showManagement,showSummary,products,employees]);
  const hireStaff=(id:Employee['id'])=>{
   const option=STAFF_OPTIONS.find(employee=>employee.id===id);
@@ -578,7 +584,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
   const profit=revenue-cogs-DAILY_RENT-payroll;
   setCash(v=>Math.max(0,v-DAILY_RENT-payroll));
   setReport({day,revenue,cogs,rent:DAILY_RENT,payroll,profit,units,missed,reputation});
-  setDailySales({revenue:0,cogs:0,units:0,missed:0});setSaleEvents([]);
+  setDailySales({revenue:0,cogs:0,units:0,missed:0});setSaleEvents([]);pendingBasket.current=null;setActiveBasket(null);
   setDay(v=>v+1);setShowSummary(true);
  };
 
@@ -599,8 +605,8 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
     <div className="se-map-location"><b>{insideShop?'SUPERMARKET':'CENTRAL DISTRICT'}</b><small>{insideShop?'Main store · shopping aisles':'Commercial neighbourhood'}</small></div>
    </aside>
    <div className="se-world-status"><span className="se-status-dot"/> WORLD ACTIVE <span>·</span> {saved?'SAVED':'AUTO-SAVE ON'}</div>
-   <div className="se-city-activity"><i/> {insideShop?'STORE ACTIVE · CUSTOMERS SHOPPING & PAYING':'CITY LIFE · 6 VEHICLES · 8 PEDESTRIANS'}</div>
-   {insideShop&&<div className="se-live-sales"><header><b>LIVE CHECKOUT</b><span>DAILY {money(dailySales.revenue)}</span></header>{saleEvents.length?saleEvents.slice(0,3).map(event=><div className={'se-sale-event '+event.status} key={event.id}><span><b>{event.customer}</b><small>{event.items} · {event.time}</small></span><strong>{event.status==='sale'?'+'+money(event.total):'MISSED'}</strong></div>):<p>Customers are browsing. First sale is on its way…</p>}<footer>{dailySales.units} units sold today</footer></div>}
+   <div className="se-city-activity"><i/> {insideShop?'STORE ACTIVE · BASKETS & LIVE CHECKOUT':'CITY LIFE · 6 VEHICLES · 8 PEDESTRIANS'}</div>
+   {insideShop&&<div className="se-live-sales"><header><b>LIVE SHOPPING & CHECKOUT</b><span>DAILY {money(dailySales.revenue)}</span></header>{activeBasket&&<div className="se-active-basket"><b>{activeBasket.customer} · BASKET</b><span>{activeBasket.quantity} × {activeBasket.productName}</span><small>Browsing before checkout…</small></div>}{saleEvents.length?saleEvents.slice(0,3).map(event=><div className={'se-sale-event '+event.status} key={event.id}><span><b>{event.customer}</b><small>{event.items} · {event.time}</small></span><strong>{event.status==='sale'?'+'+money(event.total):'MISSED'}</strong></div>):<p>Customers are browsing. First sale is on its way…</p>}<footer>{dailySales.units} units sold today</footer></div>}
    <div className="se-right-tools"><div className="se-camera-switch"><button className={cameraMode==='third'?'active':''} onClick={()=>setCameraMode('third')}>Third person</button><button className={cameraMode==='first'?'active':''} onClick={()=>setCameraMode('first')}>First person</button></div><button onClick={()=>setHelp(v=>!v)}>⌨ Controls</button><button onClick={()=>{const c=document.querySelector('.se-world canvas') as HTMLCanvasElement|null;if(c)void c.requestPointerLock();}}>🖱 Mouse look {mouseCaptured?'· ACTIVE':''}</button></div>
    {help&&<div className="se-controls"><b>MOVE</b><span>W A S D</span><b>LOOK</b><span>Mouse</span><b>ZOOM</b><span>Wheel</span><b>INTERACT</b><span>E</span><small>Click the 3D world to capture your mouse. Press Esc to release it.</small></div>}
    {nearDoor&&<button className="se-interact" onClick={enterShop}>E&nbsp; Enter your shop</button>}
