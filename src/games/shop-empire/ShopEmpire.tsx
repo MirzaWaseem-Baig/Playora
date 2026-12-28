@@ -138,21 +138,21 @@ function TrafficVehicle({index}:{index:number}) {
  const direction=index%2===0?1:-1;
  const lane=direction===1?-3.15:3.15;
  const speed=4.2+(index%3)*1.15;
- const offset=(index*37)%216;
+ const offset=(index*37)%340;
  const progress=useRef(offset);
  const paint=['#b65c4c','#d0ad70','#547b88','#d8d8ce','#66816b'][index%5];
  useFrame((state,delta)=>{
   const signalPhase=state.clock.elapsedTime%12;
-  const stopAt=direction===1?95.5:75.5;
+  const stopAt=direction===1?159.5:139.5;
   const waiting=progress.current>=stopAt-.001&&signalPhase>=6;
   if(!waiting){
    const next=progress.current+speed*delta;
    if(signalPhase>=6&&progress.current<stopAt&&next>=stopAt)progress.current=stopAt;
-   else progress.current=next%216;
+   else progress.current=next%340;
   }
   const distance=progress.current;
   if(group.current){
-   group.current.position.set(lane,.04,direction===1?-108+distance:108-distance);
+   group.current.position.set(lane,.04,direction===1?-170+distance:170-distance);
    group.current.rotation.y=direction===1?0:Math.PI;
   }
  });
@@ -650,14 +650,14 @@ function RoadDetails() {
  useEffect(()=>{
   const dummy=new THREE.Object3D();
   for(let i=0;i<140;i++){const side=i%2===0?-1:1,index=Math.floor(i/2);dummy.position.set(side*9,-.012,-174+index*5);dummy.rotation.set(-Math.PI/2,0,0);dummy.scale.set(1,1,1);dummy.updateMatrix();sidewalk.current?.setMatrixAt(i,dummy.matrix);}
-  for(let i=0;i<60;i++){const stripe=i%12,z=[-76,-42,-2,38,78][Math.floor(i/12)];dummy.position.set(-5.5+stripe,-.018,z-4.1);dummy.rotation.set(-Math.PI/2,0,0);dummy.updateMatrix();crosswalk.current?.setMatrixAt(i,dummy.matrix);}
+  for(let i=0;i<108;i++){const stripe=i%12,z=[-160,-120,-80,-40,0,40,80,120,160][Math.floor(i/12)];dummy.position.set(-5.5+stripe,-.018,z-4.1);dummy.rotation.set(-Math.PI/2,0,0);dummy.updateMatrix();crosswalk.current?.setMatrixAt(i,dummy.matrix);}
   for(let i=0;i<70;i++){dummy.position.set(0,-.025,-174+i*5);dummy.rotation.set(-Math.PI/2,0,0);dummy.updateMatrix();centerLine.current?.setMatrixAt(i,dummy.matrix);}
   for(let i=0;i<40;i++){const side=i%2===0?-1:1,index=Math.floor(i/2);dummy.position.set(side*10.8,2.3,-160+index*16);dummy.rotation.set(0,0,0);dummy.updateMatrix();streetPosts.current?.setMatrixAt(i,dummy.matrix);dummy.position.set(side*10.8+side*.28,4.45,-160+index*16);dummy.rotation.set(0,0,-side*.35);dummy.updateMatrix();streetArms.current?.setMatrixAt(i,dummy.matrix);}
   [sidewalk,crosswalk,centerLine,streetPosts,streetArms].forEach(ref=>{if(ref.current)ref.current.instanceMatrix.needsUpdate=true;});
  },[]);
  return <>
   <instancedMesh ref={sidewalk} args={[undefined,undefined,140]}><planeGeometry args={[3.85,.035]}/><meshStandardMaterial color="#a6a398" roughness={1}/></instancedMesh>
-  <instancedMesh ref={crosswalk} args={[undefined,undefined,60]}><planeGeometry args={[.55,2.4]}/><meshStandardMaterial color="#e7e2d4" roughness={.9}/></instancedMesh>
+  <instancedMesh ref={crosswalk} args={[undefined,undefined,108]}><planeGeometry args={[.55,2.4]}/><meshStandardMaterial color="#e7e2d4" roughness={.9}/></instancedMesh>
   <instancedMesh ref={centerLine} args={[undefined,undefined,70]}><planeGeometry args={[.14,2.5]}/><meshStandardMaterial color="#e7dfc8"/></instancedMesh>
   <instancedMesh ref={streetPosts} args={[undefined,undefined,40]}><cylinderGeometry args={[.07,.11,4.6,8]}/><meshStandardMaterial color="#39464a" metalness={.55}/></instancedMesh>
   <instancedMesh ref={streetArms} args={[undefined,undefined,40]}><boxGeometry args={[.75,.12,.2]}/><meshStandardMaterial color="#e8d7ae" emissive="#f5dcae" emissiveIntensity={.75}/></instancedMesh>
@@ -668,17 +668,17 @@ function RoadMarkings() {
  const transverse=useRef<THREE.InstancedMesh>(null),curbs=useRef<THREE.InstancedMesh>(null),crosswalkEdges=useRef<THREE.InstancedMesh>(null),dash=useRef<THREE.InstancedMesh>(null);
  useEffect(()=>{
   const dummy=new THREE.Object3D();
-  if(transverse.current)for(let i=0;i<5;i++){dummy.position.set(0,-.035,[-90,-50,-10,30,70][i]);dummy.rotation.set(-Math.PI/2,0,0);dummy.updateMatrix();transverse.current.setMatrixAt(i,dummy.matrix);}
-  if(curbs.current)for(let i=0;i<5;i++){dummy.position.set(0,-.02,[-85.8,-45.8,-5.8,34.2,74.2][i]);dummy.rotation.set(-Math.PI/2,0,0);dummy.updateMatrix();curbs.current.setMatrixAt(i,dummy.matrix);}
-  if(crosswalkEdges.current)for(let i=0;i<10;i++){dummy.position.set(i%2===0?-7.1:7.1,-.025,[-90,-50,-10,30,70][Math.floor(i/2)]);dummy.rotation.set(-Math.PI/2,0,0);dummy.updateMatrix();crosswalkEdges.current.setMatrixAt(i,dummy.matrix);}
-  if(dash.current)for(let i=0;i<65;i++){const street=Math.floor(i/13),n=i%13;dummy.position.set(-42+n*7,-.025,[-76,-42,-2,38,78][street]);dummy.rotation.set(-Math.PI/2,0,0);dummy.updateMatrix();dash.current.setMatrixAt(i,dummy.matrix);}
+  if(transverse.current)for(let i=0;i<9;i++){dummy.position.set(0,-.035,[-160,-120,-80,-40,0,40,80,120,160][i]);dummy.rotation.set(-Math.PI/2,0,0);dummy.updateMatrix();transverse.current.setMatrixAt(i,dummy.matrix);}
+  if(curbs.current)for(let i=0;i<9;i++){dummy.position.set(0,-.02,[-155.8,-115.8,-75.8,-35.8,4.2,44.2,84.2,124.2,164.2][i]);dummy.rotation.set(-Math.PI/2,0,0);dummy.updateMatrix();curbs.current.setMatrixAt(i,dummy.matrix);}
+  if(crosswalkEdges.current)for(let i=0;i<18;i++){dummy.position.set(i%2===0?-7.1:7.1,-.025,[-160,-120,-80,-40,0,40,80,120,160][Math.floor(i/2)]);dummy.rotation.set(-Math.PI/2,0,0);dummy.updateMatrix();crosswalkEdges.current.setMatrixAt(i,dummy.matrix);}
+  if(dash.current)for(let i=0;i<117;i++){const street=Math.floor(i/13),n=i%13;dummy.position.set(-91+n*15.2,-.025,[-160,-120,-80,-40,0,40,80,120,160][street]);dummy.rotation.set(-Math.PI/2,0,0);dummy.updateMatrix();dash.current.setMatrixAt(i,dummy.matrix);}
   [transverse,curbs,crosswalkEdges,dash].forEach(ref=>{if(ref.current)ref.current.instanceMatrix.needsUpdate=true;});
  },[]);
  return <>
-  <instancedMesh ref={transverse} args={[undefined,undefined,5]}><planeGeometry args={[100,.22]}/><meshStandardMaterial color="#e8dfc8" roughness={.9}/></instancedMesh>
-  <instancedMesh ref={curbs} args={[undefined,undefined,5]}><planeGeometry args={[14,.16]}/><meshStandardMaterial color="#d0c8b4" roughness={.9}/></instancedMesh>
-  <instancedMesh ref={crosswalkEdges} args={[undefined,undefined,10]}><planeGeometry args={[.22,2.2]}/><meshStandardMaterial color="#e8dfc8" roughness={.9}/></instancedMesh>
-  <instancedMesh ref={dash} args={[undefined,undefined,65]}><planeGeometry args={[3,.12]}/><meshStandardMaterial color="#e8dfc8" roughness={.9}/></instancedMesh>
+  <instancedMesh ref={transverse} args={[undefined,undefined,9]}><planeGeometry args={[200,.22]}/><meshStandardMaterial color="#e8dfc8" roughness={.9}/></instancedMesh>
+  <instancedMesh ref={curbs} args={[undefined,undefined,9]}><planeGeometry args={[14,.16]}/><meshStandardMaterial color="#d0c8b4" roughness={.9}/></instancedMesh>
+  <instancedMesh ref={crosswalkEdges} args={[undefined,undefined,18]}><planeGeometry args={[.22,2.2]}/><meshStandardMaterial color="#e8dfc8" roughness={.9}/></instancedMesh>
+  <instancedMesh ref={dash} args={[undefined,undefined,117]}><planeGeometry args={[3,.12]}/><meshStandardMaterial color="#e8dfc8" roughness={.9}/></instancedMesh>
  </>;
 }
 
