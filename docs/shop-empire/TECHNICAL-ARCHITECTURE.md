@@ -349,3 +349,17 @@ The exploration district now contains three physical landmark structures: Centra
 - **Corner Café:** establishes a neighbourhood destination; social and player-rest features remain future work.
 - Landmark footprints are included in the outdoor collision checks.
 - This milestone adds discoverable destinations and interaction feedback, not full property ownership, café services, NPC dialogue, or a complete supplier transaction system.
+
+
+## 22. Milestone 5A — living city traffic and pedestrian pass
+
+The central district now has a lightweight ambient activity layer:
+
+- Six animated traffic vehicles travel along the main avenue in two opposing lanes, with varied speeds, body colours, glazing, wheels, headlights and rear lights.
+- Two animated traffic signals cycle through green, amber and red visual states at selected intersections.
+- Eight sidewalk pedestrians now swing both arms and legs as they follow their ambient walking routes.
+- A compact HUD activity indicator reports the ambient vehicle and pedestrian counts.
+
+These are ambient world systems. Traffic currently follows deterministic looping paths; it does not yet use lane-changing, junction right-of-way, collision avoidance, parking logic or traffic-aware pedestrian navigation. Pedestrians do not yet have schedules, destinations, dialogue, shop-entry behaviour or customer purchasing AI. Those remain separate simulation milestones.
+
+The scene continues to use procedural Three.js geometry. Production vehicle and character assets, skeletal animation, and richer materials can be integrated as the art pipeline is established.
