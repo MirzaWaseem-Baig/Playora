@@ -116,9 +116,12 @@ function TrafficSignal({position}:{position:[number,number,number]}) {
  const red=useRef<THREE.Mesh>(null),amber=useRef<THREE.Mesh>(null),green=useRef<THREE.Mesh>(null);
  useFrame(state=>{
   const phase=state.clock.elapsedTime%12;
-  [[red.current,phase>=8],[amber.current,phase>=6&&phase<8],[green.current,phase<6]].forEach(([mesh,on])=>{
-   if(mesh){const material=(mesh as THREE.Mesh).material as THREE.MeshStandardMaterial;material.emissiveIntensity=on?1.8:.04;material.opacity=on?1:.48;}
-  });
+  const setLamp=(lamp:THREE.Mesh|null,on:boolean)=>{
+   if(lamp){const material=lamp.material as THREE.MeshStandardMaterial;material.emissiveIntensity=on?1.8:.04;}
+  };
+  setLamp(red.current,phase>=8);
+  setLamp(amber.current,phase>=6&&phase<8);
+  setLamp(green.current,phase<6);
  });
  return <group position={position}>
   <mesh position={[0,1.8,0]}><cylinderGeometry args={[.07,.09,3.6,8]}/><meshStandardMaterial color="#354347" metalness={.55}/></mesh>
