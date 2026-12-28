@@ -104,7 +104,7 @@ function check(name, condition, detail = '') {
 
     // Reposition through the saved game checkpoint so entrance/customer checks
     // are deterministic and independent of headless movement speed.
-    await page.getByRole('button', { name: /playora/i }).click({ noWaitAfter: true });
+    await page.locator('.se-back').evaluate(button => button.click());
     await page.evaluate(() => {
       const saved = JSON.parse(window.localStorage.getItem('playora-shop-empire-save-v1') || '{}');
       window.localStorage.setItem('playora-shop-empire-save-v1', JSON.stringify({
