@@ -445,42 +445,50 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
 
  useEffect(()=>{
   const movementKeys=new Set(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright']);
+  const move=(forward:number,sideways:number,delta:number)=>{
+   const length=Math.hypot(forward,sideways);
+   if(length===0)return;
+   const yaw=lookYawRef.current;
+   const f=Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=Math.sin(yaw);
+   const scale=(insideShop?3.5:5.2)*delta/length;
+   const dx=(rx*sideways+f*forward)*scale,dz=(rz*sideways+fz*forward)*scale;
+   setPosition(previous=>{
+    const nextX=previous.x+dx,nextZ=previous.z+dz;
+    const xBlocked=isWorldBlocked(nextX,previous.z,insideShop);
+    const zBlocked=isWorldBlocked(previous.x,nextZ,insideShop);
+    return {x:xBlocked?previous.x:nextX,z:zBlocked?previous.z:nextZ};
+   });
+   setIsMoving(true);
+  };
   const down=(event:KeyboardEvent)=>{
    const key=event.key.toLowerCase();
-   if(movementKeys.has(key)){event.preventDefault();pressedKeys.current.add(key);}
+   if(!movementKeys.has(key))return;
+   event.preventDefault();
+   if(!pressedKeys.current.has(key)){
+    const forward=key==='w'||key==='arrowup'?1:key==='s'||key==='arrowdown'?-1:0;
+    const sideways=key==='d'||key==='arrowright'?1:key==='a'||key==='arrowleft'?-1:0;
+    move(forward,sideways,.06);
+   }
+   pressedKeys.current.add(key);
   };
   const up=(event:KeyboardEvent)=>pressedKeys.current.delete(event.key.toLowerCase());
   const clear=()=>{pressedKeys.current.clear();setIsMoving(false);};
   window.addEventListener('keydown',down);
   window.addEventListener('keyup',up);
   window.addEventListener('blur',clear);
-  let frame=0,last=performance.now();
-  const tick=(now:number)=>{
+  let last=performance.now();
+  const timer=window.setInterval(()=>{
+   const now=performance.now();
    const delta=Math.min((now-last)/1000,.05);last=now;
    const keys=pressedKeys.current;
    if(!showManagement&&!showSummary&&keys.size){
     const forward=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0);
     const sideways=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0);
-    const length=Math.hypot(forward,sideways);
-    if(length>0){
-     const yaw=lookYawRef.current;
-     const f=Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=Math.sin(yaw);
-     const scale=(insideShop?3.5:5.2)*delta/length;
-     const dx=(rx*sideways+f*forward)*scale,dz=(rz*sideways+fz*forward)*scale;
-     setPosition(previous=>{
-      const nextX=previous.x+dx,nextZ=previous.z+dz;
-      const xBlocked=isWorldBlocked(nextX,previous.z,insideShop);
-      const zBlocked=isWorldBlocked(previous.x,nextZ,insideShop);
-      return {x:xBlocked?previous.x:nextX,z:zBlocked?previous.z:nextZ};
-     });
-     setIsMoving(true);
-    }else setIsMoving(false);
+    move(forward,sideways,delta);
    }else setIsMoving(false);
-   frame=requestAnimationFrame(tick);
-  };
-  frame=requestAnimationFrame(tick);
+  },16);
   return()=>{
-   cancelAnimationFrame(frame);
+   window.clearInterval(timer);
    window.removeEventListener('keydown',down);
    window.removeEventListener('keyup',up);
    window.removeEventListener('blur',clear);
@@ -545,7 +553,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
    const id=saleSequence.current;
    const event:SaleEvent={id,customer:'Customer '+String((id%12)+1).padStart(2,'0'),items:quantity+' × '+item.name,total:revenue,time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),status:'sale'};
    setSaleEvents(events=>[event,...events].slice(0,5));
-  },Math.max(3200,6500-(employees.some(employee=>employee.id==='cashier')?1400:0)));
+  },Math.max(2600,5000-(employees.some(employee=>employee.id==='cashier')?1200:0)));
   return()=>window.clearInterval(sellInterval);
  },[insideShop,showManagement,showSummary,products,employees]);
  const hireStaff=(id:Employee['id'])=>{
