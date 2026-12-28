@@ -117,7 +117,10 @@ function check(name, condition, detail = '') {
     await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keyup', { key: 'e', bubbles: true })));
     check('E interaction enters the shop interior', true);
     await page.waitForSelector('.se-sale-event', { timeout: 20000 });
-    check('Customer checkout creates a live sale event', await page.locator('.se-sale-event').count() > 0);
+    check('Customer browse event appears in the live feed', await page.locator('.se-sale-event').count() > 0);
+    check('The active economic customer has a visible basket HUD', await page.locator('.se-active-basket').isVisible());
+    await page.locator('.se-sale-event.sale').waitFor({ state: 'visible', timeout: 20000 });
+    check('The active shopper completes a stock-backed checkout', await page.locator('.se-sale-event.sale').count() > 0);
     await page.screenshot({ path: path.join(outputDir, '03-shop-interior.png'), fullPage: true });
     await page.getByRole('button', { name: /manage shop/i }).click();
     await page.getByText("TODAY'S SALES", { exact: true }).waitFor({ state: 'visible', timeout: 5000 });
