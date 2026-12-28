@@ -20,6 +20,7 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'scripts/portal-smoke.cjs'
+      - 'scripts/bundle-budget.cjs'
       - '.github/workflows/portal-ci.yml'
 
 jobs:
