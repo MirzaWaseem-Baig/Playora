@@ -982,3 +982,7 @@ body,button,input{font-family:'DM Sans',sans-serif}
 /* Keyboard and assistive-technology focus visibility */
 :where(a,button,input,textarea,select,[tabindex]):focus-visible{outline:3px solid #C9A7FF;outline-offset:3px}
 .app-shell[data-theme="light"] :where(a,button,input,textarea,select,[tabindex]):focus-visible{outline-color:#7542D8}
+
+
+/* Growth milestone: personal discovery shortcuts */
+.player-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:34px;max-width:1240px;margin:0 auto;padding:34px 5vw 12px}.shortcut-shelf{min-width:0}.shortcut-shelf .game-grid{grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}.shortcut-shelf .game-card .game-visual{height:150px}.daily-share-btn{margin:12px 0 0}@media(max-width:760px){.player-shortcuts{grid-template-columns:1fr;gap:26px;padding-left:20px;padding-right:20px}.shortcut-shelf .game-grid{grid-template-columns:1fr}}
