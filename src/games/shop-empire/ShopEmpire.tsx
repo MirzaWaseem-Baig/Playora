@@ -267,6 +267,32 @@ function StoreCustomer({index,activeBasket,isActive}:{index:number;activeBasket:
  </group>;
 }
 
+function Cashier({active}:{active:boolean}) {
+ const scanArm=useRef<THREE.Group>(null);
+ useFrame(state=>{
+  if(scanArm.current){
+   const pulse=active?Math.sin(state.clock.elapsedTime*12)*.28:Math.sin(state.clock.elapsedTime*1.2)*.025;
+   scanArm.current.rotation.x=-.18+pulse;
+   scanArm.current.rotation.z=active?-.22+Math.sin(state.clock.elapsedTime*12)*.12:-.12;
+  }
+ });
+ return <group position={[2.45,0,-6.35]}>
+  <mesh position={[0,1.08,0]} castShadow><capsuleGeometry args={[.28,.62,6,12]}/><meshStandardMaterial color="#315d70" roughness={.82}/></mesh>
+  <mesh position={[0,1.82,-.015]} castShadow><sphereGeometry args={[.22,20,16]}/><meshStandardMaterial color="#b97959" roughness={.8}/></mesh>
+  <mesh position={[0,1.98,.012]}><sphereGeometry args={[.225,20,12,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color="#292321" roughness={.9}/></mesh>
+  <mesh position={[0,1.55,-.16]}><boxGeometry args={[.24,.11,.035]}/><meshStandardMaterial color="#e7e0d1"/></mesh>
+  <mesh position={[-.16,.5,0]}><capsuleGeometry args={[.1,.62,5,10]}/><meshStandardMaterial color="#263d50"/></mesh>
+  <mesh position={[.16,.5,0]}><capsuleGeometry args={[.1,.62,5,10]}/><meshStandardMaterial color="#263d50"/></mesh>
+  <group ref={scanArm} position={[.32,1.35,-.08]}>
+   <mesh position={[.02,-.22,-.05]} rotation={[.1,0,-.15]} castShadow><capsuleGeometry args={[.075,.42,5,10]}/><meshStandardMaterial color="#315d70"/></mesh>
+   <mesh position={[.03,-.45,-.13]}><sphereGeometry args={[.075,12,10]}/><meshStandardMaterial color="#b97959"/></mesh>
+  </group>
+  <group position={[-.34,1.35,-.08]}>
+   <mesh position={[-.02,-.22,-.02]} rotation={[.12,0,.18]}><capsuleGeometry args={[.075,.42,5,10]}/><meshStandardMaterial color="#315d70"/></mesh>
+   <mesh position={[-.03,-.45,-.1]}><sphereGeometry args={[.075,12,10]}/><meshStandardMaterial color="#b97959"/></mesh>
+  </group>
+ </group>;
+}
 function SupermarketInterior({activeBasket,products}:{activeBasket:CustomerBasket|null;products:Product[]}) {
  const xs=[-4.1,-1.35,1.4,4.15];
  return <group>
@@ -285,9 +311,16 @@ function SupermarketInterior({activeBasket,products}:{activeBasket:CustomerBaske
    </group>;
   })}
   {[-3.7,-1.25,1.25,3.7].map(x=><group key={x} position={[x,1.55,-24.1]}><mesh><boxGeometry args={[2.15,3.1,1.25]}/><meshStandardMaterial color="#455c60" metalness={.3}/></mesh><mesh position={[0,0,.64]}><boxGeometry args={[1.85,2.75,.035]}/><meshStandardMaterial color="#a9c9c9" transparent opacity={.32}/></mesh></group>)}
-  <mesh position={[3.85,.62,-7.2]} castShadow><boxGeometry args={[2.25,1.24,1.1]}/><meshStandardMaterial color="#344e4a"/></mesh>
-  <mesh position={[3.85,1.28,-7.2]}><boxGeometry args={[2.3,.12,1.15]}/><meshStandardMaterial color="#d6b77f"/></mesh>
-  <mesh position={[4.3,1.48,-7.05]}><boxGeometry args={[.42,.26,.32]}/><meshStandardMaterial color="#202b30" metalness={.45}/></mesh>
+  {/* Physical checkout lane, conveyor belt, scanner and point-of-sale display. */}
+  <mesh position={[2.45,.62,-7.45]} castShadow><boxGeometry args={[2.25,1.24,1.12]}/><meshStandardMaterial color="#344e4a"/></mesh>
+  <mesh position={[2.45,1.28,-7.45]} castShadow><boxGeometry args={[2.3,.12,1.18]}/><meshStandardMaterial color="#d6b77f" roughness={.55}/></mesh>
+  <mesh position={[2.15,1.36,-7.45]}><boxGeometry args={[1.05,.035,.72]}/><meshStandardMaterial color="#313c3e" metalness={.32} roughness={.45}/></mesh>
+  <mesh position={[1.85,1.42,-7.35]}><boxGeometry args={[.24,.1,.22]}/><meshStandardMaterial color="#242d30" emissive="#a52e26" emissiveIntensity={.35}/></mesh>
+  <mesh position={[3.2,1.55,-7.22]} rotation={[-.18,0,0]}><boxGeometry args={[.48,.34,.08]}/><meshStandardMaterial color="#202b30" metalness={.35}/></mesh>
+  <mesh position={[3.2,1.56,-7.17]} rotation={[-.18,0,0]}><planeGeometry args={[.38,.23]}/><meshStandardMaterial color="#9ac4b0" emissive="#294b3d" emissiveIntensity={.55}/></mesh>
+  <mesh position={[2.45,.205,-7.48]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[.22,.3,24]}/><meshStandardMaterial color="#d8b579" emissive="#d8b579" emissiveIntensity={activeBasket?1.1:.15}/></mesh>
+  {[-8.2,-9.25,-10.3].map((z,index)=><mesh key={'queue-marker-'+index} position={[2.45,.025,z]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[.2,.235,20]}/><meshStandardMaterial color={activeBasket?'#c7a66d':'#84938b'} emissive={activeBasket?'#c7a66d':'#84938b'} emissiveIntensity={.18}/></mesh>)}
+  <Cashier active={Boolean(activeBasket)}/>
   {Array.from({length:3},(_,i)=><StoreCustomer key={'store-customer-'+i} index={i} activeBasket={activeBasket} isActive={Boolean(activeBasket&&((Number(activeBasket.customer.match(/\d+$/)?.[0]??'1')-1)%3===i))}/>)}
   <pointLight position={[0,4.5,-14]} intensity={24} distance={26} color="#fff1d5"/>
  </group>;
