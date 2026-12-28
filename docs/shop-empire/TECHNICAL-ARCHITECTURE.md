@@ -608,3 +608,10 @@ Quality boundaries:
 - No external asset service, paid library, API, or production deployment was introduced.
 
 Validation: the GitHub Actions workflow runs the production build and Chromium smoke suite. The smoke suite's previous failure was a strict Playwright locator matching multiple valid sale-feed rows; the selector has been changed to wait for the first matching sale row. Check the latest workflow before calling this visual pass fully verified.
+
+
+## 42. Bundled GLB asset integration
+
+A first set of locally hosted PBR GLB models is now bundled under `public/assets/games/shop-empire/models/`: commercial corner shop, apartment building, city car and a tree cluster. They are sourced from the Low Poly City Kit by Kayque Rotondo and Cláudia Dias Roxinol under CC0 1.0; attribution is optional. The exact upstream paths and license links are recorded in `models/ASSET-CREDITS.md`. No runtime third-party asset CDN is used.
+
+The scene loads these models through Three.js `GLTFLoader` and React Three Fiber's cached `useLoader`, cloning each scene instance so repeated buildings, trees and parked cars can share the downloaded asset. Suspense boundaries keep the rest of the world available while assets load. Procedural building fallbacks remain in place for districts not yet migrated. These assets improve model variety and introduce textured/PBR geometry, but the art direction remains stylised low-poly rather than photorealistic; higher fidelity character rigs, detailed traffic and the starter store's exterior/interior remain separate work.
