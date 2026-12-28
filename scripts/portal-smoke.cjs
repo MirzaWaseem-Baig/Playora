@@ -18,6 +18,7 @@ function check(name, ok, detail = '') {
     const response = await page.goto(baseURL, { waitUntil: 'networkidle', timeout: 45000 });
     check('Homepage responds successfully', Boolean(response && response.ok()), response ? String(response.status()) : 'no response');
     check('Homepage title identifies Playora', /Playora/i.test(await page.title()));
+    check('Daily challenge offers a share action', await page.getByRole('button', { name: /challenge a friend/i }).isVisible());
     for (const title of ['Number Merge', 'Reaction Rush', 'Memory Match']) {
       const card = page.locator('.game-card').filter({ has: page.getByRole('heading', { name: title }) });
       check(`${title} is listed in the public catalogue`, await card.count() === 1);
