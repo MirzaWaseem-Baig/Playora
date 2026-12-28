@@ -184,9 +184,17 @@ function TrafficSignal({position}:{position:[number,number,number]}) {
  </group>;
 }
 
+function AssetAnimator({scene,clip}:{scene:THREE.Object3D;clip:THREE.AnimationClip}) {
+ const mixer=useMemo(()=>new THREE.AnimationMixer(scene),[scene]);
+ useEffect(()=>{
+  mixer.clipAction(clip).play();
+  return ()=>{mixer.stopAllAction();mixer.uncacheRoot(scene);};
+ },[mixer,clip,scene]);
+ useFrame((_,delta)=>mixer.update(Math.min(delta,.05)));
+ return null;
+}
 function AssetModel({src,position,scale,rotation=0,animated=false}:{src:string;position:[number,number,number];scale:[number,number,number];rotation?:number;animated?:boolean}) {
  const gltf=useLoader(GLTFLoader,src);
- const mixer=useRef<THREE.AnimationMixer|null>(null);
  const scene=useMemo(()=>{
   const clone=gltf.scene.clone(true);
   clone.traverse(object=>{
@@ -198,15 +206,7 @@ function AssetModel({src,position,scale,rotation=0,animated=false}:{src:string;p
   });
   return clone;
  },[gltf.scene]);
- useEffect(()=>{
-  if(!animated||!gltf.animations.length)return;
-  const activeMixer=new THREE.AnimationMixer(scene);
-  activeMixer.clipAction(gltf.animations[0]).play();
-  mixer.current=activeMixer;
-  return ()=>{activeMixer.stopAllAction();activeMixer.uncacheRoot(scene);mixer.current=null;};
- },[animated,gltf.animations,scene]);
- useFrame((_,delta)=>{if(animated)mixer.current?.update(Math.min(delta,.05));});
- return <primitive object={scene} position={position} scale={scale} rotation={[0,rotation,0]}/>;
+ return <><primitive object={scene} position={position} scale={scale} rotation={[0,rotation,0]}/>{animated&&gltf.animations.length>0&&<AssetAnimator scene={scene} clip={gltf.animations[0]}/>}</>;
 }
 
 
