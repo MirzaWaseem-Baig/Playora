@@ -956,3 +956,15 @@ body,button,input{font-family:'DM Sans',sans-serif}
 
 .game-details-link{display:inline-block;margin:10px 0 0 12px;color:#D6BFFF;font-size:11px;font-weight:800;text-decoration:underline;text-underline-offset:3px}.game-details-link:hover{color:#FFFFFF}
 .app-shell[data-theme="light"] .game-details-link{color:#7542D8}
+
+
+/* Daily challenge completion feedback */
+.daily-status{display:inline-flex;align-items:center;justify-content:center;margin-top:9px;padding:7px 10px;border-radius:20px;background:#302A3D;color:#C2B8CC;font-size:8px!important;letter-spacing:1px}
+.daily-status.done{background:#244B3B;color:#B9F2D0}
+.app-shell[data-theme="light"] .daily-challenge{background:linear-gradient(115deg,#EEE5F8,#E4F0E9);color:#282337}
+.app-shell[data-theme="light"] .daily-challenge p{color:#6F6879}
+.app-shell[data-theme="light"] .daily-challenge p b{color:#5930AD}
+.app-shell[data-theme="light"] .streak-panel{background:#E8DDF7;border-color:#D6C6EA;color:#5930AD}
+.app-shell[data-theme="light"] .streak-panel small{color:#6F6879}
+.app-shell[data-theme="light"] .daily-status{background:#F4EAFB;color:#6F6879}
+.app-shell[data-theme="light"] .daily-status.done{background:#D5EBDD;color:#236744}
