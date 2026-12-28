@@ -47,7 +47,7 @@ function check(name, condition, detail = '') {
   try {
     console.log(`Testing Playora at ${baseURL}`);
     const response = await page.goto(baseURL, { waitUntil: 'networkidle', timeout: 60000 });
-    check('Production homepage responds successfully', Boolean(response && response.ok()), response ? `HTTP ${response.status()}` : 'No response');
+    check('Playora preview responds successfully', Boolean(response && response.ok()), response ? `HTTP ${response.status()}` : 'No response');
     await page.getByRole('link', { name: /games/i }).first().click();
     await page.getByRole('heading', { name: 'Shop Empire' }).waitFor({ state: 'visible', timeout: 15000 });
     await page.getByRole('button', { name: /play game/i }).last().click();
