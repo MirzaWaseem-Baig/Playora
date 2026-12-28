@@ -1,32 +1,44 @@
-# Growth milestone 1 — implementation status
+# Playora growth implementation status
 
 Branch: `master`
 Shop Empire remains hidden from the public catalogue; its source and assets are retained.
 
-## Implemented
+## Milestone 1 — measurement foundation and portal protection
 
 - Added a vendor-neutral analytics event bridge in `src/lib/analytics.ts`.
 - Instrumented page view, game start, game completion, game restart, share click and PWA install prompt/result events.
 - Event payloads intentionally exclude player names, scores, raw input, email addresses and persistent identifiers.
 - Added a browser-local lifetime `Games started` counter; it is not represented as a site-wide visitor count.
-- Renamed the streak in the profile and daily panel to `Visit streak` so it does not imply completed gameplay.
-- Added canonical URL and Open Graph/Twitter description metadata to the root page.
-- Added `robots.txt` and a sitemap for the existing root URL.
-- Added portal-wide Playwright smoke coverage for the three public games.
-- Added a separate GitHub Actions workflow to build and smoke-test the public portal.
+- Renamed the streak in the profile and daily panel to `Visit streak`.
+- Added canonical URL and Open Graph/Twitter metadata to the root page.
+- Added `robots.txt` and a sitemap.
+- Added portal-wide Playwright smoke coverage for the homepage and three public games.
+- Added GitHub Actions CI for production builds and browser smoke tests.
 - Scoped the Shop Empire browser test workflow to manual dispatch while the game is hidden.
+
+## Milestone 2 — search discovery and shareable game pages
+
+- Added standalone, crawlable landing pages for Number Merge, Reaction Rush and Memory Match under `/games/<slug>/`.
+- Each landing page includes unique title/description, canonical URL, Open Graph/Twitter metadata, original instructions, game artwork and VideoGame structured data.
+- Added direct launch links from each landing page to the playable app using `/?game=<id>`.
+- Added direct-link initialization, browser back/forward handling, and URL cleanup when leaving a game.
+- Game sharing now points to the matching descriptive landing page rather than a transient app state.
+- Added internal "How to play" links from catalogue cards to each landing page.
+- Expanded the XML sitemap to include all three game landing pages.
+- Expanded Playwright smoke tests to open each landing page, verify SEO metadata and launch its game.
 
 ## Verification
 
-- GitHub Actions production build passed for the commits containing the analytics, player-counter, SEO and smoke-test changes.
-- A later CI attempt reached the production build successfully but failed during Playwright browser installation because the hosted `ubuntu-latest` image was not supported by the pinned Playwright version.
-- The workflow was updated to use `ubuntu-24.04`, Node 22 and Playwright 1.57.0. The rerun must complete before browser smoke coverage can be called verified.
+- GitHub Actions run `52284463629` completed successfully: production build, Chromium installation and portal smoke tests passed.
+- GitHub Actions run `52285032508` completed successfully: production build and expanded landing-page/direct-launch smoke tests passed.
+- A further run for the final navigation and catalogue-link changes is in progress; confirm its conclusion before calling the very latest commit fully verified.
 - No production deployment was triggered.
 
 ## Not yet active / remaining
 
 - Central analytics collection is **not active**. The event bridge forwards only if a Google Tag Manager `dataLayer` or Google Analytics `gtag` has already been configured. No provider ID or third-party tracking script was added.
 - A provider choice, privacy notice and suitable consent approach are still needed before enabling centralized analytics.
-- The app still uses client-side game selection; dedicated crawlable URLs for each game have not yet been implemented.
 - Search Console ownership verification and sitemap submission must be completed by the site owner.
 - Mobile real-device performance baselines and measured retention data are still outstanding.
+- The game landing pages improve crawlable content and sharing, but search indexing and traffic gains are not guaranteed.
+- No production deployment has been triggered; the site owner must deploy the latest `master` commit manually.
