@@ -443,3 +443,10 @@ Validation status: code changes are committed. A local TypeScript build and brow
 The Shop Empire Playwright workflow now runs on relevant pushes to the master branch as well as manual dispatch. It installs dependencies, runs the production TypeScript/Vite build, launches the local production preview, and exercises the 3D scene in Chromium. The browser checks now include a real timed customer checkout, the live sales feed, today's-sales management metric, and the daily close report.
 
 This CI workflow does not deploy to Render. Production deployments remain manual and require the user's approval after local/CI validation.
+
+
+## 29. Milestone 5G — stockouts and customer reputation
+
+Customer product selection now considers the demand weight and retail-price factor across the full catalogue, including products that are out of stock. If a customer selects an unavailable item, the event is recorded as a missed visit, the live feed reports the stockout, and shop reputation decreases. Successful purchases improve reputation modestly when pricing remains reasonable; excessive pricing reduces it. Reputation and missed-customer counts are included in the management view and daily close, and reputation is saved with the game.
+
+This is an initial aggregate reputation model. It is not yet a full customer loyalty system with named customer profiles, review text, district-level competition or persistent customer histories.
