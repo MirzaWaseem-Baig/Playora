@@ -585,6 +585,16 @@ function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMovi
   <mesh position={[-40,55,44]}><sphereGeometry args={[7,24,16]}/><meshBasicMaterial color="#fff0cb" toneMapped={false}/></mesh>
   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.08,0]} receiveShadow><planeGeometry args={[180,240]}/><meshStandardMaterial color="#858f85" roughness={1} metalness={0}/></mesh>
   <RoadDetails/>
+  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.045,0]}><planeGeometry args={[14,240]}/><meshStandardMaterial color="#343d42"/></mesh>
+  {[-1,1].map(side=><group key={'sidewalk-'+side}>
+   <mesh rotation={[-Math.PI/2,0,0]} position={[side*9,.005,0]}><planeGeometry args={[4,240]}/><meshStandardMaterial color="#c2bfb3"/></mesh>
+   <mesh rotation={[-Math.PI/2,0,0]} position={[side*11.2,-.025,0]}><planeGeometry args={[.22,240]}/><meshStandardMaterial color="#e9e2cf"/></mesh>
+  </group>)}
+  {[-90,-50,-10,30,70].map(z=><group key={'road-cross-line-'+z}>
+   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.035,z]}><planeGeometry args={[100,.22]}/><meshStandardMaterial color="#e8dfc8"/></mesh>
+   {[-1,1].map(side=><mesh key={side} rotation={[-Math.PI/2,0,0]} position={[side*7.1,-.025,z]}><planeGeometry args={[.22,2.2]}/><meshStandardMaterial color="#e8dfc8"/></mesh>)}
+   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.02,z+4.2]}><planeGeometry args={[14,.16]}/><meshStandardMaterial color="#d0c8b4"/></mesh>
+  </group>)}
   <mesh position={[0,.02,-3.1]}><boxGeometry args={[12.5,.18,3.8]}/><meshStandardMaterial color="#c7c5bd"/></mesh><mesh position={[0,.02,3.4]}><boxGeometry args={[12.5,.18,3.8]}/><meshStandardMaterial color="#c7c5bd"/></mesh>
   <ShopBuilding/>
   <DistrictLandmarks/>
