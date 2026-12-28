@@ -538,3 +538,19 @@ Scope and validation boundaries:
 - Only one active economic basket is simulated at a time. Multi-item shopping lists, budgets, customer profiles, shelf depletion visuals, abandoned carts, a physical queue and cashier animation remain subsequent milestones.
 - The route is a lightweight procedural animation; it does not yet use a skeletal character rig or production character assets.
 - GitHub Actions is responsible for validating the production build and Chromium smoke suite. Check the latest run before treating this milestone as verified. No Render deployment is authorised.
+
+
+## 37. Milestone 5P — customer shopping lists, budgets and visible shelf stock (28 December 2026)
+
+- Economic customers now receive a small multi-item shopping list (up to three distinct products), a spending budget and a preferred product category.
+- Product selection remains weighted by demand and price attractiveness; additional list items are selected from available inventory with a preference-category bias.
+- Checkout fulfils each line against available stock and the remaining customer budget, updates each product independently, consumes dated stock batches FEFO, and aggregates revenue, COGS and sold units.
+- Partial baskets are supported: unavailable or unaffordable lines are counted as missed while fulfilled lines still complete the sale. A fully unfulfilled basket is recorded as a missed visit.
+- The live basket panel shows requested items, the customer's budget and category preference.
+- The supermarket's shelf facings now render from live inventory quantities. Low or depleted stock visibly reduces the number of product facings rather than leaving every shelf permanently full.
+- Browser smoke coverage checks that budget and preference details are present in the active basket.
+
+Boundaries:
+- Customer shopping lists are currently generated procedurally; persistent individual customer profiles, explicit customer budgets over time, brand preferences, and household-level repeat buying remain future work.
+- Shelf facings are visual stock indicators, not individually pickable physics objects. There is not yet a separate backroom stock pool, shelf replenishment interaction, or shelf capacity accounting.
+- The physical checkout lane and animated cashier remain a later milestone.
