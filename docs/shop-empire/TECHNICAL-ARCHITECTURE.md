@@ -653,3 +653,11 @@ This is a performance-oriented baseline, not a guarantee of a particular FPS on 
 - Batched 96 sidewalk joints, 60 crosswalk stripes, 48 road centre dashes and 52 street-lamp parts into five instanced meshes. Main road, sidewalks and cross-street surfaces remain separate large surfaces to preserve the street layout.
 - Added an adaptive pixel-ratio controller. It samples frame delta over 2.5-second windows, reduces resolution in small steps when average frame time exceeds roughly 28 ms, and gradually restores it when frame time remains below roughly 19 ms. The baseline is capped at 1x on narrow/mobile screens and 1.25x on larger screens, with a lower bound of 0.75x.
 - This approach preserves scene geometry and gameplay while reducing draw-call and pixel workload on slower devices. Actual device FPS still requires testing on target hardware; browser CI uses headless software rendering and is not a representative gaming benchmark.
+
+
+## 47. Player character polish and browser diagnostics
+
+- Reused the third-person camera target vector rather than allocating a new Vector3 on every frame.
+- Added subtle torso sway and head motion during walking and idle, complementing the existing arm and leg gait.
+- Added a compact commuter backpack with shoulder straps, front pocket and hardware to improve the player's rear silhouette in the third-person camera.
+- Browser smoke checks now record the exact local GLB response list and verify that multiple bundled model families load, without relying on a brittle PerformanceResourceTiming count that previously timed out despite a rendered WebGL scene and no page or console errors.
