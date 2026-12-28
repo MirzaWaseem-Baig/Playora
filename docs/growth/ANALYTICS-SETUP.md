@@ -8,7 +8,7 @@ The public app now emits these vendor-neutral events through `trackPlayoraEvent`
 - `game_restart` (with `game_id`)
 - `share_click` (with optional `game_id`)
 - `install_prompt`
-- `install_result` (accepted or dismissed)
+- `install_result`, `daily_challenge_complete` (accepted or dismissed)
 
 ## Important: collection is not active by default
 
