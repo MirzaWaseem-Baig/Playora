@@ -36,6 +36,20 @@ function check(name, ok, detail = '') {
       await page.getByRole('button', { name: /back to games/i }).click();
       await page.waitForTimeout(100);
     }
+    for (const game of [
+      { slug: 'number-merge', title: 'Number Merge', id: 'merge' },
+      { slug: 'reaction-rush', title: 'Reaction Rush', id: 'reaction' },
+      { slug: 'memory-match', title: 'Memory Match', id: 'memory' }
+    ]) {
+      const landing = await page.goto(baseURL + '/games/' + game.slug + '/', { waitUntil: 'networkidle' });
+      check(game.title + ' landing page responds successfully', Boolean(landing && landing.ok()));
+      check(game.title + ' has a unique SEO title', (await page.title()).includes(game.title));
+      check(game.title + ' has a meta description', Boolean(await page.locator('meta[name="description"]').getAttribute('content')));
+      check(game.title + ' has a canonical URL', (await page.locator('link[rel="canonical"]').getAttribute('href')).includes('/games/' + game.slug + '/'));
+      await page.getByRole('link', { name: new RegExp('Play ' + game.title, 'i') }).first().click();
+      await page.waitForURL('**/?game=' + game.id);
+      check(game.title + ' launches from its landing page', await page.getByRole('heading', { name: new RegExp(game.title) }).isVisible());
+    }
     check('No uncaught browser page errors', pageErrors.length === 0, pageErrors.join(' | '));
   } catch (error) {
     failures.push(String(error));
