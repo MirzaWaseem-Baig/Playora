@@ -440,7 +440,7 @@ function SupermarketInterior({activeBasket,products}:{activeBasket:CustomerBaske
  return <group>
   <mesh position={[0,.13,-15]} receiveShadow><boxGeometry args={[10.8,.12,20.5]}/><meshStandardMaterial color="#c6c2b7" roughness={.88}/></mesh>
   {Array.from({length:9},(_,row)=>Array.from({length:5},(_,col)=><mesh key={'floor-tile-'+row+'-'+col} rotation={[-Math.PI/2,0,0]} position={[-4.8+col*2.4,.196,-24.5+row*2.35]}><planeGeometry args={[2.35,2.3]}/><meshStandardMaterial color={(row+col)%2?'#c9c6bb':'#d2cec2'} roughness={.92}/></mesh>))}
-  {[-21,-15,-9].map(z=><group key={'ceiling-light-'+z}><mesh position={[0,5.9,z]}><boxGeometry args={[8.9,.12,.32]}/><meshStandardMaterial color="#fff0cf" emissive="#fff0cf" emissiveIntensity={1.05}/></mesh><pointLight position={[0,5.35,z]} intensity={9} distance={11} color="#fff1d8"/></group>)}
+  {[-21,-15,-9].map(z=><mesh key={'ceiling-light-'+z} position={[0,5.9,z]}><boxGeometry args={[8.9,.12,.32]}/><meshStandardMaterial color="#fff0cf" emissive="#fff0cf" emissiveIntensity={1.35}/></mesh>)}
   {[-4.1,-1.35,1.4,4.15].map((x,i)=><group key={'aisle-sign-'+i} position={[x,2.85,-8.5]}><mesh><boxGeometry args={[.86,.36,.08]}/><meshStandardMaterial color="#254b49" roughness={.65}/></mesh><mesh position={[0,0,.05]}><boxGeometry args={[.62,.045,.018]}/><meshStandardMaterial color="#e8c58d" emissive="#9b7542" emissiveIntensity={.2}/></mesh></group>)}
   {xs.map((x,k)=><group key={x} position={[x,0,-15]}>
    <mesh position={[0,1.25,0]} castShadow><boxGeometry args={[.16,2.5,13.2]}/><meshStandardMaterial color="#53635e" metalness={.25}/></mesh>
@@ -476,7 +476,7 @@ function SupermarketInterior({activeBasket,products}:{activeBasket:CustomerBaske
   {[-8.2,-9.25,-10.3].map((z,index)=><mesh key={'queue-marker-'+index} position={[2.45,.025,z]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[.2,.235,20]}/><meshStandardMaterial color={activeBasket?'#c7a66d':'#84938b'} emissive={activeBasket?'#c7a66d':'#84938b'} emissiveIntensity={.18}/></mesh>)}
   <Cashier active={Boolean(activeBasket)}/>
   {Array.from({length:3},(_,i)=><StoreCustomer key={'store-customer-'+i} index={i} activeBasket={activeBasket} isActive={Boolean(activeBasket&&((Number(activeBasket.customer.match(/\d+$/)?.[0]??'1')-1)%3===i))}/>)}
-  <pointLight position={[0,4.5,-14]} intensity={24} distance={26} color="#fff1d5"/>
+  <pointLight position={[0,5.05,-15]} intensity={31} distance={34} decay={1.7} color="#fff1d5"/>
  </group>;
 }
 function Player({position,cameraMode,lookYaw,cameraDistance,isMoving}:{position:Vec2;cameraMode:CameraMode;lookYaw:number;cameraDistance:number;isMoving:boolean}) {
@@ -606,6 +606,20 @@ function RoadMarkings() {
  </>;
 }
 
+function PerformanceMeter({target}:{target:{current:HTMLSpanElement|null}}) {
+ const {gl}=useThree();
+ const elapsed=useRef(0),frames=useRef(0);
+ useFrame((_,delta)=>{
+  elapsed.current+=delta;frames.current++;
+  if(elapsed.current<1)return;
+  const fps=Math.round(frames.current/elapsed.current);
+  const calls=gl.info.render.calls;
+  if(target.current)target.current.textContent=fps+' FPS · '+calls+' draws';
+  elapsed.current=0;frames.current=0;
+ });
+ return null;
+}
+
 function AdaptiveResolution() {
  const setDpr=useThree(state=>state.setDpr),gl=useThree(state=>state.gl);
  const base=useRef(1.25),level=useRef(1.25),elapsed=useRef(0),frames=useRef(0),total=useRef(0);
@@ -640,7 +654,7 @@ const StaticShopBuilding=memo(ShopBuilding);
 
 function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMoving,activeBasket,products}:{position:Vec2;cameraMode:CameraMode;insideShop:boolean;lookYaw:number;cameraDistance:number;isMoving:boolean;activeBasket:CustomerBasket|null;products:Product[]}) {
  return <>
-  <AdaptiveResolution/>
+  <AdaptiveResolution/><PerformanceMeter target={fpsNode}/>
   <StaticSkyDome/>
   <color attach="background" args={['#b9cbd0']}/><fog attach="fog" args={['#b9cbd0',72,178]}/>
   <hemisphereLight args={['#d9e9f3','#69715f',1.12]}/>
@@ -713,6 +727,7 @@ function isWorldBlocked(x:number,z:number,insideShop:boolean) {
 }
 
 export default function ShopEmpire({ onExit }: { onExit: () => void }) {
+ const fpsNode=useRef<HTMLSpanElement>(null);
  const initial=useMemo(readSave,[]);
  const [day,setDay]=useState(initial.day);
  const [position,setPosition]=useState<Vec2>(initial.position);
@@ -983,7 +998,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
     <div className="se-map-legend"><span><i className="shop-dot"/> Your shop</span><span><i className="supplier-dot"/> Wholesale</span><span><i className="property-dot"/> Property office</span><span><i className="cafe-dot"/> Café</span><span><i className="player-dot"/> You</span></div>
     <div className="se-map-location"><b>{insideShop?'SUPERMARKET':'CENTRAL DISTRICT'}</b><small>{insideShop?'Main store · shopping aisles':'Commercial neighbourhood'}</small></div>
    </aside>
-   <div className="se-world-status"><span className="se-status-dot"/> WORLD ACTIVE <span>·</span> {saved?'SAVED':'AUTO-SAVE ON'}</div>
+   <div className="se-world-status"><span className="se-status-dot"/> WORLD ACTIVE <span>·</span> {saved?'SAVED':'AUTO-SAVE ON'} <span className="se-performance-readout" ref={fpsNode}>-- FPS</span></div>
    <div className="se-city-activity"><i/> {insideShop?'STORE ACTIVE · BASKETS & LIVE CHECKOUT':'CITY LIFE · 6 VEHICLES · 8 PEDESTRIANS'}</div>
    {insideShop&&<div className="se-live-sales"><header><b>LIVE SHOPPING & CHECKOUT</b><span>DAILY {money(dailySales.revenue)}</span></header>{activeBasket&&<div className="se-active-basket"><b>{activeBasket.customer} · BASKET</b><span>{activeBasket.items.map(line=>line.quantity+' × '+line.productName).join(' · ')}</span><small className="se-pickup-status">Budget {money(activeBasket.budget)} · Prefers {activeBasket.preference} · Picks products from the shelf, carries basket to checkout…</small></div>}{saleEvents.length?saleEvents.slice(0,3).map(event=><div className={'se-sale-event '+event.status} key={event.id}><span><b>{event.customer}</b><small>{event.items} · {event.time}</small></span><strong>{event.status==='sale'?'+'+money(event.total):'MISSED'}</strong></div>):<p>Customers are browsing. First sale is on its way…</p>}<footer>{dailySales.units} units sold today</footer></div>}
    <div className="se-right-tools"><div className="se-camera-switch"><button className={cameraMode==='third'?'active':''} onClick={()=>setCameraMode('third')}>Third person</button><button className={cameraMode==='first'?'active':''} onClick={()=>setCameraMode('first')}>First person</button></div><button onClick={()=>setHelp(v=>!v)}>⌨ Controls</button><button onClick={()=>{const c=document.querySelector('.se-world canvas') as HTMLCanvasElement|null;if(c)void c.requestPointerLock();}}>🖱 Mouse look {mouseCaptured?'· ACTIVE':''}</button></div>
