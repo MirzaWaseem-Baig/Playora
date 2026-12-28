@@ -31,7 +31,7 @@ Shop Empire remains hidden from the public catalogue; its source and assets are 
 
 - GitHub Actions run `52284463629` completed successfully: production build, Chromium installation and portal smoke tests passed.
 - GitHub Actions run `52285032508` completed successfully: production build and expanded landing-page/direct-launch smoke tests passed.
-- A further run for the final navigation and catalogue-link changes is in progress; confirm its conclusion before calling the very latest commit fully verified.
+- GitHub Actions run `52285131349` completed successfully for the final navigation/URL-synchronization change: production build and expanded browser smoke tests passed.
 - No production deployment was triggered.
 
 ## Not yet active / remaining
