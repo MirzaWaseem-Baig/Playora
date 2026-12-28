@@ -124,7 +124,7 @@ function check(name, condition, detail = '') {
     check('Management screen reports live daily sales', await page.locator('.se-management-stats').getByText("TODAY'S SALES").isVisible());
     await page.getByRole('button', { name: /^hire$/i }).first().click();
     check('Cashier can be hired from store management', await page.getByRole('button', { name: /^release$/i }).count() === 1);
-    await page.getByRole('button', { name: /^done$/i }).click();
+    await page.locator('.se-management .se-close').click();
 
     await page.getByRole('button', { name: /return to the street/i }).click();
     await page.locator('.se-map-location b').getByText('CENTRAL DISTRICT').waitFor({ state: 'visible', timeout: 10000 });
