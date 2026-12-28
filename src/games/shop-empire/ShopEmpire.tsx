@@ -23,22 +23,57 @@ function readSave(): SaveData {
 }
 
 function Building({ position, size, color, windows = true }: { position: [number, number, number]; size: [number, number, number]; color: string; windows?: boolean }) {
-  const rows = Math.max(1, Math.floor(size[1] / 1.8));
+  const rows = Math.max(1, Math.floor((size[1] - 2.2) / 1.8));
   const cols = Math.max(1, Math.floor(size[0] / 1.8));
+  const facadeZ=size[2]/2+.025;
   return <group position={position}>
-    <mesh position={[0, size[1] / 2, 0]} castShadow receiveShadow>
-      <boxGeometry args={size} />
-      <meshStandardMaterial color={color} roughness={0.88} />
+    <mesh position={[0,size[1]/2,0]} castShadow receiveShadow>
+      <boxGeometry args={size}/>
+      <meshStandardMaterial color={color} roughness={.82}/>
     </mesh>
-    {windows && Array.from({ length: rows * cols }, (_, i) => {
-      const x = (i % cols - (cols - 1) / 2) * 1.45;
-      const y = 1.1 + Math.floor(i / cols) * 1.55;
-      return <mesh key={i} position={[x, y, size[2] / 2 + 0.012]}>
-        <boxGeometry args={[0.82, 0.92, 0.035]} />
-        <meshStandardMaterial color="#9fc2d0" metalness={0.22} roughness={0.28} />
-      </mesh>;
+    <mesh position={[0,.28,facadeZ+.015]}><boxGeometry args={[size[0]+.12,.42,.12]}/><meshStandardMaterial color="#6c7772" roughness={.8}/></mesh>
+    <mesh position={[0,size[1]+.12,0]} castShadow><boxGeometry args={[size[0]+.42,.24,size[2]+.42]}/><meshStandardMaterial color="#596967" roughness={.75}/></mesh>
+    {windows && Array.from({length:rows*cols},(_,i)=>{
+      const x=(i%cols-(cols-1)/2)*1.45;
+      const y=2.05+Math.floor(i/cols)*1.65;
+      return <group key={i} position={[x,y,facadeZ]}>
+        <mesh><boxGeometry args={[.98,1.08,.12]}/><meshStandardMaterial color="#586a6b" roughness={.7}/></mesh>
+        <mesh position={[0,0,.07]}><boxGeometry args={[.78,.86,.035]}/><meshStandardMaterial color={i%4===0?"#e7cda0":"#9fc2d0"} metalness={.28} roughness={.26} emissive={i%4===0?"#6c5230":"#000000"} emissiveIntensity={.12}/></mesh>
+        <mesh position={[0,0,.095]}><boxGeometry args={[.035,.88,.025]}/><meshStandardMaterial color="#536365"/></mesh>
+        <mesh position={[0,0,.095]}><boxGeometry args={[.8,.035,.025]}/><meshStandardMaterial color="#536365"/></mesh>
+      </group>;
     })}
+    <mesh position={[-size[0]*.28,1.2,facadeZ+.09]}><boxGeometry args={[1.05,2.25,.14]}/><meshStandardMaterial color="#354b4d" metalness={.22} roughness={.42}/></mesh>
+    <mesh position={[size[0]*.18,1.55,facadeZ+.085]}><boxGeometry args={[size[0]*.43,2.65,.1]}/><meshStandardMaterial color="#6d9295" transparent opacity={.72} roughness={.25}/></mesh>
+    <mesh position={[0,3.35,facadeZ+.1]}><boxGeometry args={[size[0]*.76,.48,.18]}/><meshStandardMaterial color="#344e4c" roughness={.55}/></mesh>
+    <mesh position={[0,3.35,facadeZ+.205]}><boxGeometry args={[size[0]*.62,.08,.025]}/><meshStandardMaterial color="#d8b77b" emissive="#9d7941" emissiveIntensity={.18}/></mesh>
+    <mesh position={[0,size[1]*.52,facadeZ+.09]}><boxGeometry args={[.08,size[1]*.78,.08]}/><meshStandardMaterial color="#65716c" roughness={.8}/></mesh>
   </group>;
+}
+
+function Pedestrian({index}:{index:number}) {
+ const group=useRef<THREE.Group>(null);
+ const leftLeg=useRef<THREE.Mesh>(null),rightLeg=useRef<THREE.Mesh>(null);
+ const direction=index%2===0?1:-1;
+ const lane=index%4<2?-1:1;
+ const start=-104+(index*23)%205;
+ const palette=["#bd795d","#4e7180","#c3a36c","#71866e","#8b718e","#d0d0c7"];
+ useFrame(state=>{
+  const travel=((state.clock.elapsedTime*(1.8+(index%3)*.28)+start+108)%216)-108;
+  if(group.current){group.current.position.set(lane*8.9,.02,travel);group.current.rotation.y=lane<0?Math.PI:0;}
+  const swing=Math.sin(state.clock.elapsedTime*5.4+index)*.48;
+  if(leftLeg.current)leftLeg.current.rotation.x=swing;
+  if(rightLeg.current)rightLeg.current.rotation.x=-swing;
+ });
+ return <group ref={group}>
+  <mesh position={[0,1.05,0]} castShadow><capsuleGeometry args={[.2,.48,5,10]}/><meshStandardMaterial color={palette[index%palette.length]} roughness={.85}/></mesh>
+  <mesh position={[0,1.62,0]} castShadow><sphereGeometry args={[.19,16,14]}/><meshStandardMaterial color={index%3===0?"#9b654d":"#bd896b"} roughness={.8}/></mesh>
+  <mesh position={[0,1.76,-.015]}><sphereGeometry args={[.19,16,8,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color={index%2?"#49372d":"#282724"}/></mesh>
+  <mesh ref={leftLeg} position={[-.105,.53,0]}><capsuleGeometry args={[.075,.48,4,8]}/><meshStandardMaterial color="#34434a"/></mesh>
+  <mesh ref={rightLeg} position={[.105,.53,0]}><capsuleGeometry args={[.075,.48,4,8]}/><meshStandardMaterial color="#34434a"/></mesh>
+  <mesh position={[-.26,1.02,0]} rotation={[0,0,-.12]}><capsuleGeometry args={[.065,.38,4,8]}/><meshStandardMaterial color={palette[(index+1)%palette.length]}/></mesh>
+  <mesh position={[.26,1.02,0]} rotation={[0,0,.12]}><capsuleGeometry args={[.065,.38,4,8]}/><meshStandardMaterial color={palette[(index+1)%palette.length]}/></mesh>
+ </group>;
 }
 
 function ShopBuilding() {
@@ -176,6 +211,7 @@ function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMovi
    {[-1,1].map(side=>[-1,1].map(ax=><mesh key={side+'-'+ax} position={[side*.94,.35,ax*1.08]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.27,.27,.14,14]}/><meshStandardMaterial color="#22282a"/></mesh>))}
   </group>)}
   {[-7,7].map(x=><group key={x} position={[x,0,2]}><mesh position={[0,1.15,0]}><cylinderGeometry args={[.11,.16,2.3,10]}/><meshStandardMaterial color="#4a5550"/></mesh><mesh position={[0,2.45,0]}><sphereGeometry args={[.68,16,12]}/><meshStandardMaterial color="#67856d"/></mesh></group>)}
+  {Array.from({length:8},(_,i)=><Pedestrian key={'pedestrian-'+i} index={i}/>)}
   {insideShop&&<SupermarketInterior/>}
   <Player position={position} cameraMode={cameraMode} lookYaw={lookYaw} cameraDistance={cameraDistance} isMoving={isMoving}/>
  </>;
@@ -339,7 +375,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
    </Canvas>
    <aside className="se-map">
     <div className="se-panel-label">METROVALE <span>LIVE MAP</span></div>
-    <div className="se-map-art"><div className="se-map-road se-road-a"/><div className="se-map-road se-road-b"/><div className="se-map-block b1"/><div className="se-map-block b2"/><div className="se-map-block b3"/><div className="se-map-block b4"/><span className="se-map-pin se-pin-shop">⌂</span><span className="se-map-pin se-pin-supplier">▦</span><span className="se-map-player" style={{left:(50+position.x*.36)+'%',top:(50+position.z*.36)+'%'}}>●</span></div>
+    <div className="se-map-art"><div className="se-map-road se-road-a"/><div className="se-map-road se-road-b"/><div className="se-map-block b1"/><div className="se-map-block b2"/><div className="se-map-block b3"/><div className="se-map-block b4"/><span className="se-map-pin se-pin-shop" title="Your supermarket">⌂</span><span className="se-map-pin se-pin-supplier" title="Wholesale market">▦</span><span className="se-map-pin se-pin-property" title="Property office">⌖</span><span className="se-map-pin se-pin-cafe" title="Café district">☕</span><span className="se-map-player" style={{left:(50+position.x*.36)+'%',top:(50+position.z*.36)+'%'}}>●</span></div>
     <div className="se-map-legend"><span><i className="shop-dot"/> Your shop</span><span><i className="supplier-dot"/> Supplier</span><span><i className="player-dot"/> You</span></div>
     <div className="se-map-location"><b>{insideShop?'SUPERMARKET':'CENTRAL DISTRICT'}</b><small>{insideShop?'Main store · shopping aisles':'Commercial neighbourhood'}</small></div>
    </aside>
