@@ -204,24 +204,27 @@ function StoreCustomer({index}:{index:number}) {
   new THREE.Vector3(-2.65,0,-11.5),
   new THREE.Vector3(-2.65,0,-16.5),
   new THREE.Vector3(.05,0,-18.2),
-  new THREE.Vector3(2.35,0,-12.5),
-  new THREE.Vector3(2.45,0,-7.4),
-  new THREE.Vector3(2.45,0,-8.9),
+  new THREE.Vector3(2.45,0,-8.2-index*1.05),
   new THREE.Vector3(0,0,-4.9)
  ];
+ const stages=[
+  {from:0,to:1,walk:true},{from:1,to:2,walk:true},{from:2,to:2,walk:false},
+  {from:2,to:3,walk:true},{from:3,to:3,walk:false},{from:3,to:4,walk:true},
+  {from:4,to:4,walk:false},{from:4,to:5,walk:true}
+ ];
+ const stops=[0,4,11,16,21,26,32,37,42];
  useFrame(state=>{
   const cycle=(state.clock.elapsedTime+index*7)%42;
-  const stops=[0,4,11,16,21,25,30,34,42];
   let stage=0;
-  while(stage<stops.length-2&&cycle>=stops[stage+1])stage++;
-  const duration=stops[stage+1]-stops[stage];
-  const progress=THREE.MathUtils.clamp((cycle-stops[stage])/duration,0,1);
-  const from=route[Math.min(stage,route.length-1)],to=route[Math.min(stage+1,route.length-1)];
-  const moving=stage===0||stage===1||stage===2||stage===3||stage===6;
+  while(stage<stages.length-1&&cycle>=stops[stage+1])stage++;
+  const segment=stages[stage];
+  const progress=THREE.MathUtils.clamp((cycle-stops[stage])/(stops[stage+1]-stops[stage]),0,1);
+  const from=route[segment.from],to=route[segment.to];
+  const moving=segment.walk&&segment.from!==segment.to;
   if(group.current){
    group.current.position.lerpVectors(from,to,moving?progress:0);
    if(moving)group.current.rotation.y=Math.atan2(to.x-from.x,to.z-from.z);
-   else group.current.rotation.y=stage===4?Math.PI/2:0;
+   else if(stage===6)group.current.rotation.y=Math.PI/2;
   }
   const swing=moving?Math.sin(state.clock.elapsedTime*5+index)*.42:0;
   if(leftLeg.current)leftLeg.current.rotation.x=swing;
@@ -538,7 +541,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
     <div className="se-map-location"><b>{insideShop?'SUPERMARKET':'CENTRAL DISTRICT'}</b><small>{insideShop?'Main store · shopping aisles':'Commercial neighbourhood'}</small></div>
    </aside>
    <div className="se-world-status"><span className="se-status-dot"/> WORLD ACTIVE <span>·</span> {saved?'SAVED':'AUTO-SAVE ON'}</div>
-   <div className="se-city-activity"><i/> CITY LIFE · 6 VEHICLES · 8 PEDESTRIANS</div>
+   <div className="se-city-activity"><i/> {insideShop?'STORE ACTIVE · 3 CUSTOMERS · BROWSING & CHECKOUT':'CITY LIFE · 6 VEHICLES · 8 PEDESTRIANS'}</div>
    <div className="se-right-tools"><div className="se-camera-switch"><button className={cameraMode==='third'?'active':''} onClick={()=>setCameraMode('third')}>Third person</button><button className={cameraMode==='first'?'active':''} onClick={()=>setCameraMode('first')}>First person</button></div><button onClick={()=>setHelp(v=>!v)}>⌨ Controls</button><button onClick={()=>{const c=document.querySelector('.se-world canvas') as HTMLCanvasElement|null;if(c)void c.requestPointerLock();}}>🖱 Mouse look {mouseCaptured?'· ACTIVE':''}</button></div>
    {help&&<div className="se-controls"><b>MOVE</b><span>W A S D</span><b>LOOK</b><span>Mouse</span><b>ZOOM</b><span>Wheel</span><b>INTERACT</b><span>E</span><small>Click the 3D world to capture your mouse. Press Esc to release it.</small></div>}
    {nearDoor&&<button className="se-interact" onClick={enterShop}>E&nbsp; Enter your shop</button>}
