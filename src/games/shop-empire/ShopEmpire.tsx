@@ -588,6 +588,24 @@ function RoadDetails() {
  </>;
 }
 
+function RoadMarkings() {
+ const transverse=useRef<THREE.InstancedMesh>(null),curbs=useRef<THREE.InstancedMesh>(null),crosswalkEdges=useRef<THREE.InstancedMesh>(null),dash=useRef<THREE.InstancedMesh>(null);
+ useEffect(()=>{
+  const dummy=new THREE.Object3D();
+  if(transverse.current)for(let i=0;i<5;i++){dummy.position.set(0,-.035,[-90,-50,-10,30,70][i]);dummy.rotation.set(-Math.PI/2,0,0);dummy.updateMatrix();transverse.current.setMatrixAt(i,dummy.matrix);}
+  if(curbs.current)for(let i=0;i<5;i++){dummy.position.set(0,-.02,[-85.8,-45.8,-5.8,34.2,74.2][i]);dummy.rotation.set(-Math.PI/2,0,0);dummy.updateMatrix();curbs.current.setMatrixAt(i,dummy.matrix);}
+  if(crosswalkEdges.current)for(let i=0;i<10;i++){dummy.position.set(i%2===0?-7.1:7.1,-.025,[-90,-50,-10,30,70][Math.floor(i/2)]);dummy.rotation.set(-Math.PI/2,0,0);dummy.updateMatrix();crosswalkEdges.current.setMatrixAt(i,dummy.matrix);}
+  if(dash.current)for(let i=0;i<65;i++){const street=Math.floor(i/13),n=i%13;dummy.position.set(-42+n*7,-.025,[-76,-42,-2,38,78][street]);dummy.rotation.set(-Math.PI/2,0,0);dummy.updateMatrix();dash.current.setMatrixAt(i,dummy.matrix);}
+  [transverse,curbs,crosswalkEdges,dash].forEach(ref=>{if(ref.current)ref.current.instanceMatrix.needsUpdate=true;});
+ },[]);
+ return <>
+  <instancedMesh ref={transverse} args={[undefined,undefined,5]}><planeGeometry args={[100,.22]}/><meshStandardMaterial color="#e8dfc8" roughness={.9}/></instancedMesh>
+  <instancedMesh ref={curbs} args={[undefined,undefined,5]}><planeGeometry args={[14,.16]}/><meshStandardMaterial color="#d0c8b4" roughness={.9}/></instancedMesh>
+  <instancedMesh ref={crosswalkEdges} args={[undefined,undefined,10]}><planeGeometry args={[.22,2.2]}/><meshStandardMaterial color="#e8dfc8" roughness={.9}/></instancedMesh>
+  <instancedMesh ref={dash} args={[undefined,undefined,65]}><planeGeometry args={[3,.12]}/><meshStandardMaterial color="#e8dfc8" roughness={.9}/></instancedMesh>
+ </>;
+}
+
 function AdaptiveResolution() {
  const setDpr=useThree(state=>state.setDpr);
  const base=useRef(1.25),level=useRef(1.25),elapsed=useRef(0),frames=useRef(0),total=useRef(0);
@@ -632,11 +650,7 @@ function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMovi
    <mesh rotation={[-Math.PI/2,0,0]} position={[side*9,.005,0]}><planeGeometry args={[4,240]}/><meshStandardMaterial color="#c2bfb3"/></mesh>
    <mesh rotation={[-Math.PI/2,0,0]} position={[side*11.2,-.025,0]}><planeGeometry args={[.22,240]}/><meshStandardMaterial color="#e9e2cf"/></mesh>
   </group>)}
-  {[-90,-50,-10,30,70].map(z=><group key={'road-cross-line-'+z}>
-   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.035,z]}><planeGeometry args={[100,.22]}/><meshStandardMaterial color="#e8dfc8"/></mesh>
-   {[-1,1].map(side=><mesh key={side} rotation={[-Math.PI/2,0,0]} position={[side*7.1,-.025,z]}><planeGeometry args={[.22,2.2]}/><meshStandardMaterial color="#e8dfc8"/></mesh>)}
-   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.02,z+4.2]}><planeGeometry args={[14,.16]}/><meshStandardMaterial color="#d0c8b4"/></mesh>
-  </group>)}
+  <RoadMarkings/>
   <mesh position={[0,.02,-3.1]}><boxGeometry args={[12.5,.18,3.8]}/><meshStandardMaterial color="#c7c5bd"/></mesh><mesh position={[0,.02,3.4]}><boxGeometry args={[12.5,.18,3.8]}/><meshStandardMaterial color="#c7c5bd"/></mesh>
   <StaticShopBuilding/>
   <StaticDistrictLandmarks/>
@@ -646,7 +660,7 @@ function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMovi
   </group>)}
   {[-76,-42,-2,38,78].map((z,i)=><group key={'cross-street-'+z}>
    <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.055,z]}><planeGeometry args={[92,7]}/><meshStandardMaterial color="#3b4448"/></mesh>
-   {Array.from({length:13},(_,n)=><mesh key={n} rotation={[-Math.PI/2,0,0]} position={[-42+n*7,-.025,z]}><planeGeometry args={[3,.12]}/><meshStandardMaterial color="#e8dfc8"/></mesh>)}
+   
   </group>)}
   {Array.from({length:9},(_,i)=><Suspense key={'parked-car-'+i} fallback={null}><MemoAssetModel src="/assets/games/shop-empire/models/city-car.glb" position={[i%2?7.6:-7.6,.23,-88+Math.floor(i/2)*39]} scale={[4.1,2.7,3.8]} rotation={i%2?Math.PI:0}/></Suspense>)}
 
