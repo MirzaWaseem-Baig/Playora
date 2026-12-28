@@ -466,3 +466,26 @@ The current roles are deliberately simple, with one hireable slot per role. Empl
 ## 31. Automated checks and staff test coverage
 
 The browser smoke suite now seeds a deterministic save at the starter shop entrance so it can test keyboard movement and the enter/exit flow without depending on slow software-rendered movement across the entire district. It also checks the cashier hire action and payroll row in the daily report. CI runs are grouped by branch and stale runs are canceled when newer Shop Empire commits arrive, avoiding a queue of redundant builds. The production build and full browser smoke suite passed on commit 506174346ebc5d85207bf9f794ab26315973ee69. The workflow tests a local production preview and does not deploy to Render.
+
+
+## 32. Milestones 5I–5K — customer baskets, suppliers and business finance (28 December 2026)
+
+Implemented in the current prototype:
+- Customer purchase flow now has a browse/basket stage followed by a checkout stage. A visible active-basket HUD shows the shopper and selected product/quantity; stock, revenue, cost of goods sold and reputation update at checkout.
+- Three supplier choices are modelled with category-sensitive wholesale price factors. Orders reserve capacity, are paid upfront, persist in the save, and are received at the start of the next business day.
+- Added a basic working-capital loan with a borrowing cap, partial repayments and daily interest.
+- Added utilities and configurable local marketing expenses to daily close.
+- Added a first property-acquisition loop: purchase an autonomous neighbourhood retail outlet from the property office. Branches contribute modelled daily revenue, cost of goods and operating expenses.
+- Extended save migration with defaults for pending supplier orders, loan balance, marketing level and branch count.
+- Browser smoke coverage now includes the supplier order queue, finance controls and the daily expense rows.
+
+Important simulation boundaries:
+- The current basket is an economic customer state shown in the HUD; the rendered shopper animation is still a separate lightweight route and is not yet driven by the same customer entity. Individual customer profiles, basket item variety, aisle-specific navigation, physical checkout animations and checkout queues remain to be integrated.
+- Supplier pricing is a small deterministic comparison model, not a live external market. Delivery is an abstract next-business-day receipt; trucks, loading bays, supplier reputation and warehouse capacity are not yet simulated.
+- Branches are currently autonomous financial outlets, not independently explorable 3D interiors. They do not yet have separate shelf inventory, staff rosters, upgrade trees or branch-specific cash accounts.
+- Loan terms are intentionally simple prototype tuning values. No credit score, collateral, default/insolvency, variable interest or lender negotiation exists yet.
+- Marketing currently changes daily spend only; campaign reach, conversion attribution and customer segments are future work.
+
+Validation:
+- The GitHub Actions workflow is being used for the TypeScript/Vite production build and Chromium browser smoke checks. Results must be read from the latest completed run before describing this milestone as verified.
+- No Render deployment is authorised. Production remains on the last manual deployment until the user chooses to deploy.
