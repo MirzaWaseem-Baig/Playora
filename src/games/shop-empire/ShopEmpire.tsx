@@ -59,12 +59,12 @@ function Pedestrian({index}:{index:number}) {
  const palette=["#bd795d","#4e7180","#c3a36c","#71866e","#8b718e","#d0d0c7"];
  useFrame(state=>{
   const speed=1.65+(index%4)*.3;
-  const phase=(state.clock.elapsedTime*speed+index*17)%215;
+  const phase=(state.clock.elapsedTime*speed+index*17)%425;
   let travel=-105,walking=true,forward=true;
   if(phase<2.5){travel=-105;walking=false;}
-  else if(phase<107.5){travel=-105+(phase-2.5);forward=true;}
-  else if(phase<110){travel=105;walking=false;forward=false;}
-  else {travel=105-(phase-110);forward=false;}
+  else if(phase<212.5){travel=-105+(phase-2.5);forward=true;}
+  else if(phase<215){travel=105;walking=false;forward=false;}
+  else {travel=105-(phase-215);forward=false;}
   if(group.current){
    group.current.position.set(lane*8.9,0,travel);
    group.current.rotation.y=(lane<0?Math.PI:0)+(forward?0:Math.PI);
