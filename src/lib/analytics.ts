@@ -50,6 +50,11 @@ export function enableGoogleAnalytics(): boolean {
   return true;
 }
 
+/** Stops sending analytics events after consent is declined or withdrawn. */
+export function disableGoogleAnalytics(): void {
+  analyticsEnabled = false;
+}
+
 /** Analytics events are ignored until explicit consent enables GA4. */
 export function trackPlayoraEvent(payload: PlayoraEvent): void {
   if (typeof window === 'undefined' || !analyticsEnabled || typeof window.gtag !== 'function') return;
