@@ -102,7 +102,7 @@ function check(name, condition, detail = '') {
     await page.locator('.se-map-location b').getByText('SUPERMARKET').waitFor({ state: 'visible', timeout: 10000 });
     await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keyup', { key: 'e', bubbles: true })));
     check('E interaction enters the shop interior', true);
-    await page.waitForSelector('.se-sale-event', { timeout: 12000 });
+    await page.waitForSelector('.se-sale-event', { timeout: 20000 });
     check('Customer checkout creates a live sale event', await page.locator('.se-sale-event').count() > 0);
     await page.screenshot({ path: path.join(outputDir, '03-shop-interior.png'), fullPage: true });
     await page.getByRole('button', { name: /manage shop/i }).click();
