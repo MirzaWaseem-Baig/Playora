@@ -621,4 +621,7 @@ The scene loads these models through Three.js `GLTFLoader` and React Three Fiber
 
 The moving city traffic now uses the locally bundled `city-car.glb` through the shared GLTF loader rather than the original box-built car. The vehicle's world position and heading remain driven by the existing traffic simulation and signal-stop logic; a procedural fallback is rendered while the model is loading. Parked cars and moving traffic therefore share one locally cached model asset without introducing a runtime CDN dependency.
 
+
+The city-car GLB includes a wheel-cycle animation clip. The shared `AssetModel` loader can now optionally create a Three.js `AnimationMixer`; moving traffic enables the clip while parked cars remain static. Mixer updates are delta-time based and capped per frame, and actions are stopped/uncached on component cleanup.
+
 The starter supermarket exterior now has a layered entrance canopy, illuminated fascia detailing, vertical facade columns, glazed-door mullions and metallic door hardware. These details build on the existing procedural shell and preserve the current entrance coordinates, collision layout and interaction prompt. This remains a stylised low-poly storefront; branded typography, a fully custom GLB storefront and rigged character assets remain future graphics work.
