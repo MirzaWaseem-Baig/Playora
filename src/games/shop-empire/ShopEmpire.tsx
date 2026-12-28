@@ -194,6 +194,53 @@ function ShopBuilding() {
   {[-4,0,4].map(x=><group key={x}><mesh position={[x,7.65,-15]}><boxGeometry args={[.18,.08,18]}/><meshStandardMaterial color="#fff0c9" emissive="#fff0c9" emissiveIntensity={1.5}/></mesh><pointLight position={[x,6.8,-14]} intensity={18} distance={17} color="#fff0d9"/></group>)}
  </group>;
 }
+function StoreCustomer({index}:{index:number}) {
+ const group=useRef<THREE.Group>(null);
+ const leftLeg=useRef<THREE.Mesh>(null),rightLeg=useRef<THREE.Mesh>(null);
+ const leftArm=useRef<THREE.Mesh>(null),rightArm=useRef<THREE.Mesh>(null);
+ const colors=["#bd795d","#54798a","#8b765f","#71866e"];
+ const route=[
+  new THREE.Vector3(0,0,-4.9),
+  new THREE.Vector3(-2.65,0,-11.5),
+  new THREE.Vector3(-2.65,0,-16.5),
+  new THREE.Vector3(.05,0,-18.2),
+  new THREE.Vector3(2.35,0,-12.5),
+  new THREE.Vector3(2.45,0,-7.4),
+  new THREE.Vector3(2.45,0,-8.9),
+  new THREE.Vector3(0,0,-4.9)
+ ];
+ useFrame(state=>{
+  const cycle=(state.clock.elapsedTime+index*7)%42;
+  const stops=[0,4,11,16,21,25,30,34,42];
+  let stage=0;
+  while(stage<stops.length-2&&cycle>=stops[stage+1])stage++;
+  const duration=stops[stage+1]-stops[stage];
+  const progress=THREE.MathUtils.clamp((cycle-stops[stage])/duration,0,1);
+  const from=route[Math.min(stage,route.length-1)],to=route[Math.min(stage+1,route.length-1)];
+  const moving=stage===0||stage===1||stage===2||stage===3||stage===6;
+  if(group.current){
+   group.current.position.lerpVectors(from,to,moving?progress:0);
+   if(moving)group.current.rotation.y=Math.atan2(to.x-from.x,to.z-from.z);
+   else group.current.rotation.y=stage===4?Math.PI/2:0;
+  }
+  const swing=moving?Math.sin(state.clock.elapsedTime*5+index)*.42:0;
+  if(leftLeg.current)leftLeg.current.rotation.x=swing;
+  if(rightLeg.current)rightLeg.current.rotation.x=-swing;
+  if(leftArm.current)leftArm.current.rotation.x=-swing*.65;
+  if(rightArm.current)rightArm.current.rotation.x=swing*.65;
+ });
+ return <group ref={group}>
+  <mesh position={[0,.88,0]} castShadow><capsuleGeometry args={[.19,.48,5,10]}/><meshStandardMaterial color={colors[index%colors.length]} roughness={.86}/></mesh>
+  <mesh position={[0,1.43,0]} castShadow><sphereGeometry args={[.18,16,14]}/><meshStandardMaterial color={index%2?"#bd896b":"#98664f"}/></mesh>
+  <mesh position={[0,1.56,-.015]}><sphereGeometry args={[.18,16,8,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color={index%2?"#49372d":"#282724"}/></mesh>
+  <mesh position={[0,.34,-.18]}><boxGeometry args={[.32,.28,.22]}/><meshStandardMaterial color="#a98556" roughness={.85}/></mesh>
+  <mesh ref={leftLeg} position={[-.1,.33,0]}><capsuleGeometry args={[.07,.46,4,8]}/><meshStandardMaterial color="#34434a"/></mesh>
+  <mesh ref={rightLeg} position={[.1,.33,0]}><capsuleGeometry args={[.07,.46,4,8]}/><meshStandardMaterial color="#34434a"/></mesh>
+  <mesh ref={leftArm} position={[-.25,.82,0]}><capsuleGeometry args={[.06,.38,4,8]}/><meshStandardMaterial color={colors[index%colors.length]}/></mesh>
+  <mesh ref={rightArm} position={[.25,.82,0]}><capsuleGeometry args={[.06,.38,4,8]}/><meshStandardMaterial color={colors[index%colors.length]}/></mesh>
+ </group>;
+}
+
 function SupermarketInterior() {
  const xs=[-4.1,-1.35,1.4,4.15], colors=['#d66b4f','#e4b84f','#6f9b75','#7094b0','#d9d0b7','#9a78a6'];
  return <group>
