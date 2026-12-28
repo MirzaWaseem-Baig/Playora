@@ -476,7 +476,7 @@ function SupermarketInterior({activeBasket,products}:{activeBasket:CustomerBaske
  </group>;
 }
 function Player({position,cameraMode,lookYaw,cameraDistance,isMoving}:{position:Vec2;cameraMode:CameraMode;lookYaw:number;cameraDistance:number;isMoving:boolean}) {
- const group=useRef<THREE.Group>(null),{camera}=useThree(),current=useRef<Vec2>(position),target=useRef(new THREE.Vector3());
+ const group=useRef<THREE.Group>(null),{camera}=useThree(),current=useRef<Vec2>(position),target=useRef(new THREE.Vector3()),desired=useRef(new THREE.Vector3());
  const leftArm=useRef<THREE.Group>(null),rightArm=useRef<THREE.Group>(null),leftLeg=useRef<THREE.Group>(null),rightLeg=useRef<THREE.Group>(null);
  useEffect(()=>{current.current=position;},[position.x,position.z]);
  useFrame((state,delta)=>{
@@ -492,7 +492,8 @@ function Player({position,cameraMode,lookYaw,cameraDistance,isMoving}:{position:
    const desired=new THREE.Vector3(current.current.x-Math.sin(lookYaw)*cameraDistance,3.25+cameraDistance*.12,current.current.z+Math.cos(lookYaw)*cameraDistance);
    camera.position.lerp(desired,1-Math.pow(.001,delta));target.current.set(current.current.x+Math.sin(lookYaw)*1.4,1.25,current.current.z-Math.cos(lookYaw)*1.4);camera.lookAt(target.current);
   }else{
-   camera.position.lerp(new THREE.Vector3(current.current.x,1.68,current.current.z),1-Math.pow(.001,delta));
+   desired.current.set(current.current.x,1.68,current.current.z);
+    camera.position.lerp(desired.current,1-Math.pow(.001,delta));
    target.current.set(current.current.x+Math.sin(lookYaw),1.62,current.current.z-Math.cos(lookYaw));camera.lookAt(target.current);
   }
  });
