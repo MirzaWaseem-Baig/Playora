@@ -77,3 +77,13 @@ Shop Empire remains hidden from the public catalogue; its source and assets are 
 - Configure privacy-appropriate analytics only after owner approval and required notice/consent decisions.
 - Observe actual traffic and retention before investing in server-backed competition or monetization.
 - Search Console verification and sitemap submission remain owner actions.
+
+
+## Growth Milestone 5 — SEO and discoverability
+
+- Improved all three static game landing pages with indexing directives, Open Graph image alt text, complete Twitter image/title/description metadata, VideoGame and BreadcrumbList JSON-LD, original FAQs, device/control guidance and internal links to the public catalogue.
+- Added WebSite JSON-LD to the homepage and index directives.
+- Added last-modified dates to the sitemap while keeping it limited to the homepage, three public games and privacy policy. Shop Empire remains excluded.
+- Expanded Playwright smoke coverage for robots.txt, sitemap.xml, game metadata, social preview images, structured data and FAQs.
+- Added `docs/growth/SEARCH-CONSOLE-CHECKLIST.md` for the owner-run verification and sitemap submission steps.
+- Google Search Console verification/submission is still a manual step and has not been completed by this code change. Production deployment has not been triggered.
