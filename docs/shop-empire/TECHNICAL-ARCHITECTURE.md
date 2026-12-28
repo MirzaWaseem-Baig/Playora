@@ -586,3 +586,25 @@ Scope and accounting boundaries:
 Validation:
 - The Shop Empire GitHub Actions workflow runs the production TypeScript/Vite build and Chromium browser smoke suite, including the new pickup HUD assertion and screenshot. Read the latest run before describing this milestone as passed.
 - This workflow tests the freshly built local preview and does not deploy to Render. No production deployment is authorised.
+
+
+## 41. Visual quality pass — lighting, materials and scene detail (28 December 2026)
+
+This pass raises the rendering baseline of the procedural city and supermarket without adding paid assets or runtime dependencies:
+
+- Added a custom gradient sky dome with a warm sun glow and distance fog tuned for a deeper city horizon.
+- Rebalanced lighting with a hemisphere fill, a stronger directional sun, a cool secondary fill and softer PCF shadows with a controlled shadow camera.
+- Enabled ACES filmic tone mapping, sRGB output, antialiasing and a higher desktop pixel-ratio ceiling.
+- Added facade pilasters, window sills, selected balcony rails, rooftop parapets and rooftop HVAC details to city buildings.
+- Reworked roadside trees with branching trunks, clustered low-poly foliage and ground planters rather than two simple spheres.
+- Added sidewalk joints, crosswalk markings, road edge details and more defined curb surfaces.
+- Improved parked-car silhouettes with layered glazing, bumpers, mirrors, light clusters and metallic wheel hubs.
+- Replaced uniform supermarket product cubes with distinct procedural representations for bread, milk cartons, eggs, bottles, snack bags and packaged household goods.
+- Added supermarket floor tiling, illuminated aisle markers and ceiling light panels.
+
+Quality boundaries:
+- The world is still procedurally modelled. This is a stronger art/lighting pass, not a substitute for authored high-resolution GLB/GLTF buildings, vehicles, character rigs, PBR texture sets or bespoke animations.
+- Rendering quality is hardware-dependent. High pixel ratios and shadow maps may be reduced by the browser/device; mobile performance should be checked before raising defaults further.
+- No external asset service, paid library, API, or production deployment was introduced.
+
+Validation: the GitHub Actions workflow runs the production build and Chromium smoke suite. The smoke suite's previous failure was a strict Playwright locator matching multiple valid sale-feed rows; the selector has been changed to wait for the first matching sale row. Check the latest workflow before calling this visual pass fully verified.
