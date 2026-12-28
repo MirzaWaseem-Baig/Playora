@@ -161,3 +161,8 @@
 .se-employee-actions button{padding:6px 8px;font-size:8px}
 .se-employee-actions button:disabled{opacity:.4}
 .se-staff-panel>small{display:block;margin-top:8px;color:#7c8580;font-size:8px}
+
+
+/* Live WebGL performance readout */
+.se-performance-readout{display:inline-flex;align-items:center;margin-left:8px;padding:3px 7px;border:1px solid rgba(225,205,160,.24);border-radius:5px;background:rgba(14,25,27,.42);color:#e8d2a8;font:800 8px/1.2 ui-monospace,SFMono-Regular,monospace;letter-spacing:.25px;white-space:nowrap}
+@media(max-width:700px){.se-performance-readout{margin-left:4px;padding:2px 4px;font-size:7px}}
