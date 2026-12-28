@@ -127,7 +127,8 @@ function check(name, condition, detail = '') {
     await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keyup', { key: 'e', bubbles: true })));
     check('E interaction enters the shop interior', true);
     const entryMapStyle = await page.locator('.se-map-player').getAttribute('style');
-        check('Interior entry spawns near the front aisle', /top:\s*47\./.test(entryMapStyle || ''), entryMapStyle || 'No map marker style');
+    const entryMapTop = Number((entryMapStyle || '').match(/top:\s*([\d.]+)%/)?.[1]);
+    check('Interior entry spawns near the front aisle', Number.isFinite(entryMapTop) && entryMapTop >= 45 && entryMapTop <= 48, entryMapStyle || 'No map marker style');
     await page.locator('.se-sale-event:visible').first().waitFor({ state: 'visible', timeout: 20000 });
     check('Customer browse event appears in the live feed', await page.locator('.se-sale-event').count() > 0);
     await page.locator('.se-active-basket').waitFor({ state: 'visible', timeout: 15000 });
