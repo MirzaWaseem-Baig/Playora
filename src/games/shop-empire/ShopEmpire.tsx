@@ -476,11 +476,11 @@ function SupermarketInterior({activeBasket,products}:{activeBasket:CustomerBaske
  </group>;
 }
 function Player({position,cameraMode,lookYaw,cameraDistance,isMoving}:{position:Vec2;cameraMode:CameraMode;lookYaw:number;cameraDistance:number;isMoving:boolean}) {
- const group=useRef<THREE.Group>(null),{camera}=useThree(),current=useRef<Vec2>(position),target=useRef(new THREE.Vector3()),desired=useRef(new THREE.Vector3()),torso=useRef<THREE.Group>(null),head=useRef<THREE.Group>(null);
+ const group=useRef<THREE.Group>(null),{camera}=useThree(),current=useRef<Vec2>(position),groupTarget=useRef(new THREE.Vector3()),target=useRef(new THREE.Vector3()),desired=useRef(new THREE.Vector3()),torso=useRef<THREE.Group>(null),head=useRef<THREE.Group>(null);
  const leftArm=useRef<THREE.Group>(null),rightArm=useRef<THREE.Group>(null),leftLeg=useRef<THREE.Group>(null),rightLeg=useRef<THREE.Group>(null);
  useEffect(()=>{current.current=position;},[position.x,position.z]);
  useFrame((state,delta)=>{
-  if(group.current){group.current.position.set(current.current.x,0,current.current.z);group.current.rotation.y=lookYaw;}
+  if(group.current){groupTarget.current.set(current.current.x,0,current.current.z);group.current.position.lerp(groupTarget.current,1-Math.pow(.0001,delta));group.current.rotation.y=lookYaw;}
   const stride=isMoving?Math.sin(state.clock.elapsedTime*10)*0.58:0;
   if(torso.current)torso.current.rotation.z=isMoving?Math.sin(state.clock.elapsedTime*5)*.025:Math.sin(state.clock.elapsedTime*1.2)*.006;
   if(head.current)head.current.rotation.x=isMoving?Math.sin(state.clock.elapsedTime*10)*.015:Math.sin(state.clock.elapsedTime*1.5)*.01;
@@ -687,6 +687,8 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
  const initial=useMemo(readSave,[]);
  const [day,setDay]=useState(initial.day);
  const [position,setPosition]=useState<Vec2>(initial.position);
+ const positionRef=useRef<Vec2>(initial.position);
+ const lastPositionUiUpdate=useRef(0);
  const [cameraMode,setCameraMode]=useState<CameraMode>(initial.camera);
  const [cash,setCash]=useState(initial.cash??250000);
  const [dailySales,setDailySales]=useState<DailySales>(initial.dailySales??{revenue:0,cogs:0,units:0,missed:0});
@@ -732,12 +734,19 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
    const f=Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=Math.sin(yaw);
    const scale=(insideShop?3.5:5.2)*delta/length;
    const dx=(rx*sideways+f*forward)*scale,dz=(rz*sideways+fz*forward)*scale;
-   setPosition(previous=>{
-    const nextX=previous.x+dx,nextZ=previous.z+dz;
-    const xBlocked=isWorldBlocked(nextX,previous.z,insideShop);
-    const zBlocked=isWorldBlocked(previous.x,nextZ,insideShop);
-    return {x:xBlocked?previous.x:nextX,z:zBlocked?previous.z:nextZ};
-   });
+   const previous=positionRef.current;
+   const nextX=previous.x+dx,nextZ=previous.z+dz;
+   const xBlocked=isWorldBlocked(nextX,previous.z,insideShop);
+   const zBlocked=isWorldBlocked(previous.x,nextZ,insideShop);
+   const next={x:xBlocked?previous.x:nextX,z:zBlocked?previous.z:nextZ};
+   positionRef.current=next;
+   // Keep the simulation/camera at frame cadence, but avoid reconciling the
+   // complete React/R3F tree on every 16 ms movement tick.
+   const now=performance.now();
+   if(now-lastPositionUiUpdate.current>=50||length===0){
+    lastPositionUiUpdate.current=now;
+    setPosition(next);
+   }
    setIsMoving(true);
   };
   const down=(event:KeyboardEvent)=>{
@@ -785,8 +794,8 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
   canvas?.addEventListener('click',capture);document.addEventListener('mousemove',look);document.addEventListener('pointerlockchange',lockChange);world?.addEventListener('wheel',wheel,{passive:false});
   return()=>{canvas?.removeEventListener('click',capture);document.removeEventListener('mousemove',look);document.removeEventListener('pointerlockchange',lockChange);world?.removeEventListener('wheel',wheel);if(document.pointerLockElement===canvas)document.exitPointerLock();};
  },[]);
- const enterShop=()=>{setInsideShop(true);setPosition({x:0,z:-13.5});setLookYaw(0);};
- const leaveShop=()=>{setInsideShop(false);setPosition({x:0,z:-2.2});setLookYaw(0);};
+ const enterShop=()=>{const next={x:0,z:-13.5};positionRef.current=next;setPosition(next);setInsideShop(true);setLookYaw(0);};
+ const leaveShop=()=>{const next={x:0,z:-2.2};positionRef.current=next;setPosition(next);setInsideShop(false);setLookYaw(0);};
  useEffect(()=>{
   const interact=(event:KeyboardEvent)=>{
    if(event.key.toLowerCase()!=='e'||showManagement||showSummary||selectedLandmark)return;
