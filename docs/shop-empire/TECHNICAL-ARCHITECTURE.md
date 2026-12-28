@@ -568,3 +568,21 @@ Boundaries:
 - There is still one active economic basket at a time. Queue markers represent physical queue positions, but additional customers are not yet separate concurrent basket/checkout jobs.
 - Product scanning is currently an animated visual cue, not yet a per-item scan event or barcode interaction. Multiple checkout lanes, self-checkout, payment methods, cashier shift coverage and wait-time satisfaction remain future work.
 - The cashier is procedural geometry rather than a rigged character asset.
+
+
+## 40. Milestone 5S — physical product pickup and carried shopping basket (28 December 2026)
+
+- The active economic customer now follows a timed in-store route: entrance, selected product aisle, shelf approach, pickup, checkout queue and waiting position.
+- Product packages animate from their corresponding shelf locations into the shopper's carry area during the pickup window.
+- The shopper reaches toward the shelf during pickup, then visibly carries a hand basket containing coloured product representations while walking to the till.
+- The live basket HUD now describes the pickup-and-carry stage, and the browser smoke suite captures a dedicated shopper-pickup screenshot and checks the new status.
+- The pickup sequence is synchronised to the existing customer basket start time and the next checkout tick; the shopper waits at the queue until the transaction resolves.
+
+Scope and accounting boundaries:
+- The product meshes and hand-basket contents are presentation objects. Inventory remains authoritative in the product ledger and is decremented at checkout, not when the animated package reaches the shopper.
+- A basket can contain multiple product lines, but the shopper currently routes to the primary product's aisle. Multi-aisle route planning, physical shelf-slot reservations, exact item-by-item stock removal, scan events and multiple concurrent economic customers remain subsequent milestones.
+- Shopper arms and basket are procedural geometry, not imported rigged character assets.
+
+Validation:
+- The Shop Empire GitHub Actions workflow runs the production TypeScript/Vite build and Chromium browser smoke suite, including the new pickup HUD assertion and screenshot. Read the latest run before describing this milestone as passed.
+- This workflow tests the freshly built local preview and does not deploy to Render. No production deployment is authorised.
