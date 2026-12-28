@@ -92,9 +92,18 @@ function TrafficVehicle({index}:{index:number}) {
  const lane=direction===1?-3.15:3.15;
  const speed=4.2+(index%3)*1.15;
  const offset=(index*37)%216;
+ const progress=useRef(offset);
  const paint=['#b65c4c','#d0ad70','#547b88','#d8d8ce','#66816b'][index%5];
- useFrame(state=>{
-  const distance=(state.clock.elapsedTime*speed+offset)%216;
+ useFrame((state,delta)=>{
+  const signalPhase=state.clock.elapsedTime%12;
+  const stopAt=direction===1?95.5:75.5;
+  const waiting=progress.current>=stopAt-.001&&signalPhase>=6;
+  if(!waiting){
+   const next=progress.current+speed*delta;
+   if(signalPhase>=6&&progress.current<stopAt&&next>=stopAt)progress.current=stopAt;
+   else progress.current=next%216;
+  }
+  const distance=progress.current;
   if(group.current){
    group.current.position.set(lane,.04,direction===1?-108+distance:108-distance);
    group.current.rotation.y=direction===1?0:Math.PI;
