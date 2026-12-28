@@ -416,3 +416,23 @@ The supermarket interior now renders three lightweight customer NPCs with stagge
 Scope note: these are visual NPC routines, not yet an economic customer simulation. They do not reserve or remove inventory, choose products based on demand, pay at the till, change cash/revenue, or affect the daily report. The checkout is represented by a queue/wait point near the existing counter. Those transactional behaviours are a separate next milestone.
 
 Validation: changes are committed, but no local TypeScript build or browser test has been run here. Please run `npm install` and `npm run build`, then enter the shop and observe a full customer loop before deploying. No Render deployment is authorised.
+
+
+## 27. Milestone 5F — transactional supermarket customers
+
+The supermarket's customer loop now connects to the business economy rather than remaining visual-only:
+
+- While the supermarket is open and the management/day-close overlays are not active, a customer checkout is simulated at a short interval.
+- Each checkout chooses an in-stock product. Retail pricing influences purchase likelihood; each purchase contains a small quantity constrained by available stock.
+- Completed checkouts deduct units from inventory, add the sale total to available cash, and accumulate revenue, cost of goods sold and units sold for the current business day.
+- A live checkout feed shows recent customer purchases and sale totals while inside the supermarket.
+- The management screen exposes today's sales and sold-unit count, and flags products at low stock.
+- Daily close now uses the actual accumulated checkout ledger and charges daily rent. It no longer fabricates an additional batch of sales at day close.
+- The current-day sales ledger is persisted in the existing local save alongside cash and inventory.
+
+Simulation boundaries:
+- Purchases are lightweight time-based events, not yet linked to the exact animation stage or physical basket of a specific rendered customer.
+- Customer choice is currently product-level and price-sensitive; customer profiles, product preferences, queues, service speed, returns, taxes, supplier deliveries and reputation are future systems.
+- If the store is closed, customer checkout events pause. The current model intentionally does not run an offline/away-time simulation.
+
+Validation status: code changes are committed. A local TypeScript build and browser test have not yet been run against this revision. Do not deploy until the build and in-game checkout flow are verified.
