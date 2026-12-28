@@ -516,3 +516,10 @@ Remaining inventory work: physical shelf capacity and backroom stock separation,
 - Browser smoke coverage verifies hiring, skill progression and morale controls.
 
 Still future work: multiple employee slots, named worker roster, shift schedules, breaks, absenteeism, experience progression from tasks, role transfers, manager delegation, department-level assignments and genuinely animated employee work routines. The prototype currently models one cashier and one stockroom assistant, and their effects are numerical rather than fully embodied NPC behaviour.
+
+
+## 35. Milestone 5N — financial model consistency pass
+
+- Marketing now increases simulated customer visit frequency rather than acting only as a daily expense.
+- Branch operating cash flow now deducts the branch cost of goods as well as its operating expense, keeping cash movement aligned with the branch profit calculation.
+- Partial loan repayment now pays the lesser of the requested amount and outstanding principal, preventing accidental overpayment.
