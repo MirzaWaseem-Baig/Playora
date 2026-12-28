@@ -34,6 +34,7 @@ function check(name, ok, detail = '') {
         await page.waitForFunction(() => document.querySelector('.reaction-zone')?.classList.contains('go'), null, { timeout: 7000 });
         await page.locator('.reaction-zone').click();
         check('Reaction Rush shows a replay summary after a valid reaction', await page.locator('.round-result').isVisible());
+        check('Round summary offers sharing and another game', await page.locator('.round-result').getByRole('button', { name: 'Share result' }).isVisible() && await page.locator('.round-result').getByRole('button', { name: 'Choose another game' }).isVisible());
       } else {
         check('Memory Match renders all 16 cards', await page.locator('.memory-grid .memory-card').count() === 16);
         await page.locator('.memory-grid .memory-card').first().click();
