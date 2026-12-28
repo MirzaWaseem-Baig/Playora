@@ -37,6 +37,7 @@ function check(name, ok, detail = '') {
       await page.getByRole('button', { name: /back to games/i }).click();
       await page.waitForTimeout(100);
     }
+    await page.evaluate(() => { localStorage.removeItem('playora-games-started'); localStorage.removeItem('playora-played-games'); });
     for (const game of [
       { slug: 'number-merge', title: 'Number Merge', id: 'merge' },
       { slug: 'reaction-rush', title: 'Reaction Rush', id: 'reaction' },
