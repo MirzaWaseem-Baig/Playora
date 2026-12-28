@@ -402,3 +402,17 @@ Ambient pedestrians now respond when the player approaches within a short person
 This is a lightweight proximity reaction, not full pedestrian AI. NPCs still do not navigate around obstacles, talk, cross streets, enter shops, shop for goods or maintain individual schedules. No dialogue choices or customer purchasing behaviour are implied by this milestone.
 
 Validation: code is committed, but no local build or browser test has been run in this editing environment. Run `npm install` and `npm run build`, then inspect the pedestrian reactions in both camera modes. No Render deployment is authorised.
+
+
+## 26. Milestone 5E — supermarket customer routines
+
+The supermarket interior now renders three lightweight customer NPCs with staggered 42-second routines:
+- Enter through the front of the store.
+- Walk through the shelf aisles and pause at browsing points.
+- Move to a checkout queue position, wait, then leave through the entrance.
+- Use simple procedural limb movement while walking and stop animating while browsing or waiting.
+- Display a store-active status line while the interior is open.
+
+Scope note: these are visual NPC routines, not yet an economic customer simulation. They do not reserve or remove inventory, choose products based on demand, pay at the till, change cash/revenue, or affect the daily report. The checkout is represented by a queue/wait point near the existing counter. Those transactional behaviours are a separate next milestone.
+
+Validation: changes are committed, but no local TypeScript build or browser test has been run here. Please run `npm install` and `npm run build`, then enter the shop and observe a full customer loop before deploying. No Render deployment is authorised.
