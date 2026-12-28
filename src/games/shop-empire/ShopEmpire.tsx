@@ -515,12 +515,15 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
   const sellInterval=window.setInterval(()=>{
    const available=products.filter(p=>p.stock>0);
    if(!available.length)return;
-   const eligible=available.filter(p=>{
-    const priceRatio=p.price/Math.max(1,p.cost*1.85);
-    return Math.random()<Math.max(.18,Math.min(1.2,1.25-Math.max(0,priceRatio-1)*.72));
+   const weighted=available.map(product=>{
+    const priceRatio=product.price/Math.max(1,product.cost*1.85);
+    const priceFactor=Math.max(.2,Math.min(1.35,1.45-Math.max(0,priceRatio-1)*.9));
+    return {product,weight:Math.max(1,product.demand)*priceFactor};
    });
-   const pool=eligible.length?eligible:available;
-   const item=pool[Math.floor(Math.random()*pool.length)];
+   const weightTotal=weighted.reduce((sum,entry)=>sum+entry.weight,0);
+   let roll=Math.random()*weightTotal;
+   let item=weighted[weighted.length-1].product;
+   for(const entry of weighted){roll-=entry.weight;if(roll<=0){item=entry.product;break;}}
    const quantity=Math.min(item.stock,1+(Math.random()<.32?1:0)+(Math.random()<.1?1:0));
    const revenue=quantity*item.price,cogs=quantity*item.cost;
    setProducts(current=>current.map(p=>p.id===item.id?{...p,stock:Math.max(0,p.stock-quantity)}:p));
