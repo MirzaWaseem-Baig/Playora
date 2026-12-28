@@ -150,7 +150,7 @@ function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMovi
    <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.035,z]}><planeGeometry args={[100,.22]}/><meshStandardMaterial color="#e8dfc8"/></mesh>
    {[-1,1].map(side=><mesh key={side} rotation={[-Math.PI/2,0,0]} position={[side*7.1,-.025,z]}><planeGeometry args={[.22,2.2]}/><meshStandardMaterial color="#e8dfc8"/></mesh>)}
   </group>)}
-  {Array.from({length:13},(_,i)=>[-1,1].map(side=><group key={side+'-'+i} position={[side*10.8,0,-105+i*17}>
+  {Array.from({length:13},(_,i)=>[-1,1].map(side=><group key={side+'-'+i} position={[side*10.8,0,-105+i*17]}>
    <mesh position={[0,2.3,0]}><cylinderGeometry args={[.07,.11,4.6,8]}/><meshStandardMaterial color="#39464a" metalness={.55}/></mesh>
    <mesh position={[side*.28,4.45,0]} rotation={[0,0,-side*.35]}><boxGeometry args={[.75,.12,.2]}/><meshStandardMaterial color="#e8d7ae" emissive="#f5dcae" emissiveIntensity={.75}/></mesh>
    <pointLight position={[side*.3,4.25,0]} intensity={2.2} distance={8} color="#f7dfb4"/>
@@ -208,7 +208,8 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
  const [help,setHelp]=useState(true);
  const [lookYaw,setLookYaw]=useState(0);
  const [cameraDistance,setCameraDistance]=useState(8.5);
- const [mouseCaptured,setMouseCaptured]=useState(false);\n const [isMoving,setIsMoving]=useState(false);
+ const [mouseCaptured,setMouseCaptured]=useState(false);
+ const [isMoving,setIsMoving]=useState(false);
  const nearDoor=!insideShop&&position.z<0.2&&position.z>-4.8&&Math.abs(position.x)<2.3;
  const totalUnits=products.reduce((n,p)=>n+p.stock,0);
  const inventoryValue=products.reduce((n,p)=>n+p.stock*p.cost,0);
@@ -227,7 +228,8 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
     return next;
    });
   };
-  const stop=()=>setIsMoving(false);\n  window.addEventListener('keydown',move);window.addEventListener('keyup',stop);window.addEventListener('blur',stop);return()=>{window.removeEventListener('keydown',move);window.removeEventListener('keyup',stop);window.removeEventListener('blur',stop);};
+  const stop=()=>setIsMoving(false);
+  window.addEventListener('keydown',move);window.addEventListener('keyup',stop);window.addEventListener('blur',stop);return()=>{window.removeEventListener('keydown',move);window.removeEventListener('keyup',stop);window.removeEventListener('blur',stop);};
  },[insideShop,showManagement,showSummary,lookYaw]);
 
  useEffect(()=>{
