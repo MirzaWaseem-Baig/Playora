@@ -993,3 +993,7 @@ body,button,input{font-family:'DM Sans',sans-serif}
 .analytics-consent-copy{max-width:480px}.analytics-consent-copy>b{font:800 15px 'Nunito'}.analytics-consent-copy p{font-size:11px;line-height:1.6;color:#D1C9DA;margin:7px 0}.analytics-consent-copy a{font-size:10px;color:#D6BFFF;text-decoration:underline}.analytics-consent-actions{display:flex;align-items:center;gap:9px;flex-shrink:0}.analytics-consent-actions .primary-btn{border:0;cursor:pointer;padding:11px 14px;font-size:11px}.footer-meta{display:flex;align-items:center;gap:18px}.consent-settings{border:0;background:none;color:#BFA7F1;font-size:10px;font-weight:800;text-decoration:underline;cursor:pointer;padding:5px}
 .app-shell[data-theme="light"] .analytics-consent{background:#FFFEFC;color:#282337;border-color:#DED3EE;box-shadow:0 14px 50px #34254b24}.app-shell[data-theme="light"] .analytics-consent-copy p{color:#655D70}.app-shell[data-theme="light"] .analytics-consent-copy a{color:#7542D8}
 @media(max-width:620px){.analytics-consent{left:10px;right:10px;bottom:10px;display:block;padding:16px}.analytics-consent-actions{justify-content:flex-end;margin-top:13px}.footer-meta{gap:10px}}
+
+/* Privacy policy links */
+.consent-policy-links{display:flex;flex-wrap:wrap;gap:12px}.footer-policy{color:#BFA7F1;font-size:10px;font-weight:800;text-decoration:underline;text-underline-offset:3px}.app-shell[data-theme="light"] .footer-policy{color:#7542D8}
+@media(max-width:620px){.consent-policy-links{gap:8px}}
