@@ -688,3 +688,10 @@ This targets a confirmed source of avoidable CPU work, but it is not a measured 
 - Instance transforms are built once on mount and uploaded once; the road-marking batches do not perform per-frame CPU updates.
 - This optimisation changes only static presentation geometry. Collision, traffic, pedestrian, business and save systems are unchanged.
 - Visual alignment and draw-call/FPS impact still require a passing browser run and inspection on representative devices.
+
+
+## 51. Static GLB frame-loop cleanup (28 December 2026)
+
+- Separated animation playback into a dedicated AssetAnimator component mounted only when a loaded GLB actually has an animation clip and animation is enabled.
+- Static parked vehicles and architecture no longer register empty React Three Fiber useFrame callbacks. Animated traffic vehicles retain their AnimationMixer updates and cleanup lifecycle.
+- This reduces idle frame-loop subscribers without changing asset geometry, transforms, or animation timing.
