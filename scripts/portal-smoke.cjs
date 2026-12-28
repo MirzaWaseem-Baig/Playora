@@ -25,7 +25,8 @@ function check(name, ok, detail = '') {
       await page.waitForTimeout(250);
       if (title === 'Number Merge') {
         check('Number Merge board renders', await page.locator('.merge-board .tile').count() === 16);
-        await page.locator('.direction-pad button').first().click();
+        await page.keyboard.press('ArrowDown');
+        check('Number Merge supports keyboard arrow controls', (await page.locator('.merge-board .tile').allTextContents()).filter(value => value.trim()).length >= 2);
       } else if (title === 'Reaction Rush') {
         check('Reaction Rush interaction renders', await page.locator('.reaction-zone').isVisible());
         check('Reaction Rush starts from the idle state', (await page.locator('.reaction-zone').innerText()).includes('TAP TO START'));
@@ -50,6 +51,14 @@ function check(name, ok, detail = '') {
       await page.waitForURL('**/?game=' + game.id);
       check(game.title + ' launches from its landing page', await page.getByRole('heading', { name: new RegExp(game.title) }).isVisible());
     }
+    await page.goto(baseURL, { waitUntil: 'networkidle' });
+    const progress = await page.evaluate(() => ({
+      started: Number(localStorage.getItem('playora-games-started') || 0),
+      tried: JSON.parse(localStorage.getItem('playora-played-games') || '[]')
+    }));
+    check('Lifetime game starts are persisted locally', progress.started >= 3);
+    check('Game explorer tracks all unique games ever tried', ['merge', 'reaction', 'memory'].every(id => progress.tried.includes(id)));
+    check('Game explorer milestone unlocks after trying all games', await page.locator('.achievement-list > div').filter({ hasText: 'Game explorer' }).evaluate(el => el.classList.contains('unlocked')));
     check('No uncaught browser page errors', pageErrors.length === 0, pageErrors.join(' | '));
   } catch (error) {
     failures.push(String(error));
