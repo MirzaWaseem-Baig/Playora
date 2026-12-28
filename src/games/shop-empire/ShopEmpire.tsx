@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as THREE from 'three';
@@ -159,7 +159,7 @@ function TrafficVehicle({index}:{index:number}) {
    <mesh position={[0,1.08,-.12]} castShadow><boxGeometry args={[1.42,.48,1.68]}/><meshStandardMaterial color="#91b4b8" metalness={.42} roughness={.22}/></mesh>
    {[-1,1].map(side=><mesh key={side} position={[side*.88,.35,0]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.25,.25,.13,14]}/><meshStandardMaterial color="#202426" roughness={.95}/></mesh>)}
   </group>}>
-   <AssetModel src="/assets/games/shop-empire/models/city-car.glb" position={[0,0,0]} scale={[4.1,2.7,3.8]} animated/>
+   <MemoAssetModel src="/assets/games/shop-empire/models/city-car.glb" position={[0,0,0]} scale={[4.1,2.7,3.8]} animated/>
   </Suspense>
  </group>;
 }
@@ -208,6 +208,10 @@ function AssetModel({src,position,scale,rotation=0,animated=false}:{src:string;p
  useFrame((_,delta)=>{if(animated)mixer.current?.update(Math.min(delta,.05));});
  return <primitive object={scene} position={position} scale={scale} rotation={[0,rotation,0]}/>;
 }
+
+
+const MemoBuilding=memo(Building,(a,b)=>a.color===b.color&&a.windows===b.windows&&a.position.every((v,i)=>v===b.position[i])&&a.size.every((v,i)=>v===b.size[i]));
+const MemoAssetModel=memo(AssetModel,(a,b)=>a.src===b.src&&a.rotation===b.rotation&&a.animated===b.animated&&a.position.every((v,i)=>v===b.position[i])&&a.scale.every((v,i)=>v===b.scale[i]));
 
 function DistrictLandmarks() {
  return <>
@@ -605,10 +609,16 @@ function AdaptiveResolution() {
  return null;
 }
 
+
+const StaticSkyDome=memo(SkyDome);
+const StaticRoadDetails=memo(RoadDetails);
+const StaticDistrictLandmarks=memo(DistrictLandmarks);
+const StaticShopBuilding=memo(ShopBuilding);
+
 function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMoving,activeBasket,products}:{position:Vec2;cameraMode:CameraMode;insideShop:boolean;lookYaw:number;cameraDistance:number;isMoving:boolean;activeBasket:CustomerBasket|null;products:Product[]}) {
  return <>
   <AdaptiveResolution/>
-  <SkyDome/>
+  <StaticSkyDome/>
   <color attach="background" args={['#b9cbd0']}/><fog attach="fog" args={['#b9cbd0',72,178]}/>
   <hemisphereLight args={['#d9e9f3','#69715f',1.12]}/>
   <ambientLight intensity={.34}/>
@@ -616,7 +626,7 @@ function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMovi
   <directionalLight position={[35,22,-40]} intensity={.62} color="#a9c8df"/>
   <mesh position={[-40,55,44]}><sphereGeometry args={[7,24,16]}/><meshBasicMaterial color="#fff0cb" toneMapped={false}/></mesh>
   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.08,0]} receiveShadow><planeGeometry args={[180,240]}/><meshStandardMaterial color="#858f85" roughness={1} metalness={0}/></mesh>
-  <RoadDetails/>
+  <StaticRoadDetails/>
   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.045,0]}><planeGeometry args={[14,240]}/><meshStandardMaterial color="#343d42"/></mesh>
   {[-1,1].map(side=><group key={'sidewalk-'+side}>
    <mesh rotation={[-Math.PI/2,0,0]} position={[side*9,.005,0]}><planeGeometry args={[4,240]}/><meshStandardMaterial color="#c2bfb3"/></mesh>
@@ -628,10 +638,10 @@ function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMovi
    <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.02,z+4.2]}><planeGeometry args={[14,.16]}/><meshStandardMaterial color="#d0c8b4"/></mesh>
   </group>)}
   <mesh position={[0,.02,-3.1]}><boxGeometry args={[12.5,.18,3.8]}/><meshStandardMaterial color="#c7c5bd"/></mesh><mesh position={[0,.02,3.4]}><boxGeometry args={[12.5,.18,3.8]}/><meshStandardMaterial color="#c7c5bd"/></mesh>
-  <ShopBuilding/>
-  <DistrictLandmarks/>
+  <StaticShopBuilding/>
+  <StaticDistrictLandmarks/>
   {Array.from({length:18},(_,i)=><group key={'district-'+i}>
-   {i%3===0?<Suspense fallback={<Building position={[-27,0,-98+i*11]} size={[15,12+(i%4)*3,9]} color="#8e9da0"/>}><AssetModel src="/assets/games/shop-empire/models/apartment-building.glb" position={[-27,.86,-98+i*11]} scale={[7.5,5,4.7]} rotation={i%2?Math.PI:0}/></Suspense>:<Building position={[-27,0,-98+i*11]} size={[15,12+(i%4)*3,9]} color={['#8e9da0','#9b9b91','#b0a99c','#87999a'][i%4]}/> }
+   {i%3===0?<Suspense fallback={<MemoBuilding position={[-27,0,-98+i*11]} size={[15,12+(i%4)*3,9]} color="#8e9da0"/>}><AssetModel src="/assets/games/shop-empire/models/apartment-building.glb" position={[-27,.86,-98+i*11]} scale={[7.5,5,4.7]} rotation={i%2?Math.PI:0}/></Suspense>:<Building position={[-27,0,-98+i*11]} size={[15,12+(i%4)*3,9]} color={['#8e9da0','#9b9b91','#b0a99c','#87999a'][i%4]}/> }
    {i%3===1?<Suspense fallback={<Building position={[27,0,-98+i*11]} size={[15,13+((i+2)%4)*3,9]} color="#9caaa2"/>}><AssetModel src="/assets/games/shop-empire/models/store-corner.glb" position={[27,.92,-98+i*11]} scale={[6.8,4.8,4.7]} rotation={i%2?Math.PI:0}/></Suspense>:<Building position={[27,0,-98+i*11]} size={[15,13+((i+2)%4)*3,9]} color={['#9caaa2','#8e9da0','#a99d8d','#87999a'][i%4]}/> }
   </group>)}
   {[-76,-42,-2,38,78].map((z,i)=><group key={'cross-street-'+z}>
