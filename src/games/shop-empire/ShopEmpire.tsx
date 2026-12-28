@@ -622,6 +622,6 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
     <button onClick={()=>setShowSummary(false)}>Continue to day {day} <span>→</span></button>
    </section></div>}
   </div>
-  <div className="se-footer-note">MILESTONE 05F · LIVE CUSTOMER TRANSACTIONS <span>WASD TO MOVE · MANAGE STOCK · SET PRICES · CLOSE DAY</span></div>
+  <div className="se-footer-note">MILESTONE 05H · STORE OPERATIONS & CUSTOMER ECONOMY <span>WASD TO MOVE · MANAGE STOCK · SET PRICES · CLOSE DAY</span></div>
  </div>;
 }
