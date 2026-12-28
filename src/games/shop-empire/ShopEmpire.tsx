@@ -232,7 +232,7 @@ function StoreCustomer({index,activeBasket,isActive}:{index:number;activeBasket:
    // The same customer shown in the basket HUD now walks to an aisle, browses,
    // approaches the till and heads for the exit as the checkout transaction runs.
    const elapsed=Math.max(0,(Date.now()-activeBasket.startedAt)/1000);
-   const duration=4.8;
+   const duration=2.2;
    const aisleX=activeBasket.productId==='milk'||activeBasket.productId==='eggs'?-2.65:
     activeBasket.productId==='bread'?-4.05:activeBasket.productId==='soap'?4.05:1.35;
    const shopperRoute=[new THREE.Vector3(0,0,-4.9),new THREE.Vector3(aisleX,0,-13.2),new THREE.Vector3(aisleX,0,-16.1),new THREE.Vector3(.05,0,-18.2),new THREE.Vector3(2.45,0,-8.2-index*1.05)];
@@ -347,7 +347,7 @@ function Player({position,cameraMode,lookYaw,cameraDistance,isMoving}:{position:
   </group>)}
  </group>}</group>;
 }
-function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMoving}:{position:Vec2;cameraMode:CameraMode;insideShop:boolean;lookYaw:number;cameraDistance:number;isMoving:boolean}) {
+function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMoving,activeBasket}:{position:Vec2;cameraMode:CameraMode;insideShop:boolean;lookYaw:number;cameraDistance:number;isMoving:boolean;activeBasket:CustomerBasket|null}) {
  return <>
   <color attach="background" args={['#c4d1d0']}/><fog attach="fog" args={['#c4d1d0',42,100]}/>
   <ambientLight intensity={.85}/><directionalLight position={[-15,24,12]} intensity={2.2} castShadow shadow-mapSize={[2048,2048]}/>
@@ -644,7 +644,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
   </div>
   <div className="se-world">
    <Canvas shadows dpr={[1,1.6]} camera={{position:[0,4.2,15],fov:54}} gl={{antialias:true,powerPreference:'high-performance'}}>
-    <CityScene position={position} cameraMode={cameraMode} insideShop={insideShop} lookYaw={lookYaw} cameraDistance={cameraDistance} isMoving={isMoving}/>
+    <CityScene position={position} cameraMode={cameraMode} insideShop={insideShop} lookYaw={lookYaw} cameraDistance={cameraDistance} isMoving={isMoving} activeBasket={activeBasket}/>
    </Canvas>
    <aside className="se-map">
     <div className="se-panel-label">METROVALE <span>LIVE MAP</span></div>
