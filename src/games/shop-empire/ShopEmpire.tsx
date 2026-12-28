@@ -5,8 +5,9 @@ import './styles/shop-empire.css';
 
 type CameraMode = 'third' | 'first';
 type Vec2 = { x: number; z: number };
-type Product = { id:string; name:string; category:string; cost:number; price:number; stock:number; capacity:number; demand:number };
-type DailyReport = { day:number; revenue:number; cogs:number; rent:number; payroll:number; utilities:number; marketing:number; interest:number; branchRevenue:number; profit:number; units:number; missed:number; reputation:number };
+type StockBatch = { quantity:number; expiryDay:number };
+type Product = { id:string; name:string; category:string; cost:number; price:number; stock:number; capacity:number; demand:number; expiryDays:number; batches:StockBatch[] };
+type DailyReport = { day:number; revenue:number; cogs:number; rent:number; payroll:number; utilities:number; marketing:number; interest:number; branchRevenue:number; profit:number; units:number; missed:number; reputation:number; spoiled:number };
 type DailySales = { revenue:number; cogs:number; units:number; missed:number };
 type SaleEvent = { id:number; customer:string; items:string; total:number; time:string; status:'sale'|'missed'|'browsing' };
 type CustomerBasket = { customer:string; productId:string; productName:string; quantity:number; startedAt:number };
@@ -381,14 +382,14 @@ function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMovi
  </>;
 }
 const STARTER_PRODUCTS: Product[] = [
- {id:'bread',name:'Fresh bread',category:'Bakery',cost:125,price:225,stock:14,capacity:40,demand:7},
- {id:'milk',name:'Whole milk',category:'Dairy',cost:160,price:275,stock:12,capacity:40,demand:6},
- {id:'eggs',name:'Farm eggs',category:'Dairy',cost:210,price:350,stock:10,capacity:36,demand:5},
- {id:'water',name:'Mineral water',category:'Drinks',cost:55,price:125,stock:22,capacity:60,demand:9},
- {id:'soda',name:'Cola',category:'Drinks',cost:85,price:175,stock:18,capacity:50,demand:8},
- {id:'chips',name:'Potato chips',category:'Snacks',cost:95,price:195,stock:16,capacity:45,demand:7},
- {id:'soap',name:'Hand soap',category:'Household',cost:140,price:260,stock:8,capacity:30,demand:3},
- {id:'coffee',name:'Ground coffee',category:'Pantry',cost:320,price:525,stock:6,capacity:24,demand:3},
+ {id:'bread',name:'Fresh bread',category:'Bakery',cost:125,price:225,stock:14,capacity:40,demand:7,expiryDays:3,batches:[{quantity:14,expiryDay:4}]},
+ {id:'milk',name:'Whole milk',category:'Dairy',cost:160,price:275,stock:12,capacity:40,demand:6,expiryDays:5,batches:[{quantity:12,expiryDay:6}]},
+ {id:'eggs',name:'Farm eggs',category:'Dairy',cost:210,price:350,stock:10,capacity:36,demand:5,expiryDays:7,batches:[{quantity:10,expiryDay:8}]},
+ {id:'water',name:'Mineral water',category:'Drinks',cost:55,price:125,stock:22,capacity:60,demand:9,expiryDays:45,batches:[{quantity:22,expiryDay:46}]},
+ {id:'soda',name:'Cola',category:'Drinks',cost:85,price:175,stock:18,capacity:50,demand:8,expiryDays:90,batches:[{quantity:18,expiryDay:91}]},
+ {id:'chips',name:'Potato chips',category:'Snacks',cost:95,price:195,stock:16,capacity:45,demand:7,expiryDays:60,batches:[{quantity:16,expiryDay:61}]},
+ {id:'soap',name:'Hand soap',category:'Household',cost:140,price:260,stock:8,capacity:30,demand:3,expiryDays:365,batches:[{quantity:8,expiryDay:366}]},
+ {id:'coffee',name:'Ground coffee',category:'Pantry',cost:320,price:525,stock:6,capacity:24,demand:3,expiryDays:180,batches:[{quantity:6,expiryDay:181}]},
 ];
 const DAILY_RENT=3500;
 const STAFF_OPTIONS:Employee[]=[{id:'cashier',name:'Cashier',dailyWage:1800},{id:'stocker',name:'Stockroom assistant',dailyWage:1400}];
@@ -432,7 +433,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
  const saleSequence=useRef(0);
  const pendingBasket=useRef<CustomerBasket|null>(null);
  const [activeBasket,setActiveBasket]=useState<CustomerBasket|null>(null);
- const [products,setProducts]=useState<Product[]>(()=>initial.products?STARTER_PRODUCTS.map(p=>({...p,...(initial.products?.find(x=>x.id===p.id)||{})})):STARTER_PRODUCTS);
+ const [products,setProducts]=useState<Product[]>(()=>STARTER_PRODUCTS.map(p=>{const saved=initial.products?.find(x=>x.id===p.id);const merged={...p,...(saved||{})};const batches=Array.isArray((saved as Product|undefined)?.batches)?(saved as Product).batches:[{quantity:merged.stock,expiryDay:initial.day+(merged.expiryDays||p.expiryDays)}];return {...merged,expiryDays:merged.expiryDays||p.expiryDays,batches};}));
  const [insideShop,setInsideShop]=useState(false);
  const [showSummary,setShowSummary]=useState(false);
  const [report,setReport]=useState<DailyReport|null>(null);
@@ -565,7 +566,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
    const quantity=Math.min(item.stock,basket.quantity),revenue=quantity*item.price,cogs=quantity*item.cost;
    const priceRatio=item.price/Math.max(1,item.cost*1.85);
    setReputation(value=>Math.min(100,value+(priceRatio<=2.1?.12:-.3)));
-   setProducts(current=>current.map(p=>p.id===item.id?{...p,stock:Math.max(0,p.stock-quantity)}:p));
+   setProducts(current=>current.map(p=>{if(p.id!==item.id)return p;let remaining=quantity;const batches=[...p.batches].sort((a,b)=>a.expiryDay-b.expiryDay).map(batch=>{const used=Math.min(batch.quantity,remaining);remaining-=used;return {...batch,quantity:batch.quantity-used};}).filter(batch=>batch.quantity>0);return {...p,stock:Math.max(0,p.stock-quantity),batches};}));
    setCash(current=>current+revenue);
    setDailySales(current=>({revenue:current.revenue+revenue,cogs:current.cogs+cogs,units:current.units+quantity,missed:current.missed}));
    const event:SaleEvent={id,customer:basket.customer,items:quantity+' × '+item.name,total:revenue,time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),status:'sale'};
@@ -600,12 +601,14 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
   const profit=totalRevenue-totalCogs-DAILY_RENT-payroll-utilities-marketing-interest-branchOperating;
   setCash(v=>Math.max(0,v-DAILY_RENT-payroll-utilities-marketing-interest-branchOperating)+branchRevenue);
   setLoanBalance(v=>v+interest);
-  setReport({day,revenue:totalRevenue,cogs:totalCogs,rent:DAILY_RENT,payroll,utilities,marketing,interest,branchRevenue,profit,units,missed,reputation});
+  setReport({day,revenue:totalRevenue,cogs:totalCogs,rent:DAILY_RENT,payroll,utilities,marketing,interest,branchRevenue,profit,units,missed,reputation,spoiled});
   setDailySales({revenue:0,cogs:0,units:0,missed:0});setSaleEvents([]);pendingBasket.current=null;setActiveBasket(null);
   const nextDay=day+1;
+  const spoiled=products.reduce((sum,product)=>sum+product.batches.filter(batch=>batch.expiryDay<=nextDay).reduce((n,batch)=>n+batch.quantity,0),0);
+  if(spoiled>0)setReputation(value=>Math.max(0,value-Math.min(8,spoiled*.08)));
   const arriving=pendingOrders.filter(order=>order.deliveryDay<=nextDay);
-  if(arriving.length){
-   setProducts(current=>current.map(product=>({...product,stock:Math.min(product.capacity,product.stock+arriving.filter(order=>order.productId===product.id).reduce((sum,order)=>sum+order.quantity,0))})));
+  if(arriving.length||spoiled>0){
+   setProducts(current=>current.map(product=>{const freshBatches=product.batches.filter(batch=>batch.expiryDay>nextDay);const freshStock=freshBatches.reduce((sum,batch)=>sum+batch.quantity,0);const delivered=arriving.filter(order=>order.productId===product.id).reduce((sum,order)=>sum+order.quantity,0);const accepted=Math.min(delivered,Math.max(0,product.capacity-freshStock));const batches=accepted?[...freshBatches,{quantity:accepted,expiryDay:nextDay+product.expiryDays}]:freshBatches;return {...product,stock:freshStock+accepted,batches};}));
    setPendingOrders(current=>current.filter(order=>order.deliveryDay>nextDay));
   }
   setDay(nextDay);setShowSummary(true);
@@ -651,7 +654,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
     <section className="se-staff-panel se-finance-panel"><header><div><b>FINANCE & GROWTH</b><small>Control working capital and local promotion.</small></div><span>OPERATIONS</span></header><div className="se-finance-actions"><button disabled={loanBalance>=150000} onClick={()=>{setCash(v=>v+50000);setLoanBalance(v=>v+50000);}}>Borrow $50,000</button><button disabled={loanBalance<=0||cash<10000} onClick={()=>{setCash(v=>v-10000);setLoanBalance(v=>Math.max(0,v-10000));}}>Repay $10,000</button><button onClick={()=>setMarketingLevel(v=>(v+1)%4)}>Marketing: {marketingLevel===0?'Off':'Level '+marketingLevel}</button></div><small>Utilities $850/day · Marketing $500/day per level · Loan interest 0.5%/day.</small></section>
      <section className="se-staff-panel"><header><div><b>STORE TEAM</b><small>Hire specialists to improve daily operations.</small></div><span>{employees.length}/2 HIRED</span></header><div className="se-staff-list">{STAFF_OPTIONS.map(option=>{const hired=employees.some(employee=>employee.id===option.id);return <article key={option.id}><div><b>{option.name}</b><small>{option.id==='cashier'?'Shortens customer checkout wait.':'Doubles each manual restock order.'}</small><em>{money(option.dailyWage)} daily wage</em></div><button onClick={()=>hired?releaseStaff(option.id):hireStaff(option.id)}>{hired?'Release':'Hire'}</button></article>;})}</div></section>
     {pendingOrders.length>0&&<section className="se-pending-orders"><header><b>INCOMING DELIVERIES</b><span>{pendingOrders.length} ON THE WAY</span></header>{pendingOrders.map(order=><div key={order.id}><span><b>{order.productName}</b><small>{order.supplier} · Day {order.deliveryDay}</small></span><strong>+{order.quantity} units</strong></div>)}</section>}<div className="se-product-list">{products.map(p=><article className="se-product-row" key={p.id}>
-     <div className="se-product-info"><span>{p.category}</span><b>{p.name}</b><small>Wholesale {money(p.cost)} · Stock {p.stock}/{p.capacity}</small>{p.stock<=Math.max(2,Math.ceil(p.capacity*.18))&&<em className="se-stock-warning">LOW STOCK · RESTOCK SOON</em>}</div>
+     <div className="se-product-info"><span>{p.category}</span><b>{p.name}</b><small>Wholesale {money(p.cost)} · Stock {p.stock}/{p.capacity} · Shelf life {p.expiryDays} days</small>{p.batches.length>0&&<em className="se-expiry-note">Next expiry: day {Math.min(...p.batches.map(batch=>batch.expiryDay))}</em>}{p.stock<=Math.max(2,Math.ceil(p.capacity*.18))&&<em className="se-stock-warning">LOW STOCK · RESTOCK SOON</em>}</div>
      <div className="se-price-control"><small>RETAIL PRICE</small><div><button onClick={()=>adjustPrice(p.id,-25)}>−</button><b>{money(p.price)}</b><button onClick={()=>adjustPrice(p.id,25)}>+</button></div></div>
      <div className="se-restock-control"><button disabled={p.stock>=p.capacity||cash<p.cost} onClick={()=>orderStock(p.id)}>Order stock</button><small>Up to {money(Math.min(5,p.capacity-p.stock)*p.cost)}</small></div>
     </article>)}</div>
@@ -659,7 +662,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
    </section></div>}
    {showSummary&&report&&<div className="se-modal-backdrop"><section className="se-summary">
     <span className="se-kicker">METROVALE · DAILY CLOSE</span><h2>Day {report.day} complete</h2><p>{report.units} items sold through customer checkouts during business day {report.day}.</p>
-    <div className="se-summary-row"><span>Sales revenue</span><b>{money(report.revenue)}</b></div><div className="se-summary-row"><span>Cost of goods sold</span><b>−{money(report.cogs)}</b></div><div className="se-summary-row"><span>Daily shop rent</span><b>−{money(report.rent)}</b></div><div className="se-summary-row"><span>Utilities</span><b>−{money(report.utilities)}</b></div><div className="se-summary-row"><span>Marketing</span><b>−{money(report.marketing)}</b></div><div className="se-summary-row"><span>Loan interest</span><b>−{money(report.interest)}</b></div>{report.branchRevenue>0&&<div className="se-summary-row"><span>Branch revenue included</span><b>{money(report.branchRevenue)}</b></div>}<div className="se-summary-row"><span>Staff payroll</span><b>−{money(report.payroll)}</b></div><div className="se-summary-row se-profit-row"><span>Net operating profit</span><b>{money(report.profit)}</b></div><div className="se-summary-row"><span>Missed customer visits</span><b>{report.missed}</b></div><div className="se-summary-row"><span>Shop reputation</span><b>{Math.round(report.reputation)}/100</b></div><div className="se-summary-row"><span>Available cash</span><b>{money(cash)}</b></div>
+    <div className="se-summary-row"><span>Sales revenue</span><b>{money(report.revenue)}</b></div><div className="se-summary-row"><span>Cost of goods sold</span><b>−{money(report.cogs)}</b></div><div className="se-summary-row"><span>Daily shop rent</span><b>−{money(report.rent)}</b></div><div className="se-summary-row"><span>Utilities</span><b>−{money(report.utilities)}</b></div><div className="se-summary-row"><span>Marketing</span><b>−{money(report.marketing)}</b></div><div className="se-summary-row"><span>Loan interest</span><b>−{money(report.interest)}</b></div>{report.branchRevenue>0&&<div className="se-summary-row"><span>Branch revenue included</span><b>{money(report.branchRevenue)}</b></div>}<div className="se-summary-row"><span>Staff payroll</span><b>−{money(report.payroll)}</b></div><div className="se-summary-row se-profit-row"><span>Net operating profit</span><b>{money(report.profit)}</b></div><div className="se-summary-row"><span>Expired / spoiled units</span><b>{report.spoiled}</b></div><div className="se-summary-row"><span>Missed customer visits</span><b>{report.missed}</b></div><div className="se-summary-row"><span>Shop reputation</span><b>{Math.round(report.reputation)}/100</b></div><div className="se-summary-row"><span>Available cash</span><b>{money(cash)}</b></div>
     <button onClick={()=>setShowSummary(false)}>Continue to day {day} <span>→</span></button>
    </section></div>}
   </div>
