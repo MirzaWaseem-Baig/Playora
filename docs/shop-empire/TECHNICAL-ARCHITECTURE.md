@@ -1,6 +1,6 @@
 # Shop Empire — Technical Architecture & Milestone Plan
 
-Status: Milestone 1 prototype implemented; Milestone 2 starter economy added and awaiting local build/gameplay validation.
+Status: Playable procedural-city prototype with customer transactions, reputation, staff hiring and automated CI checks; production asset integration, branch ownership and full economy depth remain in progress.
 Game title: Shop Empire
 Target repository: MirzaWaseem-Baig/Playora (master)
 Deployment: Manual only; no deployment is authorised by this plan.
@@ -11,10 +11,10 @@ Shop Empire is a highly realistic 3D, single-player business simulation set in a
 
 Core design choices:
 - Camera: switchable first-person and third-person.
-- Primary play style: business management; exploration is purposeful and limited.
+- Primary play style: open-world exploration first, business management second. Exploration should reveal useful places, people and opportunities that support the long-term business goal.
 - Time: day-based business simulation. A day has opening, operating and closing phases. Players can pause and advance simulation speed where appropriate; ending a day finalises accounting and advances the calendar.
 - City map: persistent left-side map panel with player position, owned stores, available properties, suppliers, objectives and navigation markers.
-- Initial persistence: local IndexedDB save with a versioned schema. No account or backend dependency in the first release.
+- Current prototype persistence: versioned localStorage save, with no account or backend dependency. IndexedDB is the planned upgrade as the save model grows.
 - Game is a standalone experience within Playora; existing games and homepage remain intact.
 
 ## 2. Existing repository constraints
@@ -68,9 +68,9 @@ The game has five cooperating layers:
 3. Simulation domain
    - Business day, customer demand, sales, inventory, payroll, rent, utilities and mission evaluation.
 4. State
-   - Zustand for current session state; domain actions are the only supported way to mutate simulation state.
+   - Current prototype uses local React state inside ShopEmpire.tsx. A domain store and isolated simulation actions remain a planned refactor as systems expand.
 5. Persistence
-   - IndexedDB stores versioned save snapshots. Save/load is isolated behind SaveManager so a future cloud-save service can replace or supplement it.
+   - Current prototype stores a versioned save snapshot in localStorage. IndexedDB and a dedicated SaveManager remain planned upgrades; no cloud save or backend is currently used.
 
 Keep simulation logic independent of React components and Three.js. This makes economy calculations deterministic and testable without rendering the 3D scene.
 
@@ -162,7 +162,7 @@ Highly realistic visuals depend on quality source assets. Use original or proper
 
 ## 11. Save strategy
 
-Use IndexedDB through a small wrapper. Save at explicit checkpoints:
+Current prototype uses localStorage and automatically saves player position, camera, day, cash, inventory, daily sales, reputation and staff. Upgrade to IndexedDB through a small wrapper before adding larger property, employee and multi-branch records. Save at explicit checkpoints:
 - after daily close
 - after purchases/property transactions
 - after mission completion
