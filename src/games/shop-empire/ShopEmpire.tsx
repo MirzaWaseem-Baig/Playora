@@ -681,6 +681,37 @@ const StaticRoadDetails=memo(RoadDetails);
 const StaticDistrictLandmarks=memo(DistrictLandmarks);
 const StaticShopBuilding=memo(ShopBuilding);
 
+function DistrictFacadeDetails() {
+ const balcony=useRef<THREE.InstancedMesh>(null),rail=useRef<THREE.InstancedMesh>(null),posts=useRef<THREE.InstancedMesh>(null);
+ useEffect(()=>{
+  const dummy=new THREE.Object3D();let n=0;
+  for(let i=0;i<18;i++)if(i%3===0||i%3===1){
+   const z=-98+i*11;
+   for(const side of [-1,1])for(const y of [4.1,7.4]){
+    const x=side*27;
+    dummy.position.set(x,y,z+4.85);dummy.scale.set(1,1,1);dummy.updateMatrix();balcony.current?.setMatrixAt(n,dummy.matrix);
+    dummy.position.set(x,y+.53,z+5.28);dummy.updateMatrix();rail.current?.setMatrixAt(n,dummy.matrix);n++;
+   }
+  }
+  if(balcony.current)balcony.current.count=n;
+  if(rail.current)rail.current.count=n;
+  let p=0;
+  for(let i=0;i<18;i++)if(i%3===0||i%3===1){
+   const z=-98+i*11;
+   for(const side of [-1,1])for(const y of [4.1,7.4])for(let bar=-2;bar<=2;bar++){
+    dummy.position.set(side*27+bar*.82,y+.26,z+5.28);dummy.updateMatrix();posts.current?.setMatrixAt(p++,dummy.matrix);
+   }
+  }
+  if(posts.current)posts.current.count=p;
+  [balcony.current,rail.current,posts.current].forEach(mesh=>{if(mesh)mesh.instanceMatrix.needsUpdate=true;});
+ },[]);
+ return <>
+  <instancedMesh ref={balcony} args={[new THREE.BoxGeometry(4.4,.14,.9),undefined,48]}><meshStandardMaterial color="#9b9b8e" roughness={.78}/></instancedMesh>
+  <instancedMesh ref={rail} args={[new THREE.BoxGeometry(4.4,.07,.07),undefined,48]}><meshStandardMaterial color="#3d5150" metalness={.45} roughness={.48}/></instancedMesh>
+  <instancedMesh ref={posts} args={[new THREE.BoxGeometry(.065,.52,.065),undefined,240]}><meshStandardMaterial color="#536461" metalness={.35} roughness={.52}/></instancedMesh>
+ </>;
+}
+
 function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMoving,activeBasket,products,fpsNode}:{position:Vec2;cameraMode:CameraMode;insideShop:boolean;lookYaw:number;cameraDistance:number;isMoving:boolean;activeBasket:CustomerBasket|null;products:Product[];fpsNode:{current:HTMLSpanElement|null}}) {
  return <>
   <AdaptiveResolution/><PerformanceMeter target={fpsNode}/>
@@ -702,6 +733,7 @@ function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMovi
   <mesh position={[0,.02,-3.1]}><boxGeometry args={[12.5,.18,3.8]}/><meshStandardMaterial color="#c7c5bd"/></mesh><mesh position={[0,.02,3.4]}><boxGeometry args={[12.5,.18,3.8]}/><meshStandardMaterial color="#c7c5bd"/></mesh>
   <StaticShopBuilding/>
   <StaticDistrictLandmarks/>
+  <DistrictFacadeDetails/>
   {Array.from({length:18},(_,i)=><group key={'district-'+i}>
    {i%3===0?<Suspense fallback={<MemoBuilding position={[-27,0,-98+i*11]} size={[15,12+(i%4)*3,9]} color="#8e9da0"/>}><MemoAssetModel src="/assets/games/shop-empire/models/apartment-building.glb" position={[-27,.86,-98+i*11]} scale={[7.5,5,4.7]} rotation={i%2?Math.PI:0}/></Suspense>:<MemoBuilding position={[-27,0,-98+i*11]} size={[15,12+(i%4)*3,9]} color={['#8e9da0','#9b9b91','#b0a99c','#87999a'][i%4]}/> }
    {i%3===1?<Suspense fallback={<MemoBuilding position={[27,0,-98+i*11]} size={[15,13+((i+2)%4)*3,9]} color="#9caaa2"/>}><MemoAssetModel src="/assets/games/shop-empire/models/store-corner.glb" position={[27,.92,-98+i*11]} scale={[6.8,4.8,4.7]} rotation={i%2?Math.PI:0}/></Suspense>:<MemoBuilding position={[27,0,-98+i*11]} size={[15,13+((i+2)%4)*3,9]} color={['#9caaa2','#8e9da0','#a99d8d','#87999a'][i%4]}/> }
