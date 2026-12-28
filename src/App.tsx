@@ -53,7 +53,7 @@ function GameCard({ game, onPlay, favorite, onFavorite }: { game: typeof games[n
  return <article className={'game-card '+game.color}>
   <div className="card-top"><span>{game.badge}</span><button className={'favorite-btn '+(favorite?'is-favorite':'')} aria-label={favorite?'Remove from favorites':'Add to favorites'} onClick={()=>onFavorite(game.id)}>{favorite?'♥':'♡'}</button></div>
   <div className="game-visual"><img src={game.image} alt={`${game.title} artwork`} loading="lazy" /><span className="art-index">0{games.findIndex(item=>item.id===game.id)+1}</span></div>
-  <div className="card-bottom"><span className="category-label">{game.category}</span><h3>{game.title}</h3><p>{game.description}</p><button onClick={()=>onPlay(game.id)}>Play game <span>→</span></button></div>
+  <div className="card-bottom"><span className="category-label">{game.category}</span><h3>{game.title}</h3><p>{game.description}</p><button onClick={()=>onPlay(game.id)}>Play game <span>→</span></button><a className="game-details-link" href={`/games/${game.id==='merge'?'number-merge':game.id==='reaction'?'reaction-rush':'memory-match'}/`}>How to play ↗</a></div>
  </article>;
 }
 
