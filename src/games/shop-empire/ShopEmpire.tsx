@@ -30,43 +30,53 @@ function readSave(): SaveData {
   return { day: 1, position: START, camera: 'third' };
 }
 
+function BuildingWindows({rows,cols,facadeZ}:{rows:number;cols:number;facadeZ:number}) {
+ const count=rows*cols;
+ const frame=useRef<THREE.InstancedMesh>(null);
+ const glass=useRef<THREE.InstancedMesh>(null);
+ const sill=useRef<THREE.InstancedMesh>(null);
+ const mullion=useRef<THREE.InstancedMesh>(null);
+ useEffect(()=>{
+  const dummy=new THREE.Object3D();
+  for(let i=0;i<count;i++){
+   const x=(i%cols-(cols-1)/2)*1.45;
+   const y=2.05+Math.floor(i/cols)*1.65;
+   dummy.position.set(x,y,facadeZ);dummy.scale.set(1,1,1);dummy.updateMatrix();frame.current?.setMatrixAt(i,dummy.matrix);
+   dummy.position.set(x,y,facadeZ+.07);dummy.scale.set(1,1,1);dummy.updateMatrix();glass.current?.setMatrixAt(i,dummy.matrix);
+   dummy.position.set(x,y-.52,facadeZ+.09);dummy.scale.set(1,1,1);dummy.updateMatrix();sill.current?.setMatrixAt(i,dummy.matrix);
+   dummy.position.set(x,y,facadeZ+.095);dummy.scale.set(1,1,1);dummy.updateMatrix();mullion.current?.setMatrixAt(i,dummy.matrix);
+  }
+  [frame,glass,sill,mullion].forEach(ref=>{if(ref.current)ref.current.instanceMatrix.needsUpdate=true;});
+ },[count,cols,facadeZ]);
+ return <>
+  <instancedMesh ref={frame} args={[undefined,undefined,count]}><boxGeometry args={[.98,1.08,.12]}/><meshStandardMaterial color="#586a6b" roughness={.7}/></instancedMesh>
+  <instancedMesh ref={glass} args={[undefined,undefined,count]}><boxGeometry args={[.78,.86,.035]}/><meshStandardMaterial color="#9fc2d0" metalness={.22} roughness={.2} emissive="#182a32" emissiveIntensity={.1}/></instancedMesh>
+  <instancedMesh ref={sill} args={[undefined,undefined,count]}><boxGeometry args={[1.02,.09,.2]}/><meshStandardMaterial color="#b8b3a6" roughness={.72}/></instancedMesh>
+  <instancedMesh ref={mullion} args={[undefined,undefined,count]}><boxGeometry args={[.035,.88,.025]}/><meshStandardMaterial color="#536365" roughness={.8}/></instancedMesh>
+ </>;
+}
+
 function Building({ position, size, color, windows = true }: { position: [number, number, number]; size: [number, number, number]; color: string; windows?: boolean }) {
-  const rows = Math.max(1, Math.floor((size[1] - 2.2) / 1.8));
-  const cols = Math.max(1, Math.floor(size[0] / 1.8));
-  const facadeZ=size[2]/2+.025;
-  return <group position={position}>
-    <mesh position={[0,size[1]/2,0]} castShadow receiveShadow>
-      <boxGeometry args={size}/>
-      <meshStandardMaterial color={color} roughness={.82}/>
-    </mesh>
-    <mesh position={[0,.28,facadeZ+.015]}><boxGeometry args={[size[0]+.12,.42,.12]}/><meshStandardMaterial color="#6c7772" roughness={.8}/></mesh>
-    <mesh position={[0,size[1]+.12,0]} castShadow><boxGeometry args={[size[0]+.42,.24,size[2]+.42]}/><meshStandardMaterial color="#596967" roughness={.75}/></mesh>
-    <mesh position={[0,size[1]+.29,0]}><boxGeometry args={[size[0]+.3,.12,size[2]+.3]}/><meshStandardMaterial color="#89938a" roughness={.82}/></mesh>
-    <group position={[size[0]*.22,size[1]+.48,-size[2]*.18]}>
-     <mesh castShadow><boxGeometry args={[1.35,.34,1.05]}/><meshStandardMaterial color="#687775" metalness={.25} roughness={.62}/></mesh>
-     <mesh position={[0,.19,0]}><boxGeometry args={[1.05,.08,.78]}/><meshStandardMaterial color="#aab2aa" metalness={.38} roughness={.5}/></mesh>
-     {[-.32,.32].map(x=><mesh key={x} position={[x,.27,0]}><cylinderGeometry args={[.055,.055,.12,10]}/><meshStandardMaterial color="#424f50" metalness={.45}/></mesh>)}
-    </group>
-    <mesh position={[0,.72,facadeZ+.045]}><boxGeometry args={[size[0]+.08,.12,.12]}/><meshStandardMaterial color="#465653" roughness={.78}/></mesh>
-    {[-1,1].map(side=><mesh key={'pilaster-'+side} position={[side*(size[0]/2-.16),size[1]/2,facadeZ+.045]}><boxGeometry args={[.22,size[1]-.5,.16]}/><meshStandardMaterial color="#c4c0b2" roughness={.72}/></mesh>)}
-    {windows && Array.from({length:rows*cols},(_,i)=>{
-      const x=(i%cols-(cols-1)/2)*1.45;
-      const y=2.05+Math.floor(i/cols)*1.65;
-      return <group key={i} position={[x,y,facadeZ]}>
-        <mesh><boxGeometry args={[.98,1.08,.12]}/><meshStandardMaterial color="#586a6b" roughness={.7}/></mesh>
-        <mesh position={[0,0,.07]}><boxGeometry args={[.78,.86,.035]}/><meshStandardMaterial color={i%4===0?"#e7cda0":"#9fc2d0"} metalness={.28} roughness={.18} emissive={i%4===0?"#8d6840":"#182a32"} emissiveIntensity={i%4===0?.32:.08}/></mesh>
-        <mesh position={[0,-.52,.09]}><boxGeometry args={[1.02,.09,.2]}/><meshStandardMaterial color="#b8b3a6" roughness={.72}/></mesh>
-        {i%3===0&&<group position={[0,-.61,.2]}><mesh><boxGeometry args={[1.02,.055,.48]}/><meshStandardMaterial color="#4c625f" roughness={.7}/></mesh><mesh position={[0,.12,-.19]}><boxGeometry args={[.045,.24,.045]}/><meshStandardMaterial color="#52645e"/></mesh></group>}
-        <mesh position={[0,0,.095]}><boxGeometry args={[.035,.88,.025]}/><meshStandardMaterial color="#536365"/></mesh>
-        <mesh position={[0,0,.095]}><boxGeometry args={[.8,.035,.025]}/><meshStandardMaterial color="#536365"/></mesh>
-      </group>;
-    })}
-    <mesh position={[-size[0]*.28,1.2,facadeZ+.09]}><boxGeometry args={[1.05,2.25,.14]}/><meshStandardMaterial color="#354b4d" metalness={.22} roughness={.42}/></mesh>
-    <mesh position={[size[0]*.18,1.55,facadeZ+.085]}><boxGeometry args={[size[0]*.43,2.65,.1]}/><meshStandardMaterial color="#6d9295" transparent opacity={.72} roughness={.25}/></mesh>
-    <mesh position={[0,3.35,facadeZ+.1]}><boxGeometry args={[size[0]*.76,.48,.18]}/><meshStandardMaterial color="#344e4c" roughness={.55}/></mesh>
-    <mesh position={[0,3.35,facadeZ+.205]}><boxGeometry args={[size[0]*.62,.08,.025]}/><meshStandardMaterial color="#d8b77b" emissive="#9d7941" emissiveIntensity={.18}/></mesh>
-    <mesh position={[0,size[1]*.52,facadeZ+.09]}><boxGeometry args={[.08,size[1]*.78,.08]}/><meshStandardMaterial color="#65716c" roughness={.8}/></mesh>
-  </group>;
+ const rows=Math.max(1,Math.floor((size[1]-2.2)/1.8));
+ const cols=Math.max(1,Math.floor(size[0]/1.8));
+ const facadeZ=size[2]/2+.025;
+ return <group position={position}>
+  <mesh position={[0,size[1]/2,0]}><boxGeometry args={size}/><meshStandardMaterial color={color} roughness={.82}/></mesh>
+  <mesh position={[0,.28,facadeZ+.015]}><boxGeometry args={[size[0]+.12,.42,.12]}/><meshStandardMaterial color="#6c7772" roughness={.8}/></mesh>
+  <mesh position={[0,size[1]+.12,0]}><boxGeometry args={[size[0]+.42,.24,size[2]+.42]}/><meshStandardMaterial color="#596967" roughness={.75}/></mesh>
+  <mesh position={[0,size[1]+.29,0]}><boxGeometry args={[size[0]+.3,.12,size[2]+.3]}/><meshStandardMaterial color="#89938a" roughness={.82}/></mesh>
+  <group position={[size[0]*.22,size[1]+.48,-size[2]*.18]}>
+   <mesh><boxGeometry args={[1.35,.34,1.05]}/><meshStandardMaterial color="#687775" metalness={.25} roughness={.62}/></mesh>
+   <mesh position={[0,.19,0]}><boxGeometry args={[1.05,.08,.78]}/><meshStandardMaterial color="#aab2aa" metalness={.38} roughness={.5}/></mesh>
+  </group>
+  <mesh position={[0,.72,facadeZ+.045]}><boxGeometry args={[size[0]+.08,.12,.12]}/><meshStandardMaterial color="#465653" roughness={.78}/></mesh>
+  <mesh position={[0,size[1]*.52,facadeZ+.09]}><boxGeometry args={[.08,size[1]*.78,.08]}/><meshStandardMaterial color="#65716c" roughness={.8}/></mesh>
+  {windows&&<BuildingWindows rows={rows} cols={cols} facadeZ={facadeZ}/>}
+  <mesh position={[-size[0]*.28,1.2,facadeZ+.09]}><boxGeometry args={[1.05,2.25,.14]}/><meshStandardMaterial color="#354b4d" metalness={.22} roughness={.42}/></mesh>
+  <mesh position={[size[0]*.18,1.55,facadeZ+.085]}><boxGeometry args={[size[0]*.43,2.65,.1]}/><meshStandardMaterial color="#6d9295" transparent opacity={.72} roughness={.25}/></mesh>
+  <mesh position={[0,3.35,facadeZ+.1]}><boxGeometry args={[size[0]*.76,.48,.18]}/><meshStandardMaterial color="#344e4c" roughness={.55}/></mesh>
+  <mesh position={[0,3.35,facadeZ+.205]}><boxGeometry args={[size[0]*.62,.08,.025]}/><meshStandardMaterial color="#d8b77b" emissive="#9d7941" emissiveIntensity={.18}/></mesh>
+ </group>;
 }
 
 function Pedestrian({index,playerPosition}:{index:number;playerPosition:Vec2}) {
