@@ -638,3 +638,10 @@ The city rendering defaults now favour stable frame time on a wider range of har
 - Updated the browser smoke test to activate the visible Playora exit control through its DOM click handler after keyboard movement, avoiding Playwright's 30-second animation-stability wait on a continuously rendered WebGL scene.
 
 This is a performance-oriented baseline, not a guarantee of a particular FPS on every device. The next profiling step is to measure actual frame time on low-end mobile and desktop hardware, then introduce device-tier quality presets and instanced rendering for repeated city props. No gameplay systems or save data are changed, and no production deployment is triggered.
+
+
+## 45. Storefront identity and opening camera composition
+
+- Added a locally generated CanvasTexture sign to the starter shop fascia: METRO MART with a short fresh/daily/local tagline. The texture is created once, uses sRGB colour space, and is disposed with the component.
+- Increased the default third-person follow distance so the first view establishes more of the street and surrounding district instead of letting the supermarket facade dominate the frame. The existing zoom control remains available.
+- The sign introduces no downloaded asset, font dependency or external request.
