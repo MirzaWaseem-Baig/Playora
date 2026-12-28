@@ -10,6 +10,7 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'scripts/portal-smoke.cjs'
+      - 'scripts/bundle-budget.cjs'
       - '.github/workflows/portal-ci.yml'
   pull_request:
     paths:
@@ -32,6 +33,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - run: node scripts/bundle-budget.cjs
       - run: npm install --no-save --package-lock=false playwright@1.57.0
       - run: npx playwright install --with-deps chromium
       - run: npm run preview -- --host 127.0.0.1 > /tmp/playora-preview.log 2>&1 &
