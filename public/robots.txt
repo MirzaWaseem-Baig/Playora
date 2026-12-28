@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://playora-9k1s.onrender.com/sitemap.xml
