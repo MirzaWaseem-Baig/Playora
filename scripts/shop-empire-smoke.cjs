@@ -100,7 +100,7 @@ function check(name, condition, detail = '') {
     await page.evaluate(() => {
       const saved = JSON.parse(window.localStorage.getItem('playora-shop-empire-save-v1') || '{}');
       window.localStorage.setItem('playora-shop-empire-save-v1', JSON.stringify({
-        ...saved, day: 1, position: { x: 0, z: -2 }, camera: 'first'
+        ...saved, day: 1, position: { x: 0, z: 0 }, camera: 'first'
       }));
     });
     await page.reload({ waitUntil: 'networkidle' });
