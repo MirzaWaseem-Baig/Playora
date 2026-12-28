@@ -418,7 +418,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
  const [cash,setCash]=useState(initial.cash??250000);
  const [dailySales,setDailySales]=useState<DailySales>(initial.dailySales??{revenue:0,cogs:0,units:0});
  const [saleEvents,setSaleEvents]=useState<SaleEvent[]>([]);
- const [saleSequence,setSaleSequence]=useState(0);
+ const saleSequence=useRef(0);
  const [products,setProducts]=useState<Product[]>(()=>initial.products?STARTER_PRODUCTS.map(p=>({...p,...(initial.products?.find(x=>x.id===p.id)||{})})):STARTER_PRODUCTS);
  const [insideShop,setInsideShop]=useState(false);
  const [showSummary,setShowSummary]=useState(false);
@@ -526,12 +526,10 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
    setProducts(current=>current.map(p=>p.id===item.id?{...p,stock:Math.max(0,p.stock-quantity)}:p));
    setCash(current=>current+revenue);
    setDailySales(current=>({revenue:current.revenue+revenue,cogs:current.cogs+cogs,units:current.units+quantity}));
-   setSaleSequence(n=>{
-    const id=n+1;
-    const event:SaleEvent={id,customer:'Customer '+String((id%12)+1).padStart(2,'0'),items:quantity+' × '+item.name,total:revenue,time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})};
-    setSaleEvents(events=>[event,...events].slice(0,5));
-    return id;
-   });
+   saleSequence.current+=1;
+   const id=saleSequence.current;
+   const event:SaleEvent={id,customer:'Customer '+String((id%12)+1).padStart(2,'0'),items:quantity+' × '+item.name,total:revenue,time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})};
+   setSaleEvents(events=>[event,...events].slice(0,5));
   },6500);
   return()=>window.clearInterval(sellInterval);
  },[insideShop,showManagement,showSummary,products]);
