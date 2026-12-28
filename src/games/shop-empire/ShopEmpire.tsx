@@ -430,6 +430,8 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
  const [branches,setBranches]=useState(initial.branches??0);
  const [saleEvents,setSaleEvents]=useState<SaleEvent[]>([]);
  const saleSequence=useRef(0);
+ const pendingBasket=useRef<CustomerBasket|null>(null);
+ const [activeBasket,setActiveBasket]=useState<CustomerBasket|null>(null);
  const [products,setProducts]=useState<Product[]>(()=>initial.products?STARTER_PRODUCTS.map(p=>({...p,...(initial.products?.find(x=>x.id===p.id)||{})})):STARTER_PRODUCTS);
  const [insideShop,setInsideShop]=useState(false);
  const [showSummary,setShowSummary]=useState(false);
@@ -549,7 +551,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
     const id=saleSequence.current+1;
     const basket:CustomerBasket={customer:'Customer '+String((id%12)+1).padStart(2,'0'),productId:item.id,productName:item.name,quantity:1+(Math.random()<.32?1:0)+(Math.random()<.1?1:0),startedAt:Date.now()};
     pendingBasket.current=basket;setActiveBasket(basket);
-    setSaleEvents(events=>[{id,customer:basket.customer,items:'Browsing · '+basket.quantity+' × '+item.name,total:0,time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),status:'browsing'},...events].slice(0,5));
+    setSaleEvents(events=>[{id,customer:basket.customer,items:'Browsing · '+basket.quantity+' × '+item.name,total:0,time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),status:'browsing' as const},...events].slice(0,5));
     return;
    }
    const basket=pendingBasket.current;pendingBasket.current=null;setActiveBasket(null);
