@@ -500,7 +500,7 @@ function Player({position,cameraMode,lookYaw,cameraDistance,isMoving}:{position:
   }
  });
  const skin='#b97959',dark='#292321',shirt='#315a72';
- return <group ref={group}>{cameraMode==='third'&&<group>
+ return <group ref={group}>{cameraMode==='third'&&<group ref={torso}>
   {/* Detailed stylised human character: layered clothing, articulated limbs and a readable face. */}
   <mesh position={[0,1.57,0]} castShadow><capsuleGeometry args={[.34,.7,8,18]}/><meshStandardMaterial color={shirt} roughness={.82}/></mesh>
   <mesh position={[0,1.87,-.012]} castShadow><boxGeometry args={[.57,.34,.37]}/><meshStandardMaterial color="#426f83" roughness={.85}/></mesh>
