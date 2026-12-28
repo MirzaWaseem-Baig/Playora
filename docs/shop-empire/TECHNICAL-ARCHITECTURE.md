@@ -695,3 +695,11 @@ This targets a confirmed source of avoidable CPU work, but it is not a measured 
 - Separated animation playback into a dedicated AssetAnimator component mounted only when a loaded GLB actually has an animation clip and animation is enabled.
 - Static parked vehicles and architecture no longer register empty React Three Fiber useFrame callbacks. Animated traffic vehicles retain their AnimationMixer updates and cleanup lifecycle.
 - This reduces idle frame-loop subscribers without changing asset geometry, transforms, or animation timing.
+
+
+## 52. Device-aware rendering quality (28 December 2026)
+
+- AdaptiveResolution now detects small-screen devices, low reported device memory (4 GB or less), and low logical CPU counts (4 or fewer).
+- Constrained devices start at a 0.9 pixel-ratio ceiling and disable real-time shadow-map rendering to protect integrated/mobile GPU frame time. Capable devices retain the existing 1.25 ceiling and soft shadow maps.
+- The existing rolling frame-time controller continues lowering resolution under sustained slow frames and gradually restoring it when performance headroom returns.
+- Device heuristics are conservative hints, not hardware benchmarks; browser/device profiling remains necessary. Visual quality on mobile should be checked after browser verification.
