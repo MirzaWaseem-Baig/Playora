@@ -18,6 +18,9 @@ function check(name, ok, detail = '') {
     const response = await page.goto(baseURL, { waitUntil: 'networkidle', timeout: 45000 });
     check('Homepage responds successfully', Boolean(response && response.ok()), response ? String(response.status()) : 'no response');
     check('Homepage title identifies Playora', /Playora/i.test(await page.title()));
+    check('Homepage has WebSite structured data', (await page.locator('script[type="application/ld+json"]').allTextContents()).some(value => value.includes('WebSite')));
+    check('Sitemap is publicly available', Boolean(await page.request.get(baseURL + '/sitemap.xml').then(response => response.ok())));
+    check('Robots file is publicly available', Boolean(await page.request.get(baseURL + '/robots.txt').then(response => response.ok())));
     check('Daily challenge offers a share action', await page.getByRole('button', { name: /challenge a friend/i }).isVisible());
     for (const title of ['Number Merge', 'Reaction Rush', 'Memory Match']) {
       const card = page.locator('.game-card').filter({ has: page.getByRole('heading', { name: title }) });
@@ -53,6 +56,10 @@ function check(name, ok, detail = '') {
       check(game.title + ' landing page responds successfully', Boolean(landing && landing.ok()));
       check(game.title + ' has a unique SEO title', (await page.title()).includes(game.title));
       check(game.title + ' has a meta description', Boolean(await page.locator('meta[name="description"]').getAttribute('content')));
+      check(game.title + ' allows indexing', (await page.locator('meta[name="robots"]').getAttribute('content') || '').includes('index'));
+      check(game.title + ' has social preview image metadata', Boolean(await page.locator('meta[property="og:image"]').getAttribute('content')) && Boolean(await page.locator('meta[name="twitter:image"]').getAttribute('content')));
+      check(game.title + ' has VideoGame structured data', await page.locator('script[type="application/ld+json"]').count() >= 2 && (await page.locator('script[type="application/ld+json"]').allTextContents()).some(value => value.includes('VideoGame')) && (await page.locator('script[type="application/ld+json"]').allTextContents()).some(value => value.includes('BreadcrumbList')));
+      check(game.title + ' includes useful FAQs', await page.getByRole('heading', { name: 'Frequently asked questions' }).count() === 1);
       check(game.title + ' has a canonical URL', (await page.locator('link[rel="canonical"]').getAttribute('href')).includes('/games/' + game.slug + '/'));
       await page.getByRole('link', { name: new RegExp('Play ' + game.title, 'i') }).first().click();
       await page.waitForURL('**/?game=' + game.id);
