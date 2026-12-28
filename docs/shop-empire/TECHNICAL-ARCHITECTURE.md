@@ -671,3 +671,11 @@ This is a performance-oriented baseline, not a guarantee of a particular FPS on 
 - Entering and leaving the store synchronises the mutable simulation position and React snapshot immediately.
 
 This targets a confirmed source of avoidable CPU work, but it is not a measured FPS guarantee. The GitHub Actions production build and browser smoke test must pass, and real-device frame-time profiling remains necessary. No save schema, business logic, or deployment behaviour is changed.
+
+
+## 49. Static scene component memoisation (28 December 2026)
+
+- Memoised the static sky, road-detail batches, district landmarks and starter-store shell so movement snapshots do not rebuild their React Three Fiber subtrees.
+- Added value-aware comparators for procedural building placements and GLB instances. The comparators compare tuple contents rather than array identity because scene placement tuples are authored inline.
+- Moving traffic models still update their animation mixer and transform in the render loop; memoisation only skips unnecessary React component reconciliation when their inputs have not changed.
+- This complements the 50 ms UI position snapshot introduced in the previous pass. Browser CI and real-device profiling are still required to quantify the benefit.
