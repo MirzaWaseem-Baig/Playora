@@ -5,7 +5,6 @@ on:
     branches: [master]
     paths:
       - 'src/games/shop-empire/**'
-      - 'src/App.tsx'
       - 'scripts/shop-empire-smoke.cjs'
       - 'docs/shop-empire/**'
       - 'package.json'
