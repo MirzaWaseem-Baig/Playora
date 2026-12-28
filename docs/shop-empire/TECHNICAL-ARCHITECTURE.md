@@ -436,3 +436,10 @@ Simulation boundaries:
 - If the store is closed, customer checkout events pause. The current model intentionally does not run an offline/away-time simulation.
 
 Validation status: code changes are committed. A local TypeScript build and browser test have not yet been run against this revision. Do not deploy until the build and in-game checkout flow are verified.
+
+
+## 28. Automated verification for Shop Empire changes
+
+The Shop Empire Playwright workflow now runs on relevant pushes to the master branch as well as manual dispatch. It installs dependencies, runs the production TypeScript/Vite build, launches the local production preview, and exercises the 3D scene in Chromium. The browser checks now include a real timed customer checkout, the live sales feed, today's-sales management metric, and the daily close report.
+
+This CI workflow does not deploy to Render. Production deployments remain manual and require the user's approval after local/CI validation.
