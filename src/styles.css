@@ -968,3 +968,12 @@ body,button,input{font-family:'DM Sans',sans-serif}
 .app-shell[data-theme="light"] .streak-panel small{color:#6F6879}
 .app-shell[data-theme="light"] .daily-status{background:#F4EAFB;color:#6F6879}
 .app-shell[data-theme="light"] .daily-status.done{background:#D5EBDD;color:#236744}
+
+
+.round-result{display:grid;justify-items:center;gap:8px;margin:18px auto 0;padding:16px;border:1px solid #665080;border-radius:13px;background:#302A3D;text-align:center;max-width:390px}
+.round-result>b{font:900 19px 'Nunito';color:#E7D8FF}
+.round-result>span{color:#C2B8CC;font-size:11px;line-height:1.6}
+.round-result .small-btn{margin-top:4px}
+.app-shell[data-theme="light"] .round-result{background:#F4EFF9;border-color:#DED3EE}
+.app-shell[data-theme="light"] .round-result>b{color:#5930AD}
+.app-shell[data-theme="light"] .round-result>span{color:#6F6879}
