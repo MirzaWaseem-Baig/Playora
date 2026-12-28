@@ -375,7 +375,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
    <aside className="se-map">
     <div className="se-panel-label">METROVALE <span>LIVE MAP</span></div>
     <div className="se-map-art"><div className="se-map-road se-road-a"/><div className="se-map-road se-road-b"/><div className="se-map-block b1"/><div className="se-map-block b2"/><div className="se-map-block b3"/><div className="se-map-block b4"/><span className="se-map-pin se-pin-shop" title="Your supermarket">⌂</span><span className="se-map-pin se-pin-supplier" title="Wholesale market">▦</span><span className="se-map-pin se-pin-property" title="Property office">⌖</span><span className="se-map-pin se-pin-cafe" title="Café district">☕</span><span className="se-map-player" style={{left:(50+position.x*.36)+'%',top:(50+position.z*.36)+'%'}}>●</span></div>
-    <div className="se-map-legend"><span><i className="shop-dot"/> Your shop</span><span><i className="supplier-dot"/> Supplier</span><span><i className="player-dot"/> You</span></div>
+    <div className="se-map-legend"><span><i className="shop-dot"/> Your shop</span><span><i className="supplier-dot"/> Wholesale</span><span><i className="property-dot"/> Property office</span><span><i className="cafe-dot"/> Café</span><span><i className="player-dot"/> You</span></div>
     <div className="se-map-location"><b>{insideShop?'SUPERMARKET':'CENTRAL DISTRICT'}</b><small>{insideShop?'Main store · shopping aisles':'Commercial neighbourhood'}</small></div>
    </aside>
    <div className="se-world-status"><span className="se-status-dot"/> WORLD ACTIVE <span>·</span> {saved?'SAVED':'AUTO-SAVE ON'}</div>
