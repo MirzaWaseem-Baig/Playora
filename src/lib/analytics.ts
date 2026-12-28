@@ -13,21 +13,51 @@ declare global {
   }
 }
 
+const measurementId = import.meta.env.VITE_GA_MEASUREMENT_ID?.trim() || '';
+const validMeasurementId = /^G-[A-Z0-9]+$/i.test(measurementId);
+let analyticsEnabled = false;
+let scriptRequested = false;
+
+export const isGoogleAnalyticsConfigured = validMeasurementId;
+
 /**
- * Vendor-neutral analytics bridge.
- * Events are emitted only when a host has configured Google Tag Manager or gtag.
- * No identifiers, names, scores, or personal data are sent.
+ * Loads GA4 only after the visitor explicitly accepts analytics.
+ * The Measurement ID is public site configuration, never a secret.
  */
+export function enableGoogleAnalytics(): boolean {
+  if (typeof window === 'undefined' || !validMeasurementId) return false;
+  if (!analyticsEnabled) {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function (...args: unknown[]) {
+      window.dataLayer?.push(args as unknown as Record<string, unknown>);
+    };
+    window.gtag('js', new Date());
+    window.gtag('config', measurementId, {
+      send_page_view: false,
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+    });
+    analyticsEnabled = true;
+  }
+  if (!scriptRequested && !document.getElementById('playora-ga4')) {
+    const script = document.createElement('script');
+    script.id = 'playora-ga4';
+    script.async = true;
+    script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(measurementId);
+    document.head.appendChild(script);
+    scriptRequested = true;
+  }
+  return true;
+}
+
+/** Analytics events are ignored until explicit consent enables GA4. */
 export function trackPlayoraEvent(payload: PlayoraEvent): void {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || !analyticsEnabled || typeof window.gtag !== 'function') return;
   try {
-    if (Array.isArray(window.dataLayer)) window.dataLayer.push({ ...payload });
-    if (typeof window.gtag === 'function') {
-      window.gtag('event', payload.event, {
-        ...(payload.game_id ? { game_id: payload.game_id } : {}),
-        ...(payload.result ? { result: payload.result } : {}),
-      });
-    }
+    window.gtag('event', payload.event, {
+      ...(payload.game_id ? { game_id: payload.game_id } : {}),
+      ...(payload.result ? { result: payload.result } : {}),
+    });
   } catch {
     // Analytics must never interrupt gameplay.
   }
