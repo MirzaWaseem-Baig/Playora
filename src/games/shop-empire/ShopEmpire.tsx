@@ -226,6 +226,8 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
  const [saved,setSaved]=useState(false);
  const [help,setHelp]=useState(true);
  const [lookYaw,setLookYaw]=useState(0);
+ const lookYawRef=useRef(lookYaw);
+ lookYawRef.current=lookYaw;
  const [cameraDistance,setCameraDistance]=useState(8.5);
  const [mouseCaptured,setMouseCaptured]=useState(false);
  const [isMoving,setIsMoving]=useState(false);
@@ -254,7 +256,8 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
     const sideways=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0);
     const length=Math.hypot(forward,sideways);
     if(length>0){
-     const f=Math.sin(lookYaw),fz=-Math.cos(lookYaw),rx=Math.cos(lookYaw),rz=Math.sin(lookYaw);
+     const yaw=lookYawRef.current;
+     const f=Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=Math.sin(yaw);
      const scale=(insideShop?3.5:5.2)*delta/length;
      const dx=(rx*sideways+f*forward)*scale,dz=(rz*sideways+fz*forward)*scale;
      setPosition(previous=>{
@@ -276,7 +279,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
    window.removeEventListener('blur',clear);
    pressedKeys.current.clear();
   };
- },[insideShop,showManagement,showSummary,lookYaw]);
+ },[insideShop,showManagement,showSummary]);
  useEffect(()=>{
   const canvas=document.querySelector('.se-world canvas') as HTMLCanvasElement|null;
   const world=document.querySelector('.se-world') as HTMLElement|null;
