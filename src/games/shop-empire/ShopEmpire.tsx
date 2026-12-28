@@ -392,7 +392,7 @@ const STARTER_PRODUCTS: Product[] = [
  {id:'coffee',name:'Ground coffee',category:'Pantry',cost:320,price:525,stock:6,capacity:24,demand:3,expiryDays:180,batches:[{quantity:6,expiryDay:181}]},
 ];
 const DAILY_RENT=3500;
-const STAFF_OPTIONS:Employee[]=[{id:'cashier',name:'Cashier',dailyWage:1800},{id:'stocker',name:'Stockroom assistant',dailyWage:1400}];
+const STAFF_OPTIONS:Employee[]=[{id:'cashier',name:'Cashier',dailyWage:1800,skill:1,morale:80},{id:'stocker',name:'Stockroom assistant',dailyWage:1400,skill:1,morale:80}];
 const money=(cents:number)=>String.fromCharCode(36)+(cents/100).toFixed(2);
 
 function isWorldBlocked(x:number,z:number,insideShop:boolean) {
