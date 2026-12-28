@@ -661,3 +661,13 @@ This is a performance-oriented baseline, not a guarantee of a particular FPS on 
 - Added subtle torso sway and head motion during walking and idle, complementing the existing arm and leg gait.
 - Added a compact commuter backpack with shoulder straps, front pocket and hardware to improve the player's rear silhouette in the third-person camera.
 - Browser smoke checks now record the exact local GLB response list and verify that multiple bundled model families load, without relying on a brittle PerformanceResourceTiming count that previously timed out despite a rendered WebGL scene and no page or console errors.
+
+
+## 48. Player movement render-work reduction (28 December 2026)
+
+- Player simulation position is now advanced in a mutable ref at the existing movement-tick cadence, so collision checks and movement do not depend on a React state update for every 16 ms tick.
+- The React position state used by the minimap, HUD and pedestrian proximity presentation is published at most every 50 ms while moving. This reduces full component-tree reconciliation from roughly 60 updates per second to at most 20 while retaining responsive UI feedback.
+- The third-person character mesh interpolates toward its latest simulation position in the render loop; the camera already follows with frame-time-based damping. This keeps visual movement smooth between UI snapshots.
+- Entering and leaving the store synchronises the mutable simulation position and React snapshot immediately.
+
+This targets a confirmed source of avoidable CPU work, but it is not a measured FPS guarantee. The GitHub Actions production build and browser smoke test must pass, and real-device frame-time profiling remains necessary. No save schema, business logic, or deployment behaviour is changed.
