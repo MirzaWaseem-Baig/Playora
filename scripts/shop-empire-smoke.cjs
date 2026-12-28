@@ -124,7 +124,7 @@ function check(name, condition, detail = '') {
     check('Active shopper pickup and carrying flow is exposed', await page.locator('.se-pickup-status').innerText().then(text => text.includes('Picks products from the shelf') && text.includes('carries basket')));
     await page.waitForTimeout(2250);
     await page.screenshot({ path: path.join(outputDir, '03-shopper-pickup.png'), fullPage: true });
-    await page.locator('.se-sale-event.sale').waitFor({ state: 'visible', timeout: 20000 });
+    await page.locator('.se-sale-event.sale').first().waitFor({ state: 'visible', timeout: 20000 });
     check('The active shopper completes a stock-backed checkout', await page.locator('.se-sale-event.sale').count() > 0);
     await page.screenshot({ path: path.join(outputDir, '03-shop-interior.png'), fullPage: true });
     await page.getByRole('button', { name: /manage shop/i }).click();
