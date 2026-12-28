@@ -102,6 +102,8 @@ function check(name, condition, detail = '') {
     await page.getByRole('button', { name: /manage shop/i }).click();
     await page.getByText("TODAY'S SALES", { exact: true }).waitFor({ state: 'visible', timeout: 5000 });
     check('Management screen reports live daily sales', await page.locator('.se-management-stats').getByText("TODAY'S SALES").isVisible());
+    await page.getByRole('button', { name: /^hire$/i }).first().click();
+    check('Cashier can be hired from store management', await page.getByRole('button', { name: /^release$/i }).count() === 1);
     await page.getByRole('button', { name: /^done$/i }).click();
 
     await page.getByRole('button', { name: /return to the street/i }).click();
@@ -112,6 +114,7 @@ function check(name, condition, detail = '') {
     await page.getByRole('heading', { name: /day 1 complete/i }).waitFor({ state: 'visible', timeout: 10000 });
     check('End-day flow opens the daily summary', true);
     check('Daily summary includes completed customer sales', await page.locator('.se-summary p').innerText().then(text => /[1-9][0-9]* items sold/.test(text)));
+    check('Daily summary includes employee payroll', await page.locator('.se-summary').getByText('Staff payroll', { exact: true }).isVisible());
     await page.getByRole('button', { name: /continue to day 2/i }).click();
     await page.getByText('02', { exact: true }).waitFor({ state: 'visible' });
     check('Daily summary advances to business day 2', true);
