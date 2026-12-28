@@ -149,7 +149,7 @@ function TrafficVehicle({index}:{index:number}) {
    <mesh position={[0,1.08,-.12]} castShadow><boxGeometry args={[1.42,.48,1.68]}/><meshStandardMaterial color="#91b4b8" metalness={.42} roughness={.22}/></mesh>
    {[-1,1].map(side=><mesh key={side} position={[side*.88,.35,0]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.25,.25,.13,14]}/><meshStandardMaterial color="#202426" roughness={.95}/></mesh>)}
   </group>}>
-   <AssetModel src="/assets/games/shop-empire/models/city-car.glb" position={[0,0,0]} scale={[4.1,2.7,3.8]}/>
+   <AssetModel src="/assets/games/shop-empire/models/city-car.glb" position={[0,0,0]} scale={[4.1,2.7,3.8]} animated/>
   </Suspense>
  </group>;
 }
@@ -174,8 +174,9 @@ function TrafficSignal({position}:{position:[number,number,number]}) {
  </group>;
 }
 
-function AssetModel({src,position,scale,rotation=0}:{src:string;position:[number,number,number];scale:[number,number,number];rotation?:number}) {
+function AssetModel({src,position,scale,rotation=0,animated=false}:{src:string;position:[number,number,number];scale:[number,number,number];rotation?:number;animated?:boolean}) {
  const gltf=useLoader(GLTFLoader,src);
+ const mixer=useRef<THREE.AnimationMixer|null>(null);
  const scene=useMemo(()=>{
   const clone=gltf.scene.clone(true);
   clone.traverse(object=>{
@@ -187,6 +188,14 @@ function AssetModel({src,position,scale,rotation=0}:{src:string;position:[number
   });
   return clone;
  },[gltf.scene]);
+ useEffect(()=>{
+  if(!animated||!gltf.animations.length)return;
+  const activeMixer=new THREE.AnimationMixer(scene);
+  activeMixer.clipAction(gltf.animations[0]).play();
+  mixer.current=activeMixer;
+  return ()=>{activeMixer.stopAllAction();activeMixer.uncacheRoot(scene);mixer.current=null;};
+ },[animated,gltf.animations,scene]);
+ useFrame((_,delta)=>{if(animated)mixer.current?.update(Math.min(delta,.05));});
  return <primitive object={scene} position={position} scale={scale} rotation={[0,rotation,0]}/>;
 }
 
