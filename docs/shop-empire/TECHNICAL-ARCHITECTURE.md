@@ -389,3 +389,16 @@ Traffic vehicles now respond to the district's two timed traffic signals:
 This is a first traffic-rule pass, not a full traffic simulation. Vehicles do not yet queue with safe following distances, turn at junctions, detect pedestrians, or yield to the player. The two junctions are controlled independently by their corresponding approach direction.
 
 Validation: changes are committed but have not been built or exercised in a browser in this environment. Run `npm run build` and inspect traffic at both signals locally. No Render deployment is authorised.
+
+
+## 25. Milestone 5D — player-aware pedestrian reactions
+
+Ambient pedestrians now respond when the player approaches within a short personal-space radius:
+- The nearby pedestrian pauses their walking cycle and holds their current position instead of continuing through the player.
+- The character turns to face the player while nearby, then resumes the existing sidewalk round-trip route after the player moves away.
+- A small visual attention marker appears above the pedestrian during the encounter.
+- The player position is passed into each pedestrian from the city scene; pedestrians are kept unaware of the player while the player is inside the supermarket.
+
+This is a lightweight proximity reaction, not full pedestrian AI. NPCs still do not navigate around obstacles, talk, cross streets, enter shops, shop for goods or maintain individual schedules. No dialogue choices or customer purchasing behaviour are implied by this milestone.
+
+Validation: code is committed, but no local build or browser test has been run in this editing environment. Run `npm install` and `npm run build`, then inspect the pedestrian reactions in both camera modes. No Render deployment is authorised.
