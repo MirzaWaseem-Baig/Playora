@@ -607,13 +607,18 @@ function RoadMarkings() {
 }
 
 function AdaptiveResolution() {
- const setDpr=useThree(state=>state.setDpr);
+ const setDpr=useThree(state=>state.setDpr),gl=useThree(state=>state.gl);
  const base=useRef(1.25),level=useRef(1.25),elapsed=useRef(0),frames=useRef(0),total=useRef(0);
  useEffect(()=>{
   const mobile=window.matchMedia('(max-width: 760px)').matches;
-  base.current=Math.min(window.devicePixelRatio||1,mobile?1:1.25);
+  const hardware=navigator as Navigator&{deviceMemory?:number};
+  const constrained=mobile||(hardware.deviceMemory!==undefined&&hardware.deviceMemory<=4)||navigator.hardwareConcurrency<=4;
+  base.current=Math.min(window.devicePixelRatio||1,constrained?.9:1.25);
+  // Real-time shadow maps are expensive on integrated/mobile GPUs; keep them
+  // enabled on capable desktop hardware and trade them for smoother play on constrained devices.
+  gl.shadowMap.enabled=!constrained;
   level.current=base.current;setDpr(level.current);
- },[setDpr]);
+ },[setDpr,gl]);
  useFrame((_,delta)=>{
   elapsed.current+=delta;frames.current++;total.current+=delta;
   if(elapsed.current<2.5)return;
