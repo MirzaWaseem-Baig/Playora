@@ -144,14 +144,13 @@ function TrafficVehicle({index}:{index:number}) {
   }
  });
  return <group ref={group}>
-  <mesh position={[0,.61,0]} castShadow receiveShadow><boxGeometry args={[1.72,.68,3.25]}/><meshStandardMaterial color={paint} metalness={.32} roughness={.42}/></mesh>
-  <mesh position={[0,1.08,-.12]} castShadow><boxGeometry args={[1.42,.48,1.68]}/><meshStandardMaterial color="#91b4b8" metalness={.42} roughness={.22}/></mesh>
-  <mesh position={[0,.83,1.62]}><boxGeometry args={[1.48,.17,.035]}/><meshStandardMaterial color="#e6d8b8" emissive="#b89b6a" emissiveIntensity={.22}/></mesh>
-  {[-1,1].map(side=><group key={side}>
-   <mesh position={[side*.52,.79,1.65]}><boxGeometry args={[.25,.12,.04]}/><meshStandardMaterial color="#fff0c9" emissive="#fff0c9" emissiveIntensity={1.5}/></mesh>
-   <mesh position={[side*.52,.79,-1.65]}><boxGeometry args={[.25,.12,.04]}/><meshStandardMaterial color="#c84e43" emissive="#a52d27" emissiveIntensity={.7}/></mesh>
-   {[-1,1].map(ax=><mesh key={ax} position={[side*.88,.35,ax*1.02]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.25,.25,.13,14]}/><meshStandardMaterial color="#202426" roughness={.95}/></mesh>)}
-  </group>)}
+  <Suspense fallback={<group>
+   <mesh position={[0,.61,0]} castShadow receiveShadow><boxGeometry args={[1.72,.68,3.25]}/><meshStandardMaterial color={paint} metalness={.32} roughness={.42}/></mesh>
+   <mesh position={[0,1.08,-.12]} castShadow><boxGeometry args={[1.42,.48,1.68]}/><meshStandardMaterial color="#91b4b8" metalness={.42} roughness={.22}/></mesh>
+   {[-1,1].map(side=><mesh key={side} position={[side*.88,.35,0]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.25,.25,.13,14]}/><meshStandardMaterial color="#202426" roughness={.95}/></mesh>)}
+  </group>}>
+   <AssetModel src="/assets/games/shop-empire/models/city-car.glb" position={[0,0,0]} scale={[4.1,2.7,3.8]}/>
+  </Suspense>
  </group>;
 }
 
@@ -224,6 +223,14 @@ function ShopBuilding() {
   <mesh position={[0,1.6,-4.1]}><boxGeometry args={[1.05,3.2,.25]}/><meshStandardMaterial color="#263b3d"/></mesh>
   <mesh position={[0,3.65,-3.95]}><boxGeometry args={[11.9,.9,.65]}/><meshStandardMaterial color="#1f4143"/></mesh>
   <mesh position={[0,3.68,-3.59]}><boxGeometry args={[10.7,.48,.08]}/><meshStandardMaterial color="#e8d8b8" emissive="#d9b878" emissiveIntensity={.15}/></mesh>
+  {/* Distinctive convenience-store frontage: canopy, illuminated fascia, framed glazing and entry details. */}
+  <mesh position={[0,4.55,-3.72]} castShadow><boxGeometry args={[12.15,.22,1.05]}/><meshStandardMaterial color="#173c3e" roughness={.55}/></mesh>
+  <mesh position={[0,5.15,-3.78]}><boxGeometry args={[10.8,.88,.18]}/><meshStandardMaterial color="#e3c58e" emissive="#d4a95d" emissiveIntensity={.28} roughness={.5}/></mesh>
+  <mesh position={[0,5.15,-3.66]}><boxGeometry args={[10.45,.11,.04]}/><meshStandardMaterial color="#2b5552" roughness={.6}/></mesh>
+  {Array.from({length:13},(_,i)=><mesh key={'fascia-light-'+i} position={[-4.8+i*.8,4.62,-3.17]}><sphereGeometry args={[.045,8,8]}/><meshBasicMaterial color="#ffe7b7" toneMapped={false}/></mesh>)}
+  {[-5.3,5.3].map(x=><mesh key={'store-column-'+x} position={[x,2.35,-3.78]}><boxGeometry args={[.2,3.5,.3]}/><meshStandardMaterial color="#c5b99e" roughness={.8}/></mesh>)}
+  {[-1.55,1.55].map(x=><mesh key={'door-mullion-'+x} position={[x,1.6,-3.92]}><boxGeometry args={[.075,2.7,.07]}/><meshStandardMaterial color="#d9e1dc" metalness:.25 roughness:.35}/></mesh>)}
+  <mesh position={[.58,1.55,-3.83]}><boxGeometry args={[.055,.38,.055]}/><meshStandardMaterial color="#d8bd82" metalness:.65 roughness:.3}/></mesh>
   <mesh position={[0,6.2,-15]}><boxGeometry args={[11.7,.3,22.2]}/><meshStandardMaterial color="#536967"/></mesh>
   {[-4,0,4].map(x=><group key={x}><mesh position={[x,7.65,-15]}><boxGeometry args={[.18,.08,18]}/><meshStandardMaterial color="#fff0c9" emissive="#fff0c9" emissiveIntensity={1.5}/></mesh><pointLight position={[x,6.8,-14]} intensity={18} distance={17} color="#fff0d9"/></group>)}
  </group>;
