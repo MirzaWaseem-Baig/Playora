@@ -450,3 +450,14 @@ This CI workflow does not deploy to Render. Production deployments remain manual
 Customer product selection now considers the demand weight and retail-price factor across the full catalogue, including products that are out of stock. If a customer selects an unavailable item, the event is recorded as a missed visit, the live feed reports the stockout, and shop reputation decreases. Successful purchases improve reputation modestly when pricing remains reasonable; excessive pricing reduces it. Reputation and missed-customer counts are included in the management view and daily close, and reputation is saved with the game.
 
 This is an initial aggregate reputation model. It is not yet a full customer loyalty system with named customer profiles, review text, district-level competition or persistent customer histories.
+
+
+## 30. Milestone 5H — first store employees
+
+The first staff-management loop is now available in the store operations panel:
+- Hire one cashier for a daily wage. The cashier shortens the interval between customer checkouts.
+- Hire one stockroom assistant for a daily wage. The assistant increases the quantity in each manual restock order from five units to ten.
+- Either role can be released from the same panel; staff composition is persisted in the local save.
+- Daily payroll is charged at business close and shown separately from rent in the daily report. Net operating profit includes payroll.
+
+The current roles are deliberately simple, with one hireable slot per role. Employee schedules, skill progression, morale, shift coverage, individual assignments and branch staffing remain future work.
