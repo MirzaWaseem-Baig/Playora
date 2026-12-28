@@ -122,6 +122,7 @@ function check(name, condition, detail = '') {
     await page.getByRole('button', { name: /manage shop/i }).click();
     await page.getByText("TODAY'S SALES", { exact: true }).waitFor({ state: 'visible', timeout: 5000 });
     check('Management screen reports live daily sales', await page.locator('.se-management-stats').getByText("TODAY'S SALES").isVisible());
+    check('Inventory shows shelf life and next expiry', await page.locator('.se-product-row').first().getByText(/Shelf life/).isVisible() && await page.locator('.se-product-row').first().getByText(/Next expiry/).isVisible());
     await page.getByRole('button', { name: /^hire$/i }).first().click();
     check('Cashier can be hired from store management', await page.getByRole('button', { name: /^release$/i }).count() === 1);
     await page.getByRole('button', { name: /borrow \$50,000/i }).click();
@@ -143,6 +144,7 @@ function check(name, condition, detail = '') {
     check('Daily summary includes employee payroll', await page.locator('.se-summary').getByText('Staff payroll', { exact: true }).isVisible());
     check('Daily summary includes utility and marketing costs', await page.locator('.se-summary').getByText('Utilities', { exact: true }).isVisible() && await page.locator('.se-summary').getByText('Marketing', { exact: true }).isVisible());
     check('Daily summary includes loan interest', await page.locator('.se-summary').getByText('Loan interest', { exact: true }).isVisible());
+    check('Daily summary reports expired stock', await page.locator('.se-summary').getByText('Expired / spoiled units', { exact: true }).isVisible());
     await page.getByRole('button', { name: /continue to day 2/i }).click();
     await page.getByText('02', { exact: true }).waitFor({ state: 'visible' });
     check('Daily summary advances to business day 2', true);
