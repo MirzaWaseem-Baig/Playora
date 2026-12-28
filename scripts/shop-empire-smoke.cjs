@@ -10,6 +10,7 @@ const failures = [];
 const pageErrors = [];
 const consoleErrors = [];
 const failedRequests = [];
+const assetResponses = [];
 const checks = [];
 
 function check(name, condition, detail = '') {
