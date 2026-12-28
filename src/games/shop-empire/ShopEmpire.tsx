@@ -229,8 +229,8 @@ function ShopBuilding() {
   <mesh position={[0,5.15,-3.66]}><boxGeometry args={[10.45,.11,.04]}/><meshStandardMaterial color="#2b5552" roughness={.6}/></mesh>
   {Array.from({length:13},(_,i)=><mesh key={'fascia-light-'+i} position={[-4.8+i*.8,4.62,-3.17]}><sphereGeometry args={[.045,8,8]}/><meshBasicMaterial color="#ffe7b7" toneMapped={false}/></mesh>)}
   {[-5.3,5.3].map(x=><mesh key={'store-column-'+x} position={[x,2.35,-3.78]}><boxGeometry args={[.2,3.5,.3]}/><meshStandardMaterial color="#c5b99e" roughness={.8}/></mesh>)}
-  {[-1.55,1.55].map(x=><mesh key={'door-mullion-'+x} position={[x,1.6,-3.92]}><boxGeometry args={[.075,2.7,.07]}/><meshStandardMaterial color="#d9e1dc" metalness:.25 roughness:.35}/></mesh>)}
-  <mesh position={[.58,1.55,-3.83]}><boxGeometry args={[.055,.38,.055]}/><meshStandardMaterial color="#d8bd82" metalness:.65 roughness:.3}/></mesh>
+  {[-1.55,1.55].map(x=><mesh key={'door-mullion-'+x} position={[x,1.6,-3.92]}><boxGeometry args={[.075,2.7,.07]}/><meshStandardMaterial color="#d9e1dc" metalness={.25} roughness={.35}}/></mesh>)}
+  <mesh position={[.58,1.55,-3.83]}><boxGeometry args={[.055,.38,.055]}/><meshStandardMaterial color="#d8bd82" metalness={.65} roughness={.3}}/></mesh>
   <mesh position={[0,6.2,-15]}><boxGeometry args={[11.7,.3,22.2]}/><meshStandardMaterial color="#536967"/></mesh>
   {[-4,0,4].map(x=><group key={x}><mesh position={[x,7.65,-15]}><boxGeometry args={[.18,.08,18]}/><meshStandardMaterial color="#fff0c9" emissive="#fff0c9" emissiveIntensity={1.5}/></mesh><pointLight position={[x,6.8,-14]} intensity={18} distance={17} color="#fff0d9"/></group>)}
  </group>;
