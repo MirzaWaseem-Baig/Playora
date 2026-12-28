@@ -615,3 +615,10 @@ Validation: the GitHub Actions workflow runs the production build and Chromium s
 A first set of locally hosted PBR GLB models is now bundled under `public/assets/games/shop-empire/models/`: commercial corner shop, apartment building, city car and a tree cluster. They are sourced from the Low Poly City Kit by Kayque Rotondo and Cláudia Dias Roxinol under CC0 1.0; attribution is optional. The exact upstream paths and license links are recorded in `models/ASSET-CREDITS.md`. No runtime third-party asset CDN is used.
 
 The scene loads these models through Three.js `GLTFLoader` and React Three Fiber's cached `useLoader`, cloning each scene instance so repeated buildings, trees and parked cars can share the downloaded asset. Suspense boundaries keep the rest of the world available while assets load. Procedural building fallbacks remain in place for districts not yet migrated. These assets improve model variety and introduce textured/PBR geometry, but the art direction remains stylised low-poly rather than photorealistic; higher fidelity character rigs, detailed traffic and the starter store's exterior/interior remain separate work.
+
+
+## 43. Traffic vehicle and storefront graphics pass
+
+The moving city traffic now uses the locally bundled `city-car.glb` through the shared GLTF loader rather than the original box-built car. The vehicle's world position and heading remain driven by the existing traffic simulation and signal-stop logic; a procedural fallback is rendered while the model is loading. Parked cars and moving traffic therefore share one locally cached model asset without introducing a runtime CDN dependency.
+
+The starter supermarket exterior now has a layered entrance canopy, illuminated fascia detailing, vertical facade columns, glazed-door mullions and metallic door hardware. These details build on the existing procedural shell and preserve the current entrance coordinates, collision layout and interaction prompt. This remains a stylised low-poly storefront; branded typography, a fully custom GLB storefront and rigged character assets remain future graphics work.
