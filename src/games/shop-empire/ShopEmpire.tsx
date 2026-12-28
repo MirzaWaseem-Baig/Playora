@@ -341,10 +341,42 @@ function Cashier({active}:{active:boolean}) {
   </group>
  </group>;
 }
+function ShelfProduct({product,color,position,index}:{product:Product;color:string;position:[number,number,number];index:number}) {
+ return <group position={position}>
+  {product.id==='milk'?<>
+   <mesh castShadow><boxGeometry args={[.19,.28,.18]}/><meshStandardMaterial color="#e8e9dd" roughness={.42}/></mesh>
+   <mesh position={[0,.16,0]} rotation={[0,Math.PI/4,0]}><coneGeometry args={[.135,.12,4]}/><meshStandardMaterial color="#d7e3dc" roughness={.48}/></mesh>
+   <mesh position={[0,-.015,.094]}><boxGeometry args={[.13,.12,.012]}/><meshStandardMaterial color="#6c9db0"/></mesh>
+  </>:product.id==='eggs'?<>
+   <mesh position={[0,-.035,0]} castShadow><boxGeometry args={[.22,.1,.18]}/><meshStandardMaterial color="#b99b70" roughness={.9}/></mesh>
+   {Array.from({length:6},(_,i)=><mesh key={i} position={[-.07+(i%3)*.07,.035,-.045+Math.floor(i/3)*.09]} scale={[.72,1,.8]}><sphereGeometry args={[.045,10,8]}/><meshStandardMaterial color="#eee3cb" roughness={.75}/></mesh>)}
+  </>:product.id==='bread'?<>
+   <mesh castShadow scale={[1,.72,1.25]}><sphereGeometry args={[.14,16,12]}/><meshStandardMaterial color="#d8a15e" roughness={.92}/></mesh>
+   <mesh position={[0,.06,0]} scale={[.75,.35,.8]}><sphereGeometry args={[.14,12,8]}/><meshStandardMaterial color="#edc889" roughness={.94}/></mesh>
+  </>:product.id==='water'||product.id==='soda'?<>
+   <mesh position={[0,-.025,0]} castShadow><cylinderGeometry args={[.075,.08,.25,14]}/><meshStandardMaterial color={product.id==='water'?'#75b8d1':'#b75c49'} roughness={.24} metalness={.12}/></mesh>
+   <mesh position={[0,.12,0]}><cylinderGeometry args={[.04,.055,.07,12]}/><meshStandardMaterial color={product.id==='water'?'#75b8d1':'#b75c49'}/></mesh>
+   <mesh position={[0,.165,0]}><cylinderGeometry args={[.045,.045,.025,12]}/><meshStandardMaterial color="#d6c6a4" roughness={.4}/></mesh>
+   <mesh position={[0,-.025,.078]}><boxGeometry args={[.11,.09,.009]}/><meshStandardMaterial color={product.id==='water'?'#d7e7e8':'#e5c27c'}/></mesh>
+  </>:product.id==='chips'?<>
+   <mesh castShadow scale={[.82,1,.52]}><sphereGeometry args={[.15,14,12]}/><meshStandardMaterial color="#e3b84f" roughness={.55}/></mesh>
+   <mesh position={[0,.145,0]}><boxGeometry args={[.12,.025,.06]}/><meshStandardMaterial color="#d76a48"/></mesh>
+   <mesh position={[0,0,.08]}><boxGeometry args={[.1,.08,.012]}/><meshStandardMaterial color="#f1e1b8"/></mesh>
+  </>:<>
+   <mesh castShadow><boxGeometry args={[.18,.26,.13]}/><meshStandardMaterial color={color} roughness={.52}/></mesh>
+   <mesh position={[0,0,.069]}><boxGeometry args={[.12,.1,.009]}/><meshStandardMaterial color="#e8dfc8" roughness={.72}/></mesh>
+   <mesh position={[0,.15,0]}><cylinderGeometry args={[.075,.075,.025,12]}/><meshStandardMaterial color="#d2b87f" metalness={.35}/></mesh>
+  </>}
+  <mesh position={[.065,.14,.055]}><boxGeometry args={[.018,.018,.012]}/><meshStandardMaterial color="#fff2d1" emissive="#fff2d1" emissiveIntensity={.18}/></mesh>
+ </group>;
+}
 function SupermarketInterior({activeBasket,products}:{activeBasket:CustomerBasket|null;products:Product[]}) {
  const xs=[-4.1,-1.35,1.4,4.15];
  return <group>
-  <mesh position={[0,.13,-15]}><boxGeometry args={[10.8,.12,20.5]}/><meshStandardMaterial color="#b7b4a8"/></mesh>
+  <mesh position={[0,.13,-15]} receiveShadow><boxGeometry args={[10.8,.12,20.5]}/><meshStandardMaterial color="#c6c2b7" roughness={.88}/></mesh>
+  {Array.from({length:9},(_,row)=>Array.from({length:5},(_,col)=><mesh key={'floor-tile-'+row+'-'+col} rotation={[-Math.PI/2,0,0]} position={[-4.8+col*2.4,.196,-24.5+row*2.35]}><planeGeometry args={[2.35,2.3]}/><meshStandardMaterial color={(row+col)%2?'#c9c6bb':'#d2cec2'} roughness={.92}/></mesh>))}
+  {[-21,-15,-9].map(z=><group key={'ceiling-light-'+z}><mesh position={[0,5.9,z]}><boxGeometry args={[8.9,.12,.32]}/><meshStandardMaterial color="#fff0cf" emissive="#fff0cf" emissiveIntensity={1.05}/></mesh><pointLight position={[0,5.35,z]} intensity={9} distance={11} color="#fff1d8"/></group>)}
+  {[-4.1,-1.35,1.4,4.15].map((x,i)=><group key={'aisle-sign-'+i} position={[x,2.85,-8.5]}><mesh><boxGeometry args={[.86,.36,.08]}/><meshStandardMaterial color="#254b49" roughness={.65}/></mesh><mesh position={[0,0,.05]}><boxGeometry args={[.62,.045,.018]}/><meshStandardMaterial color="#e8c58d" emissive="#9b7542" emissiveIntensity={.2}/></mesh></group>)}
   {xs.map((x,k)=><group key={x} position={[x,0,-15]}>
    <mesh position={[0,1.25,0]} castShadow><boxGeometry args={[.16,2.5,13.2]}/><meshStandardMaterial color="#53635e" metalness={.25}/></mesh>
    {[.65,1.25,1.85].map((y,l)=><group key={y}><mesh position={[0,y,0]}><boxGeometry args={[.9,.08,13.3]}/><meshStandardMaterial color="#d6c6a9"/></mesh></group>)}
@@ -355,7 +387,7 @@ function SupermarketInterior({activeBasket,products}:{activeBasket:CustomerBaske
    const facings=Math.min(8,Math.ceil(product.shelfStock/2));
    const shade=['#d66b4f','#e4b84f','#6f9b75','#7094b0','#d9d0b7','#9a78a6'][index%6];
    return <group key={'shelf-stock-'+product.id} position={[xs[rack],0,-15]}>
-    {Array.from({length:facings},(_,f)=><mesh key={f} position={[-.31+(f%4)*.2,level+.2,-5.55+Math.floor(f/4)*.42+Math.floor(index/4)*1.15]} castShadow><boxGeometry args={[.17,.32,.34]}/><meshStandardMaterial color={shade} roughness={.72}/></mesh>)}
+    {Array.from({length:facings},(_,f)=><ShelfProduct key={f} product={product} color={shade} position={[-.31+(f%4)*.2,level+.2,-5.55+Math.floor(f/4)*.42+Math.floor(index/4)*1.15]} index={f}/>)}
    </group>;
   })}
   {activeBasket?.items.map((line,lineIndex)=>{
