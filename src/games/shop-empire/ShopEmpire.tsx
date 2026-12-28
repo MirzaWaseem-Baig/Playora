@@ -609,13 +609,14 @@ function RoadMarkings() {
 function PerformanceMeter({target}:{target:{current:HTMLSpanElement|null}}) {
  const {gl}=useThree();
  const elapsed=useRef(0),frames=useRef(0);
+ useEffect(()=>{const previous=gl.info.autoReset;gl.info.autoReset=false;gl.info.reset();return()=>{gl.info.autoReset=previous;gl.info.reset();};},[gl]);
  useFrame((_,delta)=>{
   elapsed.current+=delta;frames.current++;
   if(elapsed.current<1)return;
   const fps=Math.round(frames.current/elapsed.current);
-  const calls=gl.info.render.calls;
+  const calls=Math.round(gl.info.render.calls/Math.max(1,frames.current));
   if(target.current)target.current.textContent=fps+' FPS · '+calls+' draws';
-  elapsed.current=0;frames.current=0;
+  gl.info.reset();elapsed.current=0;frames.current=0;
  });
  return null;
 }
@@ -652,7 +653,7 @@ const StaticRoadDetails=memo(RoadDetails);
 const StaticDistrictLandmarks=memo(DistrictLandmarks);
 const StaticShopBuilding=memo(ShopBuilding);
 
-function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMoving,activeBasket,products}:{position:Vec2;cameraMode:CameraMode;insideShop:boolean;lookYaw:number;cameraDistance:number;isMoving:boolean;activeBasket:CustomerBasket|null;products:Product[]}) {
+function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMoving,activeBasket,products,fpsNode}:{position:Vec2;cameraMode:CameraMode;insideShop:boolean;lookYaw:number;cameraDistance:number;isMoving:boolean;activeBasket:CustomerBasket|null;products:Product[];fpsNode:{current:HTMLSpanElement|null}}) {
  return <>
   <AdaptiveResolution/><PerformanceMeter target={fpsNode}/>
   <StaticSkyDome/>
@@ -838,7 +839,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
   canvas?.addEventListener('click',capture);document.addEventListener('mousemove',look);document.addEventListener('pointerlockchange',lockChange);world?.addEventListener('wheel',wheel,{passive:false});
   return()=>{canvas?.removeEventListener('click',capture);document.removeEventListener('mousemove',look);document.removeEventListener('pointerlockchange',lockChange);world?.removeEventListener('wheel',wheel);if(document.pointerLockElement===canvas)document.exitPointerLock();};
  },[]);
- const enterShop=()=>{const next={x:0,z:-13.5};positionRef.current=next;setPosition(next);setInsideShop(true);setLookYaw(0);};
+ const enterShop=()=>{const next={x:0,z:-5.8};positionRef.current=next;setPosition(next);setInsideShop(true);setLookYaw(0);};
  const leaveShop=()=>{const next={x:0,z:-2.2};positionRef.current=next;setPosition(next);setInsideShop(false);setLookYaw(0);};
  useEffect(()=>{
   const interact=(event:KeyboardEvent)=>{
@@ -990,7 +991,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
   </div>
   <div className="se-world">
    <Canvas shadows={{type:THREE.PCFSoftShadowMap}} dpr={[1,1.25]} camera={{position:[0,4.2,15],fov:54,near:.1,far:280}} gl={{antialias:true,alpha:false,powerPreference:'high-performance',toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.08,outputColorSpace:THREE.SRGBColorSpace}}> 
-    <CityScene position={position} cameraMode={cameraMode} insideShop={insideShop} lookYaw={lookYaw} cameraDistance={cameraDistance} isMoving={isMoving} activeBasket={activeBasket} products={products}/>
+    <CityScene position={position} cameraMode={cameraMode} insideShop={insideShop} lookYaw={lookYaw} cameraDistance={cameraDistance} isMoving={isMoving} activeBasket={activeBasket} products={products} fpsNode={fpsNode}/>
    </Canvas>
    <aside className="se-map">
     <div className="se-panel-label">METROVALE <span>LIVE MAP</span></div>
