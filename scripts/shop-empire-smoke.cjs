@@ -119,6 +119,8 @@ function check(name, condition, detail = '') {
     await page.waitForSelector('.se-sale-event', { timeout: 20000 });
     check('Customer browse event appears in the live feed', await page.locator('.se-sale-event').count() > 0);
     check('The active economic customer has a visible basket HUD', await page.locator('.se-active-basket').isVisible());
+    check('Customer basket exposes a spending budget', await page.locator('.se-active-basket').innerText().then(text => text.includes('Budget')));
+    check('Customer basket exposes a shopping preference', await page.locator('.se-active-basket').innerText().then(text => text.includes('Prefers')));
     await page.locator('.se-sale-event.sale').waitFor({ state: 'visible', timeout: 20000 });
     check('The active shopper completes a stock-backed checkout', await page.locator('.se-sale-event.sale').count() > 0);
     await page.screenshot({ path: path.join(outputDir, '03-shop-interior.png'), fullPage: true });
