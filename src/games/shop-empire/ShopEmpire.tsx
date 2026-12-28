@@ -54,6 +54,7 @@ function Building({ position, size, color, windows = true }: { position: [number
 function Pedestrian({index}:{index:number}) {
  const group=useRef<THREE.Group>(null);
  const leftLeg=useRef<THREE.Mesh>(null),rightLeg=useRef<THREE.Mesh>(null);
+ const leftArm=useRef<THREE.Mesh>(null),rightArm=useRef<THREE.Mesh>(null);
  const lane=index%4<2?-1:1;
  const start=-104+(index*23)%205;
  const palette=["#bd795d","#4e7180","#c3a36c","#71866e","#8b718e","#d0d0c7"];
@@ -63,6 +64,8 @@ function Pedestrian({index}:{index:number}) {
   const swing=Math.sin(state.clock.elapsedTime*5.4+index)*.48;
   if(leftLeg.current)leftLeg.current.rotation.x=swing;
   if(rightLeg.current)rightLeg.current.rotation.x=-swing;
+  if(leftArm.current)leftArm.current.rotation.x=-swing*.72;
+  if(rightArm.current)rightArm.current.rotation.x=swing*.72;
  });
  return <group ref={group}>
   <mesh position={[0,.88,0]} castShadow><capsuleGeometry args={[.2,.48,5,10]}/><meshStandardMaterial color={palette[index%palette.length]} roughness={.85}/></mesh>
@@ -70,8 +73,51 @@ function Pedestrian({index}:{index:number}) {
   <mesh position={[0,1.56,-.015]}><sphereGeometry args={[.19,16,8,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color={index%2?"#49372d":"#282724"}/></mesh>
   <mesh ref={leftLeg} position={[-.105,.33,0]}><capsuleGeometry args={[.075,.48,4,8]}/><meshStandardMaterial color="#34434a"/></mesh>
   <mesh ref={rightLeg} position={[.105,.33,0]}><capsuleGeometry args={[.075,.48,4,8]}/><meshStandardMaterial color="#34434a"/></mesh>
-  <mesh position={[-.26,.82,0]} rotation={[0,0,-.12]}><capsuleGeometry args={[.065,.38,4,8]}/><meshStandardMaterial color={palette[(index+1)%palette.length]}/></mesh>
-  <mesh position={[.26,.82,0]} rotation={[0,0,.12]}><capsuleGeometry args={[.065,.38,4,8]}/><meshStandardMaterial color={palette[(index+1)%palette.length]}/></mesh>
+  <mesh ref={leftArm} position={[-.26,.82,0]} rotation={[0,0,-.12]}><capsuleGeometry args={[.065,.38,4,8]}/><meshStandardMaterial color={palette[(index+1)%palette.length]}/></mesh>
+  <mesh ref={rightArm} position={[.26,.82,0]} rotation={[0,0,.12]}><capsuleGeometry args={[.065,.38,4,8]}/><meshStandardMaterial color={palette[(index+1)%palette.length]}/></mesh>
+ </group>;
+}
+
+function TrafficVehicle({index}:{index:number}) {
+ const group=useRef<THREE.Group>(null);
+ const direction=index%2===0?1:-1;
+ const lane=direction===1?-3.15:3.15;
+ const speed=4.2+(index%3)*1.15;
+ const offset=(index*37)%216;
+ const paint=['#b65c4c','#d0ad70','#547b88','#d8d8ce','#66816b'][index%5];
+ useFrame(state=>{
+  const distance=(state.clock.elapsedTime*speed+offset)%216;
+  if(group.current){
+   group.current.position.set(lane,.04,direction===1?-108+distance:108-distance);
+   group.current.rotation.y=direction===1?0:Math.PI;
+  }
+ });
+ return <group ref={group}>
+  <mesh position={[0,.61,0]} castShadow receiveShadow><boxGeometry args={[1.72,.68,3.25]}/><meshStandardMaterial color={paint} metalness={.32} roughness={.42}/></mesh>
+  <mesh position={[0,1.08,-.12]} castShadow><boxGeometry args={[1.42,.48,1.68]}/><meshStandardMaterial color="#91b4b8" metalness={.42} roughness={.22}/></mesh>
+  <mesh position={[0,.83,1.62]}><boxGeometry args={[1.48,.17,.035]}/><meshStandardMaterial color="#e6d8b8" emissive="#b89b6a" emissiveIntensity={.22}/></mesh>
+  {[-1,1].map(side=><group key={side}>
+   <mesh position={[side*.52,.79,1.65]}><boxGeometry args={[.25,.12,.04]}/><meshStandardMaterial color="#fff0c9" emissive="#fff0c9" emissiveIntensity={1.5}/></mesh>
+   <mesh position={[side*.52,.79,-1.65]}><boxGeometry args={[.25,.12,.04]}/><meshStandardMaterial color="#c84e43" emissive="#a52d27" emissiveIntensity={.7}/></mesh>
+   {[-1,1].map(ax=><mesh key={ax} position={[side*.88,.35,ax*1.02]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.25,.25,.13,14]}/><meshStandardMaterial color="#202426" roughness={.95}/></mesh>)}
+  </group>)}
+ </group>;
+}
+
+function TrafficSignal({position}:{position:[number,number,number]}) {
+ const lamp=useRef<THREE.Mesh>(null);
+ useFrame(state=>{
+  if(lamp.current){
+   const phase=Math.floor(state.clock.elapsedTime/5)%3;
+   const material=lamp.current.material as THREE.MeshStandardMaterial;
+   material.color.set(phase===0?'#69bd7d':phase===1?'#e4b95f':'#c95b50');
+   material.emissive.set(material.color);
+  }
+ });
+ return <group position={position}>
+  <mesh position={[0,1.8,0]}><cylinderGeometry args={[.07,.09,3.6,8]}/><meshStandardMaterial color="#354347" metalness={.55}/></mesh>
+  <mesh position={[0,3.55,0]}><boxGeometry args={[.42,.95,.35]}/><meshStandardMaterial color="#253338"/></mesh>
+  <mesh ref={lamp} position={[0,3.55,.2]}><sphereGeometry args={[.13,12,10]}/><meshStandardMaterial color="#69bd7d" emissive="#69bd7d" emissiveIntensity={1.4}/></mesh>
  </group>;
 }
 
@@ -235,6 +281,9 @@ function CityScene({position,cameraMode,insideShop,lookYaw,cameraDistance,isMovi
   </group>)}
   {[-7,7].map(x=><group key={x} position={[x,0,2]}><mesh position={[0,1.15,0]}><cylinderGeometry args={[.11,.16,2.3,10]}/><meshStandardMaterial color="#4a5550"/></mesh><mesh position={[0,2.45,0]}><sphereGeometry args={[.68,16,12]}/><meshStandardMaterial color="#67856d"/></mesh></group>)}
   {Array.from({length:8},(_,i)=><Pedestrian key={'pedestrian-'+i} index={i}/>)}
+  {Array.from({length:6},(_,i)=><TrafficVehicle key={'traffic-'+i} index={i}/>)}
+  <TrafficSignal position={[-8.8,0,-10]}/>
+  <TrafficSignal position={[8.8,0,30]}/>
   {insideShop&&<SupermarketInterior/>}
   <Player position={position} cameraMode={cameraMode} lookYaw={lookYaw} cameraDistance={cameraDistance} isMoving={isMoving}/>
  </>;
