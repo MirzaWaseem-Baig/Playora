@@ -569,6 +569,7 @@ export default function ShopEmpire({ onExit }: { onExit: () => void }) {
    // Shoppers browse first and only change inventory/cash when they reach checkout.
    if(!pendingBasket.current){
     const weighted=products.filter(product=>product.shelfStock>0).map(product=>{
+    if(products.every(product=>product.shelfStock<=0))return;
      const priceRatio=product.price/Math.max(1,product.cost*1.85);
      const priceFactor=Math.max(.2,Math.min(1.35,1.45-Math.max(0,priceRatio-1)*.9));
      return {product,weight:Math.max(1,product.demand)*priceFactor};
